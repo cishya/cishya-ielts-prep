@@ -1,7 +1,8 @@
 /**
  * server.js
  * Entry point for the Cishya IELTS backend.
- * Provides Gemini audio assessment, transcription proxy, and VAD proxy.
+ * Provides Gemini audio assessment, transcription proxy, VAD proxy,
+ * verified authentication, server-enforced quotas, and billing boundary.
  */
 
 import 'dotenv/config';
@@ -14,6 +15,11 @@ import transcribeRouter from './routes/transcribe.js';
 import vadRouter from './routes/vad.js';
 import generateStoryRouter from './routes/generateStory.js';
 import practicePartnerRouter from './routes/practicePartner.js';
+import billingRouter from './routes/billing.js';
+
+import { authenticateUser } from './middleware/auth.js';
+import { requireQuota } from './middleware/quota.js';
+import { initializeFirebaseAdmin } from './services/firebaseAdmin.js';
 
 // ---------------------------------------------------------------------------
 // App setup
@@ -22,20 +28,34 @@ const app = express();
 const PORT = parseInt(process.env.PORT || '3001', 10);
 const ALLOWED_ORIGIN = process.env.ALLOWED_ORIGIN || 'http://localhost:5173';
 
+// Initialize Firebase Admin SDK
+initializeFirebaseAdmin();
+
 // ---------------------------------------------------------------------------
-// CORS
+// Strict CORS
 // ---------------------------------------------------------------------------
+const VALID_ORIGINS = new Set([
+  ALLOWED_ORIGIN,
+  'http://localhost:5173',
+  'http://127.0.0.1:5173',
+]);
+
 app.use(
   cors({
     origin: (origin, callback) => {
-      // Allow requests with no origin (like mobile apps, curl, or same-origin)
-      if (!origin || origin.includes('localhost') || origin.includes('127.0.0.1')) {
+      // Allow requests with no origin (like mobile apps, curl, or same-origin server requests)
+      if (!origin) {
         return callback(null, true);
       }
-      callback(null, true); // Dev-friendly
+      if (VALID_ORIGINS.has(origin)) {
+        return callback(null, true);
+      }
+      const corsErr = new Error(`CORS origin not allowed: ${origin}`);
+      corsErr.status = 403;
+      return callback(corsErr);
     },
     methods: ['GET', 'POST', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'Idempotency-Key', 'X-Request-Id'],
     credentials: true,
   })
 );
@@ -72,29 +92,7 @@ const upload = multer({
   },
 });
 
-// Single-file upload middleware — exposed so routes can use it
 const audioUpload = upload.single('audio');
-
-// Wrap multer per-route so errors are caught centrally
-function withAudioUpload(handler) {
-  return (req, res, next) => {
-    audioUpload(req, res, (err) => {
-      if (err instanceof multer.MulterError) {
-        if (err.code === 'LIMIT_FILE_SIZE') {
-          return res.status(413).json({
-            error: 'file_too_large',
-            message: 'Audio file exceeds the 20 MB limit. Please record a shorter response.',
-          });
-        }
-        return res.status(400).json({ error: 'upload_error', message: err.message });
-      }
-      if (err) {
-        return res.status(400).json({ error: 'upload_error', message: err.message });
-      }
-      handler(req, res, next);
-    });
-  };
-}
 
 // ---------------------------------------------------------------------------
 // Routes
@@ -104,7 +102,7 @@ function withAudioUpload(handler) {
 app.get('/api/status', (req, res) => {
   const geminiConfigured = Boolean(process.env.GEMINI_API_KEY);
   const workerUrl = process.env.AUDIO_WORKER_URL || 'http://localhost:8001';
-  const model = process.env.GEMINI_MODEL || 'gemini-3.5-flash';
+  const model = process.env.GEMINI_MODEL || 'gemini-3.6-flash';
 
   res.json({
     status: 'ok',
@@ -113,51 +111,80 @@ app.get('/api/status', (req, res) => {
         configured: geminiConfigured,
         model: geminiConfigured ? model : null,
         note: geminiConfigured
-          ? 'Gemini API key is set.'
-          : 'GEMINI_API_KEY is not set. Copy .env.example to .env and add your key.',
+          ? 'Gemini API key is configured.'
+          : 'GEMINI_API_KEY is not set in backend/.env',
       },
       pythonWorker: {
         url: workerUrl,
-        note: 'Availability is checked on each request. Run the Python worker separately.',
+        note: 'Audio timestamp worker availability is checked per request.',
+      },
+      auth: {
+        firebaseConfigured: Boolean(process.env.FIREBASE_PROJECT_ID || process.env.FIREBASE_SERVICE_ACCOUNT_KEY),
+      },
+      billing: {
+        stripeConfigured: Boolean(process.env.STRIPE_SECRET_KEY),
       },
     },
     allowedOrigin: ALLOWED_ORIGIN,
   });
 });
 
-// Audio assessment (Gemini) — multer runs first, then the router handles /
-app.use('/api/assess', (req, res, next) => {
-  audioUpload(req, res, (err) => {
-    if (err instanceof multer.MulterError) {
-      if (err.code === 'LIMIT_FILE_SIZE') return res.status(413).json({ error: 'file_too_large', message: 'Audio file exceeds the 20 MB limit.' });
-      return res.status(400).json({ error: 'upload_error', message: err.message });
-    }
-    if (err) return res.status(400).json({ error: 'upload_error', message: err.message });
-    next();
-  });
-}, assessRouter);
+// Billing boundary
+app.use('/api/billing', billingRouter);
 
-// Word timestamps (Python worker)
-app.use('/api/transcribe', (req, res, next) => {
-  audioUpload(req, res, (err) => {
-    if (err) return res.status(400).json({ error: 'upload_error', message: err.message });
-    next();
-  });
-}, transcribeRouter);
+// Audio assessment (Gemini) — requires verified auth & assessments quota
+app.use(
+  '/api/assess',
+  authenticateUser,
+  requireQuota('assessments'),
+  (req, res, next) => {
+    audioUpload(req, res, (err) => {
+      if (err instanceof multer.MulterError) {
+        if (err.code === 'LIMIT_FILE_SIZE') {
+          return res.status(413).json({ error: 'file_too_large', message: 'Audio file exceeds the 20 MB limit.' });
+        }
+        return res.status(400).json({ error: 'upload_error', message: err.message });
+      }
+      if (err) return res.status(400).json({ error: 'upload_error', message: err.message });
+      next();
+    });
+  },
+  assessRouter
+);
 
-// Pause / VAD detection (Python worker)
-app.use('/api/vad', (req, res, next) => {
-  audioUpload(req, res, (err) => {
-    if (err) return res.status(400).json({ error: 'upload_error', message: err.message });
-    next();
-  });
-}, vadRouter);
+// Word timestamps (Python worker) — requires verified auth & transcriptions quota
+app.use(
+  '/api/transcribe',
+  authenticateUser,
+  requireQuota('transcriptions'),
+  (req, res, next) => {
+    audioUpload(req, res, (err) => {
+      if (err) return res.status(400).json({ error: 'upload_error', message: err.message });
+      next();
+    });
+  },
+  transcribeRouter
+);
 
-// Part 2 Story Generation (Gemini AI)
-app.use('/api/generate-story', generateStoryRouter);
+// Pause / VAD detection (Python worker) — requires verified auth & vad quota
+app.use(
+  '/api/vad',
+  authenticateUser,
+  requireQuota('vad'),
+  (req, res, next) => {
+    audioUpload(req, res, (err) => {
+      if (err) return res.status(400).json({ error: 'upload_error', message: err.message });
+      next();
+    });
+  },
+  vadRouter
+);
 
-// AI Practice Partner Conversational Chat (Gemini AI)
-app.use('/api/practice-partner', practicePartnerRouter);
+// Part 2 Story Generation (Gemini AI) — requires verified auth & stories quota
+app.use('/api/generate-story', authenticateUser, requireQuota('stories'), generateStoryRouter);
+
+// AI Practice Partner Conversational Chat (Gemini AI) — requires verified auth & chats quota
+app.use('/api/practice-partner', authenticateUser, requireQuota('chats'), practicePartnerRouter);
 
 // ---------------------------------------------------------------------------
 // 404 handler
@@ -167,12 +194,19 @@ app.use((_req, res) => {
 });
 
 // ---------------------------------------------------------------------------
-// Global error handler — must have 4 params for Express to treat it as error middleware
+// Global error handler
 // ---------------------------------------------------------------------------
 // eslint-disable-next-line no-unused-vars
 app.use((err, _req, res, _next) => {
-  console.error('[server] Unhandled error:', err);
-  res.status(500).json({ error: 'internal_error', message: 'An unexpected server error occurred.' });
+  if (err.message && err.message.startsWith('CORS origin not allowed')) {
+    return res.status(403).json({ error: 'cors_forbidden', message: err.message });
+  }
+  // Sanitize logging: do not log raw tokens, keys, or passwords
+  console.error('[server] Request error:', err.message);
+  res.status(err.status || 500).json({
+    error: err.code || 'internal_error',
+    message: err.message || 'An unexpected server error occurred.',
+  });
 });
 
 // ---------------------------------------------------------------------------
@@ -181,7 +215,7 @@ app.use((err, _req, res, _next) => {
 app.listen(PORT, () => {
   console.log(`\n🎙️  Cishya IELTS Backend running on http://localhost:${PORT}`);
   console.log(`   Gemini key : ${process.env.GEMINI_API_KEY ? '✅ set' : '❌ not set (add to .env)'}`);
-  console.log(`   Model      : ${process.env.GEMINI_MODEL || 'gemini-3.5-flash'}`);
+  console.log(`   Model      : ${process.env.GEMINI_MODEL || 'gemini-3.6-flash'}`);
   console.log(`   Worker URL : ${process.env.AUDIO_WORKER_URL || 'http://localhost:8001'}`);
   console.log(`   CORS origin: ${ALLOWED_ORIGIN}\n`);
 });

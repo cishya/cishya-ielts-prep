@@ -1,0 +1,14 @@
+{
+  "webhook_test_user_1791204081772": {
+    "plan": "free",
+    "status": "cancelled",
+    "customerId": null,
+    "updatedAt": "2026-10-05T12:41:21.774Z"
+  },
+  "webhook_test_user_1791204244647": {
+    "plan": "free",
+    "status": "cancelled",
+    "customerId": null,
+    "updatedAt": "2026-10-05T12:44:04.649Z"
+  }
+}

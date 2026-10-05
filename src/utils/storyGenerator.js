@@ -9,6 +9,8 @@
  *    intelligent client-side narrative synthesizer so generation ALWAYS works.
  */
 
+import { getAuthIdToken } from '../firebase.js';
+
 const CONFIGURED_BACKEND = typeof import.meta !== 'undefined' ? import.meta.env?.VITE_BACKEND_URL : '';
 
 /**
@@ -124,9 +126,15 @@ export async function generateStoryWithAI({
     const timeout = setTimeout(() => controller.abort(), 18_000); // 18s timeout
 
     try {
+      const token = await getAuthIdToken();
+      const headers = { 'Content-Type': 'application/json' };
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+
       const res = await fetch(url, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify(payload),
         signal: controller.signal,
       });

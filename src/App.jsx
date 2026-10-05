@@ -32,7 +32,12 @@ import { detectWeakPointsFromMock, buildDiagnosticNote } from './utils/aiDiagnos
 import { 
   saveUserProfileToFirestore, 
   saveUserProgressToFirestore, 
-  getUserProgressFromFirestore 
+  getUserProgressFromFirestore,
+  cleanLegacyStoredProfile,
+  subscribeToAuthState,
+  syncUserProfileFromFirestore,
+  getUserEntitlement,
+  logoutUser
 } from './firebase';
 
 const INITIAL_NOTES = [
@@ -66,14 +71,9 @@ const INITIAL_NOTES = [
 ];
 
 export default function App() {
-  // Authentication & Persistent User State
+  // Authentication & Persistent User State (untrusted cached preferences; identity source is Firebase)
   const [user, setUser] = useState(() => {
-    try {
-      const saved = localStorage.getItem('cishya_auth_user');
-      return saved ? JSON.parse(saved) : null;
-    } catch (e) {
-      return null;
-    }
+    return cleanLegacyStoredProfile();
   });
 
   const [authModalOpen, setAuthModalOpen] = useState(!user);
@@ -153,6 +153,56 @@ export default function App() {
 
     window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
     return () => window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+  }, []);
+
+  // Synchronize authenticated identity from Firebase Auth (authoritative identity source)
+  useEffect(() => {
+    const unsubscribe = subscribeToAuthState(async (fbUser) => {
+      if (fbUser) {
+        try {
+          const profile = await syncUserProfileFromFirestore(fbUser);
+          const entitlement = await getUserEntitlement(fbUser.uid);
+          const verifiedUser = {
+            id: fbUser.uid,
+            uid: fbUser.uid,
+            name: profile.name || fbUser.displayName || 'Candidate',
+            nickname: profile.nickname || 'Candidate',
+            email: fbUser.email || '',
+            avatar: profile.avatar || fbUser.photoURL || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
+            plan: entitlement.plan || 'free',
+            authMethod: fbUser.providerData?.[0]?.providerId === 'google.com' ? 'google' : 'email',
+            isGuest: false,
+            examDate: profile.examDate || null,
+            targetScore: profile.targetScore || '7.5',
+            weakPoints: profile.weakPoints || ['fluency'],
+            onboardingDone: true,
+          };
+          setUser(verifiedUser);
+          localStorage.setItem('cishya_auth_user', JSON.stringify(verifiedUser));
+
+          const remoteProgress = await getUserProgressFromFirestore(fbUser.uid);
+          if (remoteProgress) {
+            setPracticeStats(prev => ({
+              totalPracticed: remoteProgress.totalPracticed || prev.totalPracticed,
+              latestBand: remoteProgress.latestBand || prev.latestBand,
+              topicCounts: { ...prev.topicCounts, ...(remoteProgress.topicCounts || {}) }
+            }));
+          }
+        } catch (e) {
+          console.warn('Auth state sync notice:', e);
+        }
+      } else {
+        const cached = cleanLegacyStoredProfile();
+        if (cached?.isGuest) {
+          setUser(cached);
+        } else {
+          setUser(null);
+          localStorage.removeItem('cishya_auth_user');
+        }
+      }
+    });
+
+    return () => unsubscribe();
   }, []);
 
   // Theme Management
@@ -284,30 +334,32 @@ export default function App() {
   };
 
   const handleSelectPlan = (chosenPlanId) => {
-    const updatedUser = {
-      ...(user || {
-        id: 'usr_' + Date.now(),
-        name: 'Candidate',
-        nickname: 'Candidate',
-        email: 'user@cishya.com',
-        avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80'
-      }),
-      plan: chosenPlanId
-    };
+    // Free plan can be selected immediately; paid plans require verified entitlement
+    if (chosenPlanId === 'free') {
+      const updatedUser = {
+        ...(user || {
+          id: 'usr_' + Date.now(),
+          name: 'Candidate',
+          nickname: 'Candidate',
+          email: '',
+          avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80'
+        }),
+        plan: 'free'
+      };
 
-    setUser(updatedUser);
-    localStorage.setItem('cishya_auth_user', JSON.stringify(updatedUser));
-    if (updatedUser.uid) {
-      saveUserProfileToFirestore(updatedUser.uid, updatedUser);
-    }
+      setUser(updatedUser);
+      localStorage.setItem('cishya_auth_user', JSON.stringify(updatedUser));
+      if (updatedUser.uid && !updatedUser.isGuest) {
+        saveUserProfileToFirestore(updatedUser.uid, updatedUser);
+      }
 
-    // Now advance into the platform
-    setViewMode('app');
-    localStorage.setItem('cishya_view_mode', 'app');
+      // Advance into the platform
+      setViewMode('app');
+      localStorage.setItem('cishya_view_mode', 'app');
 
-    // If user hasn't done onboarding yet, open it now
-    if (!updatedUser.onboardingDone) {
-      setTimeout(() => setOnboardingOpen(true), 350);
+      if (!updatedUser.onboardingDone) {
+        setTimeout(() => setOnboardingOpen(true), 350);
+      }
     }
   };
 
@@ -331,21 +383,22 @@ export default function App() {
   };
 
   const handleUpdateUser = (updatedUser) => {
-    setUser(updatedUser);
-    localStorage.setItem('cishya_auth_user', JSON.stringify(updatedUser));
-    if (updatedUser?.uid) {
-      saveUserProfileToFirestore(updatedUser.uid, updatedUser);
+    const { password: _p, ...cleanUser } = updatedUser;
+    setUser(cleanUser);
+    localStorage.setItem('cishya_auth_user', JSON.stringify(cleanUser));
+    if (cleanUser?.uid && !cleanUser.isGuest) {
+      saveUserProfileToFirestore(cleanUser.uid, cleanUser);
     }
     showToast('Profile and preferences updated!');
   };
 
   const handleOnboardingComplete = (onboardingData) => {
-    const updatedUser = { ...user, ...onboardingData };
+    const { password: _p, ...cleanBase } = user || {};
+    const updatedUser = { ...cleanBase, ...onboardingData };
     setUser(updatedUser);
     localStorage.setItem('cishya_auth_user', JSON.stringify(updatedUser));
-    if (updatedUser?.uid) saveUserProfileToFirestore(updatedUser.uid, updatedUser);
+    if (updatedUser?.uid && !updatedUser.isGuest) saveUserProfileToFirestore(updatedUser.uid, updatedUser);
     setOnboardingOpen(false);
-    // If user chose to take diagnostic mock now, navigate there
     if (!onboardingData.skipDiagnostic) {
       setActiveTab('mock-exam');
     } else {
@@ -355,13 +408,23 @@ export default function App() {
     showToast('Your personalized daily plan is ready!');
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
     if (window.confirm('Are you sure you want to log out of cishya ielts prep?')) {
+      try {
+        await logoutUser();
+      } catch (err) {
+        console.warn('Logout notice:', err);
+      }
       localStorage.removeItem('cishya_auth_user');
       setUser(null);
       setProfileModalOpen(false);
       setViewMode('landing');
       localStorage.setItem('cishya_view_mode', 'landing');
+
+      // Clear previous user's private notes and practice stats so they are never exposed across sessions
+      setPracticeStats({ totalPracticed: 0, latestBand: '7.5', topicCounts: {} });
+      setNotes(INITIAL_NOTES);
+      showToast('Logged out successfully.');
     }
   };
 

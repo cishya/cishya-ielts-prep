@@ -1,0 +1,51 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // ─── User Profile Documents ─────────────────────────────────────────────
+    // Users may read and write their own profile document ONLY.
+    // Passwords must NEVER be written to Firestore.
+    // Subscription plans cannot be self-granted via profile writes.
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create, update: if isOwner(userId)
+        && !('password' in request.resource.data)
+        && !('plan' in request.resource.data);
+      allow delete: if isOwner(userId);
+
+      // User subcollections (progress stats and personal notes)
+      match /progress/{statDoc} {
+        allow read, write: if isOwner(userId);
+      }
+
+      match /data/{dataDoc} {
+        allow read, write: if isOwner(userId);
+      }
+    }
+
+    // ─── Subscription Entitlements Collection ───────────────────────────────
+    // Critical Security Gate:
+    // Candidates may read their own entitlement to verify active features.
+    // Candidates CANNOT write, create, or update entitlements.
+    // Only backend server / administrative processes (using Firebase Admin SDK)
+    // can write to this collection.
+    match /entitlements/{userId} {
+      allow read: if isOwner(userId);
+      allow write: if false;
+    }
+
+    // ─── Default Deny ───────────────────────────────────────────────────────
+    match /{document=**} {
+      allow read, write: false;
+    }
+  }
+}

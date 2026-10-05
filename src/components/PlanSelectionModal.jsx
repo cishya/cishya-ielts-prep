@@ -9,9 +9,10 @@ import {
   ArrowRight, 
   Flame, 
   Award,
-  Users
+  Users,
+  Info,
+  AlertCircle
 } from 'lucide-react';
-import confetti from 'canvas-confetti';
 
 export const PLANS = [
   {
@@ -23,18 +24,18 @@ export const PLANS = [
     period: 'forever',
     description: 'Essential daily drills to build initial speaking confidence.',
     features: [
-      '3 Speaking Studio drills / day',
+      '5 Speaking Studio drills / day',
       'Part 1 Forecast topic bank (25 topics)',
       '1-Minute Part 2 Yellow Scratchpad',
       'Basic Vocab Transformer (3 upgrades/day)',
-      'Standard Cambridge assessment scores',
+      '15 AI Practice Partner turns / day',
       'Personal Golden Notes notebook'
     ],
     limitations: [
       'No Examiner Persona switcher',
       'No Sudden Death Survival arcade',
       'No Downloadable Diagnostic PDF Report',
-      'No Live 30-min AI dialogue partner'
+      'Standard priority queue'
     ],
     buttonText: 'Continue with Free',
     isPopular: false
@@ -49,20 +50,20 @@ export const PLANS = [
     subPrice: 'Just $1.25 / week',
     description: 'Everything you need to master native fluency and Part 2 story flexibility.',
     features: [
-      'Unlimited Speaking Studio drills',
+      'Generous Speaking Studio drills (30 assessments/day)',
       'Real-Time Fluency & Filler Velocity Meter (live WPM + crutch alerts)',
       'Examiner Persona Gauntlet (All 4 Examiners)',
       '1-Minute Part 2 Spidergram & Universal Master Stories (35+ cue cards)',
-      'Unlimited Band 6.5 ➔ 8.5 Vocab Transformer',
+      'Extended Vocab Transformer (20 upgrades/day)',
       'Connected Speech & British Linking Gym',
-      '2 Full Mock Exams with Dr. Evelyn Reed / month',
+      '60 AI Practice Partner turns / day',
       'Cloud notebook synchronization across devices'
     ],
     limitations: [
-      'Limited Diagnostic PDF exports',
-      'No 30-minute open AI dialogue'
+      'Standard Diagnostic exports',
+      'Capped daily dialogue quotas'
     ],
-    buttonText: 'Choose Plus ($4.99/mo)',
+    buttonText: 'Select Plus ($4.99/mo)',
     isPopular: true
   },
   {
@@ -76,16 +77,16 @@ export const PLANS = [
     description: 'The complete psychological, diagnostic, and vocal stamina powerhouse.',
     features: [
       'Everything in Plus Tier',
-      'Unlimited Full 14-Minute Mock Exams',
+      'High-capacity speaking practice (100 assessments/day)',
       'Downloadable Diagnostic Score Report & Progress PDF File',
-      'Sudden Death: 60-Second Fluency Survival Arcade (Unlimited HP games)',
+      'Sudden Death: 60-Second Fluency Survival Arcade',
       '🔥 Gordon Ramsay AI Roast Mode (Brutal examiner honesty)',
-      '30-Minute Live Continuous AI Dialogue Practice Partner',
+      '200 AI Practice Partner turns / day',
       'Priority early access to Global Test Leak Radar & Peer Matching',
       'VIP Band 8.5+ Lexical Resource vault'
     ],
     limitations: [],
-    buttonText: 'Unlock Pro Mastery ($9.99/mo)',
+    buttonText: 'Select Pro Mastery ($9.99/mo)',
     isPopular: false
   }
 ];
@@ -96,32 +97,60 @@ export default function PlanSelectionModal({
   currentPlan = 'free',
   onSelectPlan,
   onShowToast,
-  featureGateTrigger = null // e.g. "Full Mock Exam" or "AI Roast Mode"
+  featureGateTrigger = null
 }) {
-  const [billingCycle, setBillingCycle] = useState('monthly'); // 'monthly' | 'quarterly'
-  const [selectedPlanId, setSelectedPlanId] = useState(currentPlan || 'plus');
+  const [selectedPlanId, setSelectedPlanId] = useState(currentPlan || 'free');
+  const [billingNotice, setBillingNotice] = useState(null);
+  const [isProcessing, setIsProcessing] = useState(false);
 
   if (!isOpen) return null;
 
-  const handleChoosePlan = (plan) => {
+  const handleChoosePlan = async (plan) => {
     setSelectedPlanId(plan.id);
-    if (onSelectPlan) {
-      onSelectPlan(plan.id);
+    setBillingNotice(null);
+
+    // Free plan: can be selected immediately
+    if (plan.id === 'free') {
+      if (onSelectPlan) {
+        onSelectPlan('free');
+      }
+      if (onShowToast) {
+        onShowToast('Active plan set to Free Starter.');
+      }
+      onClose();
+      return;
     }
 
-    if (plan.id !== 'free') {
-      confetti({
-        particleCount: 120,
-        spread: 70,
-        origin: { y: 0.6 }
+    // Paid plan: check backend checkout availability
+    setIsProcessing(true);
+    try {
+      const res = await fetch('/api/billing/create-checkout-session', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ planId: plan.id }),
       });
-    }
 
-    if (onShowToast) {
-      onShowToast(`🎉 Activated ${plan.name} plan! Welcome to the platform.`);
-    }
+      const data = await res.json().catch(() => ({}));
 
-    onClose();
+      if (res.ok && data.checkoutUrl) {
+        // Genuine payment URL provided by server
+        window.location.href = data.checkoutUrl;
+        return;
+      }
+
+      // Honest unconfigured state: do NOT activate plan in storage or claim payment success!
+      setBillingNotice({
+        plan: plan.name,
+        message: data.message || 'Payment gateway configuration is currently pending administrative setup. Paid plans cannot be activated until merchant credentials are live. Your Free Starter drills remain fully functional.'
+      });
+    } catch {
+      setBillingNotice({
+        plan: plan.name,
+        message: 'Payments are not available yet. Billing service is currently offline. You can continue practicing with all Free Starter drills.'
+      });
+    } finally {
+      setIsProcessing(false);
+    }
   };
 
   return (
@@ -188,6 +217,28 @@ export default function PlanSelectionModal({
             <X size={18} />
           </button>
         </div>
+
+        {/* Honest Billing Notice Banner */}
+        {billingNotice && (
+          <div style={{
+            margin: '1.25rem 2rem 0',
+            padding: '0.85rem 1.15rem',
+            borderRadius: '0.85rem',
+            background: 'rgba(245, 158, 11, 0.12)',
+            border: '1.5px solid rgba(245, 158, 11, 0.4)',
+            display: 'flex',
+            alignItems: 'flex-start',
+            gap: '0.65rem'
+          }}>
+            <AlertCircle size={18} color="var(--accent-amber)" style={{ flexShrink: 0, marginTop: '2px' }} />
+            <div style={{ fontSize: '0.82rem', color: 'var(--text-main)', lineHeight: 1.45 }}>
+              <strong style={{ color: 'var(--accent-amber)', display: 'block', marginBottom: '0.2rem' }}>
+                {billingNotice.plan} · Checkout Unavailable
+              </strong>
+              {billingNotice.message}
+            </div>
+          </div>
+        )}
 
         {/* Pricing Cards Grid */}
         <div style={{ padding: '1.75rem 2rem', overflowY: 'auto', flex: 1 }}>
@@ -293,6 +344,7 @@ export default function PlanSelectionModal({
                   {/* Plan CTA Button */}
                   <button
                     onClick={() => handleChoosePlan(plan)}
+                    disabled={isProcessing}
                     className={`glass-button ${isPopular ? 'glass-button-primary' : ''}`}
                     style={{
                       width: '100%',
@@ -336,7 +388,7 @@ export default function PlanSelectionModal({
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
             <ShieldCheck size={16} color="var(--accent-emerald)" />
-            <span>Instant Access · Cancel anytime with 1 click · No hidden examination fees</span>
+            <span>Honest Billing Boundary · Server-verified entitlements · Free Starter is always available</span>
           </div>
           <button
             onClick={onClose}

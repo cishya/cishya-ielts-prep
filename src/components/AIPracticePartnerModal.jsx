@@ -30,6 +30,7 @@ import ChatGptVoiceOrb from './ChatGptVoiceOrb';
 import AiPartnerTrackingIcon from './AiPartnerTrackingIcon';
 import { analyzeIELTSSpeech } from '../utils/ieltsFeedbackEngine';
 import { createUnifiedAssessment } from '../utils/assessmentContract';
+import { getAuthIdToken } from '../firebase';
 
 const CONVERSATION_TOPICS = [
   {
@@ -407,9 +408,15 @@ export default function AIPracticePartnerModal({ isOpen, onClose, onSaveNote, us
 
     // Call backend conversational chat endpoint
     try {
+      const token = await getAuthIdToken();
+      const headers = { 'Content-Type': 'application/json' };
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+
       const res = await fetch('/api/practice-partner/chat', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify({
           message: cleanText,
           history: newMsgs,

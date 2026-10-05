@@ -5,7 +5,11 @@ import {
   signInWithPopup, 
   GoogleAuthProvider, 
   signOut as firebaseSignOut,
-  onAuthStateChanged
+  onAuthStateChanged,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  updateProfile,
+  sendPasswordResetEmail
 } from 'firebase/auth';
 import { 
   getFirestore, 
@@ -15,14 +19,16 @@ import {
   serverTimestamp 
 } from 'firebase/firestore';
 
-// Environment variables or fallback default project config
+// Environment variables with fallback (safe in both Vite and Node.js environments)
+const env = (typeof import.meta !== 'undefined' && import.meta?.env) ? import.meta.env : (typeof process !== 'undefined' ? process.env : {});
+
 const firebaseConfig = {
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || "AIzaSyDummyKeyForInitialBuildOnly12345",
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || "cishya-ielts-prep.firebaseapp.com",
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || "cishya-ielts-prep",
-  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || "cishya-ielts-prep.appspot.com",
-  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || "109876543210",
-  appId: import.meta.env.VITE_FIREBASE_APP_ID || "1:109876543210:web:abcdef123456"
+  apiKey: env.VITE_FIREBASE_API_KEY || "AIzaSyDummyKeyForInitialBuildOnly12345",
+  authDomain: env.VITE_FIREBASE_AUTH_DOMAIN || "cishya-ielts-prep.firebaseapp.com",
+  projectId: env.VITE_FIREBASE_PROJECT_ID || "cishya-ielts-prep",
+  storageBucket: env.VITE_FIREBASE_STORAGE_BUCKET || "cishya-ielts-prep.appspot.com",
+  messagingSenderId: env.VITE_FIREBASE_MESSAGING_SENDER_ID || "109876543210",
+  appId: env.VITE_FIREBASE_APP_ID || "1:109876543210:web:abcdef123456"
 };
 
 let app;
@@ -43,89 +49,245 @@ try {
 export { auth, db, googleProvider };
 
 /**
- * Sign In with Google Provider
+ * Format Firebase Auth errors into friendly, actionable human-readable messages.
+ */
+export function formatAuthError(err) {
+  if (!err) return 'An unexpected error occurred during authentication.';
+  const code = err.code || '';
+  switch (code) {
+    case 'auth/invalid-email':
+      return 'The email address is invalid.';
+    case 'auth/user-disabled':
+      return 'This account has been disabled.';
+    case 'auth/user-not-found':
+      return 'No account found with this email. Please register first.';
+    case 'auth/wrong-password':
+    case 'auth/invalid-credential':
+      return 'Incorrect email or password.';
+    case 'auth/email-already-in-use':
+      return 'An account with this email address already exists. Please sign in instead.';
+    case 'auth/weak-password':
+      return 'Password should be at least 6 characters.';
+    case 'auth/popup-closed-by-user':
+      return 'Google sign-in popup was closed before completion.';
+    case 'auth/popup-blocked':
+      return 'Google sign-in popup was blocked by your browser. Please allow popups for this site.';
+    case 'auth/cancelled-popup-request':
+      return 'Sign-in was cancelled due to a newer request.';
+    case 'auth/network-request-failed':
+      return 'Network connection error. Please check your internet connection.';
+    case 'auth/too-many-requests':
+      return 'Access temporarily blocked due to many failed attempts. Try again later or reset password.';
+    default:
+      return err.message || 'Authentication failed. Please verify your credentials.';
+  }
+}
+
+/**
+ * Clean legacy stored profile: removes any saved passwords from localStorage.
+ * Treats local storage as untrusted preferences, never a verified session.
+ */
+export function cleanLegacyStoredProfile() {
+  try {
+    const raw = localStorage.getItem('cishya_auth_user');
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (parsed && typeof parsed === 'object') {
+      let modified = false;
+      if ('password' in parsed) {
+        delete parsed.password;
+        modified = true;
+      }
+      if (modified) {
+        localStorage.setItem('cishya_auth_user', JSON.stringify(parsed));
+      }
+      return parsed;
+    }
+  } catch {
+    localStorage.removeItem('cishya_auth_user');
+  }
+  return null;
+}
+
+/**
+ * Genuine Registration with Email & Password
+ */
+export async function registerWithEmail(email, password, displayName = '') {
+  if (!auth) throw new Error("Firebase auth is not initialized.");
+  const cleanEmail = (email || '').trim();
+  if (!cleanEmail || !password) {
+    throw new Error("Email and password are required.");
+  }
+  if (password.length < 6) {
+    throw new Error("Password must be at least 6 characters.");
+  }
+
+  const userCredential = await createUserWithEmailAndPassword(auth, cleanEmail, password);
+  const user = userCredential.user;
+
+  if (displayName) {
+    try {
+      await updateProfile(user, { displayName });
+    } catch (e) {
+      console.warn("Failed to set displayName on new user:", e);
+    }
+  }
+
+  const profile = await syncUserProfileFromFirestore(user, { nickname: displayName || cleanEmail.split('@')[0] });
+  return profile;
+}
+
+/**
+ * Genuine Sign In with Email & Password
+ */
+export async function loginWithEmail(email, password) {
+  if (!auth) throw new Error("Firebase auth is not initialized.");
+  const cleanEmail = (email || '').trim();
+  if (!cleanEmail || !password) {
+    throw new Error("Email and password are required.");
+  }
+
+  const userCredential = await signInWithEmailAndPassword(auth, cleanEmail, password);
+  const user = userCredential.user;
+  const profile = await syncUserProfileFromFirestore(user);
+  return profile;
+}
+
+/**
+ * Genuine Sign In with Google Provider
  */
 export async function signInWithGoogle() {
   if (!auth) throw new Error("Firebase auth is not initialized.");
   const result = await signInWithPopup(auth, googleProvider);
   const user = result.user;
-
-  // Retrieve or create user record in Firestore under user's UID
   const userProfile = await syncUserProfileFromFirestore(user);
   return userProfile;
 }
 
 /**
- * Sign Out from Firebase
+ * Send Password Reset Email
+ */
+export async function resetPassword(email) {
+  if (!auth) throw new Error("Firebase auth is not initialized.");
+  const cleanEmail = (email || '').trim();
+  if (!cleanEmail) throw new Error("Please enter your email address.");
+  await sendPasswordResetEmail(auth, cleanEmail);
+}
+
+/**
+ * Sign Out from Firebase and clear cached auth
  */
 export async function logoutUser() {
   if (!auth) return;
   await firebaseSignOut(auth);
+  localStorage.removeItem('cishya_auth_user');
 }
 
 /**
- * Sync user profile and stats to Cloud Firestore under doc(`users/${uid}`)
- * Ensuring strict security where each user can only read/write their own UID
+ * Retrieve verified Firebase ID token for API calls
  */
-export async function syncUserProfileFromFirestore(firebaseUser) {
-  if (!db || !firebaseUser?.uid) {
-    return {
-      uid: firebaseUser?.uid || 'guest_' + Date.now(),
-      name: firebaseUser?.displayName || 'Cishya Candidate',
-      email: firebaseUser?.email || '',
-      avatar: firebaseUser?.photoURL || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
-      nickname: firebaseUser?.displayName?.split(' ')[0] || 'Cishya',
-      examDate: null,
-      targetScore: '7.5',
-      weakPoints: ['Lexical Diversity (Topic Idioms)', 'Grammatical Complexity (Conditionals)']
-    };
+export async function getAuthIdToken(forceRefresh = false) {
+  if (!auth || !auth.currentUser) return null;
+  try {
+    return await auth.currentUser.getIdToken(forceRefresh);
+  } catch (err) {
+    console.warn("Failed to get Firebase ID token:", err);
+    return null;
   }
+}
+
+/**
+ * Subscribe to Firebase Auth state changes
+ */
+export function subscribeToAuthState(callback) {
+  if (!auth) return () => {};
+  return onAuthStateChanged(auth, callback);
+}
+
+/**
+ * Sync user profile and stats from Cloud Firestore under doc(`users/${uid}`).
+ * NEVER stores or retrieves passwords.
+ */
+export async function syncUserProfileFromFirestore(firebaseUser, overrides = {}) {
+  if (!firebaseUser?.uid) return null;
+
+  const defaultProfile = {
+    uid: firebaseUser.uid,
+    name: overrides.name || firebaseUser.displayName || 'Cishya Candidate',
+    email: firebaseUser.email || '',
+    avatar: firebaseUser.photoURL || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
+    nickname: overrides.nickname || firebaseUser.displayName?.split(' ')[0] || firebaseUser.email?.split('@')[0] || 'Cishya',
+    examDate: null,
+    targetScore: '7.5',
+    weakPoints: ['Lexical Diversity (Topic Idioms)', 'Grammatical Complexity (Conditionals)'],
+    authMethod: firebaseUser.providerData?.[0]?.providerId === 'google.com' ? 'google' : 'email',
+  };
+
+  if (!db) return defaultProfile;
 
   const userDocRef = doc(db, 'users', firebaseUser.uid);
   try {
     const docSnap = await getDoc(userDocRef);
     if (docSnap.exists()) {
-      return { uid: firebaseUser.uid, ...docSnap.data() };
+      const data = docSnap.data();
+      // Ensure password never exists in loaded profile
+      delete data.password;
+      return { ...defaultProfile, ...data, uid: firebaseUser.uid };
     } else {
-      // First time sign-in: create new document
       const initialData = {
-        uid: firebaseUser.uid,
-        name: firebaseUser.displayName || 'Cishya Candidate',
-        email: firebaseUser.email || '',
-        avatar: firebaseUser.photoURL || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
-        nickname: firebaseUser.displayName?.split(' ')[0] || 'Cishya',
-        examDate: null,
-        targetScore: '7.5',
-        weakPoints: ['Lexical Diversity (Topic Idioms)', 'Grammatical Complexity (Conditionals)'],
+        ...defaultProfile,
         createdAt: serverTimestamp(),
-        lastLogin: serverTimestamp()
+        lastLogin: serverTimestamp(),
       };
       await setDoc(userDocRef, initialData, { merge: true });
       return initialData;
     }
   } catch (err) {
-    console.warn("Firestore fetch error, falling back to local user data:", err);
-    return {
-      uid: firebaseUser.uid,
-      name: firebaseUser.displayName || 'Cishya Candidate',
-      email: firebaseUser.email || '',
-      avatar: firebaseUser.photoURL || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
-      nickname: firebaseUser.displayName?.split(' ')[0] || 'Cishya',
-      examDate: null,
-      targetScore: '7.5',
-      weakPoints: ['Lexical Diversity (Topic Idioms)', 'Grammatical Complexity (Conditionals)']
-    };
+    console.warn("Firestore fetch error, using local fallback profile:", err);
+    return defaultProfile;
   }
 }
 
 /**
- * Save updated user profile & settings to Firestore
+ * Retrieve verified subscription entitlement from Firestore `entitlements/{uid}`.
+ * Users CANNOT write to this document (enforced by Firestore rules).
+ */
+export async function getUserEntitlement(uid) {
+  if (!db || !uid || uid.startsWith('guest_')) {
+    return { plan: 'free', status: 'active', source: 'default_free' };
+  }
+  try {
+    const entRef = doc(db, 'entitlements', uid);
+    const snap = await getDoc(entRef);
+    if (snap.exists()) {
+      const data = snap.data();
+      return {
+        plan: data.plan || 'free',
+        status: data.status || 'active',
+        expiresAt: data.expiresAt || null,
+        source: 'firestore_verified'
+      };
+    }
+  } catch (err) {
+    console.warn("Failed to fetch entitlement from Firestore:", err.message);
+  }
+  return { plan: 'free', status: 'active', source: 'default_free' };
+}
+
+/**
+ * Save updated user profile & settings to Firestore `users/{uid}`.
+ * NEVER stores passwords or plan entitlements in user profile!
  */
 export async function saveUserProfileToFirestore(uid, profileData) {
-  if (!db || !uid) return;
+  if (!db || !uid || uid.startsWith('guest_')) return;
   try {
+    const sanitized = { ...profileData };
+    // Security: never store password or client-claimed plan in profile doc
+    delete sanitized.password;
+    delete sanitized.plan;
+
     const userDocRef = doc(db, 'users', uid);
-    await setDoc(userDocRef, { ...profileData, updatedAt: serverTimestamp() }, { merge: true });
+    await setDoc(userDocRef, { ...sanitized, updatedAt: serverTimestamp() }, { merge: true });
   } catch (err) {
     console.warn("Failed to persist user profile to Firestore:", err);
   }
@@ -135,7 +297,7 @@ export async function saveUserProfileToFirestore(uid, profileData) {
  * Save user progress & practice stats to Firestore under doc(`users/${uid}/progress/stats`)
  */
 export async function saveUserProgressToFirestore(uid, stats, notes = []) {
-  if (!db || !uid) return;
+  if (!db || !uid || uid.startsWith('guest_')) return;
   try {
     const statsDocRef = doc(db, 'users', uid, 'progress', 'stats');
     await setDoc(statsDocRef, {
@@ -156,7 +318,7 @@ export async function saveUserProgressToFirestore(uid, stats, notes = []) {
  * Retrieve user progress & practice stats from Firestore
  */
 export async function getUserProgressFromFirestore(uid) {
-  if (!db || !uid) return null;
+  if (!db || !uid || uid.startsWith('guest_')) return null;
   try {
     const statsDocRef = doc(db, 'users', uid, 'progress', 'stats');
     const docSnap = await getDoc(statsDocRef);

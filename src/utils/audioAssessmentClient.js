@@ -11,6 +11,8 @@
  * All functions return { status, data?, error?, setupInstructions? }
  */
 
+import { getAuthIdToken } from '../firebase.js';
+
 const CONFIGURED_BACKEND = import.meta.env.VITE_BACKEND_URL;
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
@@ -23,6 +25,12 @@ async function postAudio(endpoint, audioBlob, extraFields = {}) {
     : 'webm';
   form.append('audio', audioBlob, `recording.${ext}`);
   Object.entries(extraFields).forEach(([k, v]) => form.append(k, String(v)));
+
+  const token = await getAuthIdToken();
+  const headers = {};
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`;
+  }
 
   // Try configured URL, relative path (Vite proxy), and direct port 3001
   const targets = CONFIGURED_BACKEND
@@ -38,6 +46,7 @@ async function postAudio(endpoint, audioBlob, extraFields = {}) {
     try {
       const res = await fetch(url, {
         method: 'POST',
+        headers,
         body: form,
         signal: controller.signal,
       });

@@ -1,7 +1,12 @@
 import React, { useState } from 'react';
-import { Lock, Mail, User, ShieldCheck, Sparkles, ArrowRight, Calendar, Target, AlertCircle, Check } from 'lucide-react';
+import { Lock, Mail, User, ShieldCheck, Sparkles, ArrowRight, Calendar, Target, AlertCircle, Check, HelpCircle } from 'lucide-react';
 import Logo from './Logo';
-import { signInWithGoogle } from '../firebase';
+import { 
+  signInWithGoogle, 
+  loginWithEmail, 
+  registerWithEmail, 
+  formatAuthError 
+} from '../firebase';
 
 const WEAK_POINTS_LIST = [
   { id: 'fluency', label: 'Fluency & Hesitation Pauses' },
@@ -13,9 +18,9 @@ const WEAK_POINTS_LIST = [
 ];
 
 export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
-  const [tab, setTab] = useState('google'); // 'google' or 'email'
+  const [tab, setTab] = useState('google'); // 'google' | 'email' | 'guest'
   const [isRegister, setIsRegister] = useState(false);
-  const [step, setStep] = useState('auth'); // 'auth' or 'onboarding'
+  const [step, setStep] = useState('auth'); // 'auth' | 'onboarding'
   const [isAuthenticating, setIsAuthenticating] = useState(false);
 
   // Basic auth info
@@ -53,71 +58,102 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
           name: fbUser.name,
           email: fbUser.email,
           avatar: fbUser.avatar,
-          authMethod: 'google'
+          authMethod: 'google',
+          isGuest: false,
         });
-        setNickname(fbUser.nickname || fbUser.name.split(' ')[0]);
+        setNickname(fbUser.nickname || fbUser.name?.split(' ')[0] || 'Candidate');
         setStep('onboarding');
       }
     } catch (err) {
-      console.warn("Firebase Google Sign-In popup notice:", err);
-      // Fallback to seamless offline/direct Google candidate account if popup was blocked or key unconfigured
-      handleGoogleQuickAuth({
-        name: 'Cishya Candidate',
-        email: 'cishya.ielts@gmail.com',
-        avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80'
-      });
+      console.warn("Firebase Google Sign-In error:", err);
+      // Produce genuine, actionable error message — NEVER fabricate a fake Google account
+      setError(formatAuthError(err));
     } finally {
       setIsAuthenticating(false);
     }
   };
 
-  const handleGoogleQuickAuth = (googleProfile) => {
-    const draft = {
-      id: 'g_' + Date.now(),
-      uid: 'g_' + Date.now(),
-      name: googleProfile.name,
-      email: googleProfile.email,
-      avatar: googleProfile.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
-      authMethod: 'google'
-    };
-    setPendingUser(draft);
-    setNickname(googleProfile.name.split(' ')[0]);
-    setStep('onboarding');
-  };
-
-  const handleEmailAuth = (e) => {
+  const handleEmailAuth = async (e) => {
     e.preventDefault();
+    setError('');
     if (!email || !password) {
-      setError('Please fill in all required fields.');
+      setError('Please fill in both email and password.');
       return;
     }
 
-    const draft = {
-      id: 'usr_' + Date.now(),
-      name: email.split('@')[0],
-      email: email,
-      password: password,
-      avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&auto=format&fit=crop&q=80',
-      authMethod: 'email'
-    };
+    setIsAuthenticating(true);
+    try {
+      let fbUser;
+      if (isRegister) {
+        fbUser = await registerWithEmail(email, password, nickname || email.split('@')[0]);
+      } else {
+        fbUser = await loginWithEmail(email, password);
+      }
 
-    setPendingUser(draft);
-    setNickname(email.split('@')[0]);
+      // Clear password from component memory immediately!
+      setPassword('');
+
+      if (fbUser) {
+        setPendingUser({
+          id: fbUser.uid,
+          uid: fbUser.uid,
+          name: fbUser.name || email.split('@')[0],
+          email: fbUser.email || email,
+          avatar: fbUser.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&auto=format&fit=crop&q=80',
+          authMethod: 'email',
+          isGuest: false,
+        });
+        setNickname(fbUser.nickname || email.split('@')[0]);
+        setStep('onboarding');
+      }
+    } catch (err) {
+      console.warn("Firebase Email Auth error:", err);
+      setError(formatAuthError(err));
+    } finally {
+      setIsAuthenticating(false);
+    }
+  };
+
+  const handleGuestPractice = () => {
+    setError('');
+    const guestUid = 'guest_' + Date.now();
+    const guestProfile = {
+      id: guestUid,
+      uid: guestUid,
+      name: 'Guest Candidate',
+      nickname: 'Guest',
+      email: '',
+      avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
+      authMethod: 'guest',
+      isGuest: true,
+      plan: 'free',
+    };
+    setPendingUser(guestProfile);
+    setNickname('Guest');
     setStep('onboarding');
   };
 
   const handleCompleteOnboarding = (e) => {
     e.preventDefault();
+    if (!pendingUser) return;
+
+    // Security check: NEVER include password in profile object
     const finalUser = {
-      ...pendingUser,
+      id: pendingUser.id,
+      uid: pendingUser.uid,
       name: nickname.trim() || pendingUser.name,
       nickname: nickname.trim() || pendingUser.name,
-      examDate: hasExamDate ? examDate : null, // Not set unless user explicitly selects it!
+      email: pendingUser.email || '',
+      avatar: pendingUser.avatar,
+      authMethod: pendingUser.authMethod,
+      isGuest: Boolean(pendingUser.isGuest),
+      examDate: hasExamDate ? examDate : null,
       targetScore: targetScore || '7.5',
       weakPoints: selectedWeakPoints,
       joinedAt: new Date().toISOString()
     };
 
+    // Store as untrusted cached preferences (password is strictly absent)
     localStorage.setItem('cishya_auth_user', JSON.stringify(finalUser));
     onLoginSuccess(finalUser);
   };
@@ -163,6 +199,26 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
               </p>
             </div>
 
+            {/* Error Notification Banner */}
+            {error && (
+              <div style={{
+                display: 'flex',
+                alignItems: 'flex-start',
+                gap: '0.5rem',
+                padding: '0.75rem',
+                borderRadius: '0.65rem',
+                background: 'rgba(239, 68, 68, 0.15)',
+                border: '1px solid rgba(239, 68, 68, 0.4)',
+                color: '#fca5a5',
+                fontSize: '0.82rem',
+                marginBottom: '1.25rem',
+                lineHeight: 1.4
+              }}>
+                <AlertCircle size={16} style={{ flexShrink: 0, marginTop: '2px' }} />
+                <span>{error}</span>
+              </div>
+            )}
+
             {/* Auth Method Selector */}
             <div style={{
               display: 'grid',
@@ -176,7 +232,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
             }}>
               <button
                 type="button"
-                onClick={() => setTab('google')}
+                onClick={() => { setTab('google'); setError(''); }}
                 style={{
                   padding: '0.6rem',
                   borderRadius: '0.65rem',
@@ -193,7 +249,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
               </button>
               <button
                 type="button"
-                onClick={() => setTab('email')}
+                onClick={() => { setTab('email'); setError(''); }}
                 style={{
                   padding: '0.6rem',
                   borderRadius: '0.65rem',
@@ -213,7 +269,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
             {tab === 'google' ? (
               <div>
                 <p style={{ fontSize: '0.85rem', color: 'var(--text-sub)', textAlign: 'center', marginBottom: '1.25rem' }}>
-                  Sign in with Google. Your session stays permanently saved so you will never be prompted again unless you press Log Out.
+                  Sign in with your verified Google account. Session is securely authenticated with Firebase.
                 </p>
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
@@ -262,11 +318,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
 
                   <button
                     type="button"
-                    onClick={() => handleGoogleQuickAuth({
-                      name: 'Cishya Candidate',
-                      email: 'cishya.ielts@gmail.com',
-                      avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80'
-                    })}
+                    onClick={handleGuestPractice}
                     className="glass-button"
                     style={{
                       width: '100%',
@@ -276,17 +328,32 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
                       fontSize: '0.82rem'
                     }}
                   >
-                    Quick Test: Candidate Instant Demo Login
+                    Continue as Guest (Limited Free Drills)
                   </button>
                 </div>
               </div>
             ) : (
               <form onSubmit={handleEmailAuth} style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem' }}>
-                {error && (
-                  <div style={{ padding: '0.5rem', borderRadius: '0.5rem', background: 'rgba(239, 68, 68, 0.2)', color: '#fca5a5', fontSize: '0.8rem' }}>
-                    {error}
-                  </div>
-                )}
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span style={{ fontSize: '0.8rem', color: 'var(--text-sub)', fontWeight: 600 }}>
+                    {isRegister ? 'Create a new account' : 'Sign in to existing account'}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => { setIsRegister(!isRegister); setError(''); }}
+                    style={{
+                      background: 'none',
+                      border: 'none',
+                      color: 'var(--accent-cyan)',
+                      fontSize: '0.78rem',
+                      cursor: 'pointer',
+                      textDecoration: 'underline'
+                    }}
+                  >
+                    {isRegister ? 'Already have an account? Sign In' : 'Need an account? Register'}
+                  </button>
+                </div>
+
                 <div>
                   <label style={{ display: 'block', fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: '0.3rem' }}>
                     Email Address
@@ -298,11 +365,12 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required
+                    autoComplete="email"
                   />
                 </div>
                 <div>
                   <label style={{ display: 'block', fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: '0.3rem' }}>
-                    Password
+                    Password {isRegister && <span style={{ color: 'var(--text-muted)' }}>(min. 6 characters)</span>}
                   </label>
                   <input
                     type="password"
@@ -311,10 +379,36 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     required
+                    minLength={6}
+                    autoComplete={isRegister ? 'new-password' : 'current-password'}
                   />
                 </div>
-                <button type="submit" className="glass-button glass-button-primary" style={{ padding: '0.85rem', marginTop: '0.5rem' }}>
-                  Continue to Personal Setup
+
+                <button 
+                  type="submit" 
+                  disabled={isAuthenticating}
+                  className="glass-button glass-button-primary" 
+                  style={{ padding: '0.85rem', marginTop: '0.5rem' }}
+                >
+                  {isAuthenticating 
+                    ? 'Authenticating with Firebase...' 
+                    : (isRegister ? 'Create Account & Continue' : 'Sign In & Continue')}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleGuestPractice}
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    color: 'var(--text-muted)',
+                    fontSize: '0.78rem',
+                    cursor: 'pointer',
+                    marginTop: '0.2rem',
+                    textAlign: 'center'
+                  }}
+                >
+                  Or continue as Guest (No account needed)
                 </button>
               </form>
             )}
@@ -474,7 +568,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
           fontSize: '0.75rem'
         }}>
           <ShieldCheck size={14} color="var(--accent-emerald)" />
-          <span>Persistent Auto-Login enabled. Session never expires unless you log out.</span>
+          <span>Secure Firebase Authentication · Passwords are never saved locally</span>
         </div>
       </div>
     </div>

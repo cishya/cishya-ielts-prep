@@ -1,5 +1,6 @@
 import React, { useState, useRef } from 'react';
-import { X, Save, LogOut, Palette, User, Mail, Lock, Calendar, Award, Check, Camera, Upload } from 'lucide-react';
+import { X, Save, LogOut, Palette, User, Mail, Shield, Calendar, Award, Check, Camera, KeyRound } from 'lucide-react';
+import { resetPassword } from '../firebase';
 
 const WEAK_POINTS_LIST = [
   { id: 'fluency', label: 'Fluency & Hesitation Pauses' },
@@ -34,13 +35,14 @@ export default function ProfileModal({
   const [name, setName] = useState(user.name || '');
   const [nickname, setNickname] = useState(user.nickname || user.name || '');
   const [email, setEmail] = useState(user.email || '');
-  const [password, setPassword] = useState(user.password || '••••••••');
   const [avatar, setAvatar] = useState(user.avatar || PRESET_AVATARS[0]);
   const [targetScore, setTargetScore] = useState(user.targetScore || '7.5');
   const [hasExamDate, setHasExamDate] = useState(!!user.examDate);
   const [examDate, setExamDate] = useState(user.examDate || '');
   const [weakPoints, setWeakPoints] = useState(user.weakPoints || ['fluency']);
   const [savedSuccess, setSavedSuccess] = useState(false);
+  const [resetSent, setResetSent] = useState(false);
+  const [resetError, setResetError] = useState('');
 
   const fileInputRef = useRef(null);
 
@@ -72,14 +74,29 @@ export default function ProfileModal({
     }
   };
 
+  const handlePasswordReset = async () => {
+    setResetError('');
+    if (!email) {
+      setResetError('Email address is missing.');
+      return;
+    }
+    try {
+      await resetPassword(email);
+      setResetSent(true);
+      setTimeout(() => setResetSent(false), 4000);
+    } catch (err) {
+      setResetError(err.message || 'Failed to send reset link.');
+    }
+  };
+
   const handleSave = (e) => {
     e.preventDefault();
+    const { password: _p, ...cleanPrevUser } = user;
     const updated = {
-      ...user,
+      ...cleanPrevUser,
       name,
       nickname,
       email,
-      password,
       avatar,
       targetScore,
       examDate: hasExamDate ? examDate : null,
@@ -185,7 +202,9 @@ export default function ProfileModal({
             <h2 style={{ fontSize: '1.35rem', fontWeight: 900, color: '#090d16', letterSpacing: '-0.02em' }}>
               {nickname || name}
             </h2>
-            <p style={{ fontSize: '0.82rem', color: '#475569', fontWeight: 600 }}>{email}</p>
+            <p style={{ fontSize: '0.82rem', color: '#475569', fontWeight: 600 }}>
+              {email || (user.isGuest ? 'Guest Practice Mode' : '')}
+            </p>
             
             {/* Quick avatar preset picker */}
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', marginTop: '0.5rem' }}>
@@ -448,15 +467,16 @@ export default function ProfileModal({
             </div>
           </div>
 
-          {/* Account Credentials */}
+          {/* Account Identity & Security */}
           <div className="profile-divider" style={{ borderTop: '1.5px solid rgba(255, 255, 255, 0.7)', paddingTop: '1.1rem' }}>
-            <h4 className="profile-section-title" style={{ fontSize: '0.86rem', fontWeight: 800, marginBottom: '0.75rem', color: '#090d16' }}>
-              Candidate Information
+            <h4 className="profile-section-title" style={{ fontSize: '0.86rem', fontWeight: 800, marginBottom: '0.75rem', color: '#090d16', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+              <Shield size={16} color="#0284c7" />
+              <span>Account Identity & Security</span>
             </h4>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
               <div>
                 <label style={{ display: 'block', fontSize: '0.76rem', color: '#475569', fontWeight: 700, marginBottom: '0.3rem' }}>
-                  Nickname
+                  Preferred Name
                 </label>
                 <input
                   type="text"
@@ -482,7 +502,7 @@ export default function ProfileModal({
                   className="glass-input"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  required
+                  disabled={user.authMethod === 'google'}
                   style={{
                     background: 'rgba(255, 255, 255, 0.85)',
                     border: '1.5px solid #ffffff',
@@ -494,25 +514,64 @@ export default function ProfileModal({
               </div>
             </div>
 
-            <div style={{ marginTop: '0.75rem' }}>
-              <label style={{ display: 'block', fontSize: '0.76rem', color: '#475569', fontWeight: 700, marginBottom: '0.3rem' }}>
-                Account Password
-              </label>
-              <input
-                type="text"
-                className="glass-input"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Set or update password"
-                style={{
-                  background: 'rgba(255, 255, 255, 0.85)',
-                  border: '1.5px solid #ffffff',
-                  color: '#090d16',
-                  fontWeight: 700,
-                  boxShadow: 'inset 0 1.5px 2.5px rgba(0,0,0,0.06)'
-                }}
-              />
+            {/* Authentication Provider Details & Password Reset Action */}
+            <div style={{
+              marginTop: '0.85rem',
+              padding: '0.85rem',
+              borderRadius: '0.85rem',
+              background: 'rgba(255, 255, 255, 0.65)',
+              border: '1px solid rgba(0, 0, 0, 0.08)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              flexWrap: 'wrap',
+              gap: '0.5rem'
+            }}>
+              <div>
+                <div style={{ fontSize: '0.76rem', fontWeight: 800, color: '#1e293b' }}>
+                  {user.authMethod === 'google' ? 'Google Account Connected' : (user.isGuest ? 'Guest Access' : 'Firebase Email Account')}
+                </div>
+                <div style={{ fontSize: '0.72rem', color: '#64748b' }}>
+                  {user.authMethod === 'google' 
+                    ? 'Security is managed by Google OAuth.' 
+                    : (user.isGuest ? 'Temporary guest session with limited drills.' : 'Passwords are securely verified by Firebase Auth.')}
+                </div>
+              </div>
+
+              {user.authMethod === 'email' && email && (
+                <button
+                  type="button"
+                  onClick={handlePasswordReset}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '0.35rem',
+                    padding: '0.45rem 0.85rem',
+                    borderRadius: '0.65rem',
+                    background: 'rgba(2, 132, 199, 0.1)',
+                    border: '1px solid #0284c7',
+                    color: '#0284c7',
+                    fontSize: '0.74rem',
+                    fontWeight: 700,
+                    cursor: 'pointer'
+                  }}
+                >
+                  <KeyRound size={13} />
+                  <span>Send Password Reset Link</span>
+                </button>
+              )}
             </div>
+
+            {resetSent && (
+              <div style={{ marginTop: '0.5rem', color: '#059669', fontSize: '0.75rem', fontWeight: 700 }}>
+                ✓ Password reset link sent to your email.
+              </div>
+            )}
+            {resetError && (
+              <div style={{ marginTop: '0.5rem', color: '#dc2626', fontSize: '0.75rem', fontWeight: 700 }}>
+                {resetError}
+              </div>
+            )}
           </div>
 
           <div style={{ display: 'flex', gap: '0.75rem', marginTop: '0.65rem' }}>
