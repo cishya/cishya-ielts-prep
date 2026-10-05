@@ -176,7 +176,7 @@ function TopicRelevanceBanner({ topicRelevance }) {
   const borderLeft = isOffTopic ? '4px solid #ef4444' : '4px solid #f59e0b';
   const color = isOffTopic ? '#f87171' : '#fbbf24';
   const title = status === 'memorised_script'
-    ? 'Memorised Script / Canned Speech Detected'
+    ? 'Unconnected or Prepared Content Observation'
     : isOffTopic
       ? 'Off-Topic Response Detected'
       : 'Partially Tangential Response';
@@ -210,7 +210,7 @@ function TopicRelevanceBanner({ topicRelevance }) {
             </div>
             {penaltyApplied && (
               <div style={{ fontSize: '0.75rem', fontWeight: 700, color: '#fff', marginTop: '0.25rem' }}>
-                ⚖️ {penaltyApplied}
+                💡 {penaltyApplied}
               </div>
             )}
           </div>
@@ -250,11 +250,8 @@ function TopicRelevanceBanner({ topicRelevance }) {
             lineHeight: 1.45,
             borderLeft: `2px solid ${color}`,
           }}>
-            <strong style={{ color: '#fff' }}>Official IELTS Examiner Rule: </strong>
-            In IELTS Speaking, there is no separate "Task Response" score. Instead, off-topic speech directly degrades
-            <strong> Fluency & Coherence</strong> (failing to demonstrate spontaneous, coherent conversation) and
-            <strong> Lexical Resource</strong> (failing to show topic-specific vocabulary). In the official exam, completely
-            off-topic or memorised answers are capped at Band 4.0–4.5 for FC and Band 4.5–5.0 for LR.
+            <strong style={{ color: '#fff' }}>Topic Relevance Guidance: </strong>
+            In IELTS Speaking, addressing the prompt question helps demonstrate relevant topical vocabulary (Lexical Resource) and maintain coherent discussion (Fluency & Coherence). Wandering off-topic limits the evidence available to assess your spontaneous conversational ability.
           </div>
         </div>
       )}

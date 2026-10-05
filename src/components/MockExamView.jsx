@@ -815,6 +815,10 @@ export default function MockExamView({
         } catch {}
         recognitionRef.current = null;
       }
+      if (mediaStreamRef.current) {
+        try { mediaStreamRef.current.getTracks().forEach(t => t.stop()); } catch (e) {}
+        mediaStreamRef.current = null;
+      }
       if (ttsTimeoutRef.current) clearTimeout(ttsTimeoutRef.current);
       if (ttsPauseTimerRef.current) clearTimeout(ttsPauseTimerRef.current);
       if (timerRef.current) clearInterval(timerRef.current);
@@ -1305,6 +1309,12 @@ export default function MockExamView({
     transcriptAccumulatorRef.current = '';
     setLiveTranscript('');
     setManualTextFallback('');
+
+    // Stop media stream tracks
+    if (mediaStreamRef.current) {
+      try { mediaStreamRef.current.getTracks().forEach(t => t.stop()); } catch (e) {}
+      mediaStreamRef.current = null;
+    }
 
     // Clear timers
     if (timerRef.current) clearInterval(timerRef.current);

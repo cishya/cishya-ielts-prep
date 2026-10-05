@@ -28,6 +28,8 @@ import {
 import confetti from 'canvas-confetti';
 import ChatGptVoiceOrb from './ChatGptVoiceOrb';
 import AiPartnerTrackingIcon from './AiPartnerTrackingIcon';
+import { analyzeIELTSSpeech } from '../utils/ieltsFeedbackEngine';
+import { createUnifiedAssessment } from '../utils/assessmentContract';
 
 const CONVERSATION_TOPICS = [
   {
@@ -370,20 +372,28 @@ export default function AIPracticePartnerModal({ isOpen, onClose, onSaveNote, us
     setIsRecording(false);
 
     const spokenText = transcriptAccRef.current.trim() || liveTranscript.trim();
-    const fallbackAnswer = "In my view, finding that equilibrium is indispensable. When people disregard their personal boundaries, both mental acuity and sustained productivity inevitably plummet.";
-    const textToSend = spokenText || userInputText.trim() || fallbackAnswer;
+    const textToSend = spokenText || userInputText.trim();
 
-    submitCandidateTurn(textToSend);
+    if (!textToSend) {
+      // No input detected; do not inject fabricated answers.
+      return;
+    }
+
+    submitCandidateTurn(textToSend, false);
   };
 
-  const submitCandidateTurn = (text) => {
+  const submitCandidateTurn = async (text, isTyped = false) => {
+    if (!text || !text.trim()) return;
+    const cleanText = text.trim();
     setLiveTranscript('');
+
     const candidateMsg = {
       id: 'c_' + Date.now(),
       sender: 'candidate',
-      text: text,
+      text: cleanText,
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      duration: speechSeconds || 18
+      duration: speechSeconds || Math.max(5, Math.round(cleanText.split(/\s+/).length * 0.45)),
+      isTyped,
     };
 
     const newMsgs = [...messages, candidateMsg];
@@ -392,34 +402,60 @@ export default function AIPracticePartnerModal({ isOpen, onClose, onSaveNote, us
     setSpeechSeconds(0);
     setIsThinking(true); // Triggers ChatGPT swirling thinking state on orb
 
-    // AI Generates Next Natural IELTS Question or Response
-    setTimeout(() => {
-      const candidateTurnsCount = newMsgs.filter(m => m.sender === 'candidate').length;
-      let nextReply = '';
+    let nextReply = '';
+    let isGuided = false;
 
+    // Call backend conversational chat endpoint
+    try {
+      const res = await fetch('/api/practice-partner/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          message: cleanText,
+          history: newMsgs,
+          topic: activeTopic,
+        }),
+      });
+
+      if (res.ok) {
+        const data = await res.json();
+        if (data.reply) {
+          nextReply = data.reply;
+          isGuided = Boolean(data.isGuidedFallback);
+        }
+      }
+    } catch (err) {
+      console.warn('Practice partner chat fetch failed:', err);
+    }
+
+    // Fallback follow-up (explicitly marked as guided practice)
+    if (!nextReply) {
+      isGuided = true;
+      const candidateTurnsCount = newMsgs.filter(m => m.sender === 'candidate').length;
       if (candidateTurnsCount <= activeTopic.followUps.length) {
         nextReply = activeTopic.followUps[candidateTurnsCount - 1];
       } else {
         const dynamicFollowUps = [
-          "That's a very compelling point. Could you give a concrete real-life example to illustrate how that plays out in practice?",
-          "I see what you mean. Looking at the counter-perspective, why might some people strongly disagree with that viewpoint?",
-          "Fascinating reflection. Do you believe this phenomenon is unique to our current generation, or has it always been like that?",
-          "To delve slightly deeper: what role do educational institutions or governments play in addressing that particular dilemma?"
+          "That is an interesting viewpoint. Could you give a concrete real-life example to illustrate how that plays out?",
+          "I see your point. Looking at the counter-perspective, why might some people strongly disagree with that?",
+          "Do you believe this tendency is unique to our current generation, or has it always been that way?",
+          "What role do educational institutions or community leaders play in addressing that situation?"
         ];
         nextReply = dynamicFollowUps[(candidateTurnsCount) % dynamicFollowUps.length];
       }
+    }
 
-      const aiReplyMsg = {
-        id: 'ai_' + Date.now(),
-        sender: 'ai',
-        text: nextReply,
-        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-      };
+    const aiReplyMsg = {
+      id: 'ai_' + Date.now(),
+      sender: 'ai',
+      text: nextReply,
+      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      isGuided,
+    };
 
-      setMessages(prev => [...prev, aiReplyMsg]);
-      setIsThinking(false);
-      speakAI(nextReply);
-    }, 1100);
+    setMessages(prev => [...prev, aiReplyMsg]);
+    setIsThinking(false);
+    speakAI(nextReply);
   };
 
   // End Session & Generate Comprehensive Diagnostic Feedback
@@ -433,82 +469,105 @@ export default function AIPracticePartnerModal({ isOpen, onClose, onSaveNote, us
 
     setTimeout(() => {
       const candidateMsgs = messages.filter(m => m.sender === 'candidate');
-      const allCandidateText = candidateMsgs.map(m => m.text).join(' ');
+      const allCandidateText = candidateMsgs.map(m => m.text).join(' ').trim();
       const words = allCandidateText.split(/\s+/).filter(Boolean);
-      const totalWords = Math.max(words.length, candidateMsgs.length * 38, 75);
-      const turnsCount = candidateMsgs.length || 1;
-      const avgWpm = Math.min(Math.max(Math.round((totalWords / Math.max(sessionSeconds / 60, 0.8))), 105), 145);
+      const totalWords = words.length;
+      const turnsCount = candidateMsgs.length;
+      const allTyped = candidateMsgs.length > 0 && candidateMsgs.every(m => m.isTyped);
 
-      // Score Engine
-      let fc = 7.0;
-      let lr = 7.0;
-      let gra = 7.0;
-      let pr = 7.5;
+      const totalSpeechSecs = candidateMsgs.reduce((acc, m) => acc + (m.duration || 0), 0);
+      const effectiveSecs = Math.max(totalSpeechSecs, sessionSeconds, 15);
+      const avgWpm = totalSpeechSecs > 0
+        ? Math.round((totalWords / (totalSpeechSecs / 60)))
+        : (sessionSeconds > 0 ? Math.round(totalWords / (sessionSeconds / 60)) : 0);
 
-      if (totalWords > 120 && turnsCount >= 2) fc += 0.5;
-      if (turnsCount >= 4) fc += 0.5;
+      if (totalWords < 10) {
+        const emptyReport = {
+          assessmentStatus: 'cannot_assess',
+          overallBand: null,
+          provisionalBand: null,
+          provisionalNote: 'Insufficient speech recorded to assess (fewer than 10 words). Please speak at length during the conversation.',
+          scores: { fc: '—', lr: '—', gra: '—', pr: '—' },
+          stats: {
+            turnsCount,
+            totalWords,
+            sessionMinutes: Math.max(1, Math.round(sessionSeconds / 60)),
+            avgWpm: 0,
+          },
+          strengths: ['Joined the practice session.'],
+          upgrades: [
+            {
+              criterion: 'Fluency & Coherence',
+              issue: 'Sample too brief for assessment',
+              recommendation: 'Aim to answer each question with at least 2-3 developed sentences.',
+            }
+          ],
+          _SOURCE_NOTE: 'Unvalidated AI practice estimate. Not an official IELTS score.',
+        };
+        setFinalReport(emptyReport);
+        setIsEvaluating(false);
+        return;
+      }
 
-      const band8Keywords = ['indispensable', 'inevitably', 'plummet', 'equilibrium', 'acuity', 'pivotal', 'disparate', 'nuance', 'synergy'];
-      const matchedKeywords = band8Keywords.filter(k => allCandidateText.toLowerCase().includes(k));
-      if (matchedKeywords.length >= 1) lr += 0.5;
-      if (matchedKeywords.length >= 3) lr += 0.5;
-
-      if (totalWords > 90) gra += 0.5;
-
-      fc = Math.min(fc, 8.5);
-      lr = Math.min(lr, 8.5);
-      gra = Math.min(gra, 8.5);
-
-      const overall = Math.round(((fc + lr + gra + pr) / 4) * 2) / 2;
+      // Run honest evaluation engine
+      const analysis = analyzeIELTSSpeech(allCandidateText, effectiveSecs, 'Part 3', activeTopic.title);
+      const unified = createUnifiedAssessment({
+        mode: 'dialogue_practice',
+        rawResult: analysis,
+        candidateTranscript: allCandidateText,
+        questionText: activeTopic.opening,
+        section: 'Dialogue Practice',
+        isTyped: allTyped,
+      });
 
       const report = {
-        overallBand: overall.toFixed(1),
+        assessmentStatus: unified.assessmentStatus,
+        overallBand: unified.overallBand,
+        provisionalBand: unified.provisionalBand,
+        provisionalNote: unified.provisionalNote,
         scores: {
-          fc: fc.toFixed(1),
-          lr: lr.toFixed(1),
-          gra: gra.toFixed(1),
-          pr: pr.toFixed(1)
+          fc: unified.scores.fc,
+          lr: unified.scores.lr,
+          gra: unified.scores.gra,
+          pr: unified.scores.pr,
         },
         stats: {
           turnsCount,
           totalWords,
           sessionMinutes: Math.max(1, Math.round(sessionSeconds / 60)),
-          avgWpm
+          avgWpm,
         },
-        strengths: [
-          `Spontaneous Dialogue Flow: Responded naturally across ${turnsCount} continuous conversational exchanges.`,
-          `Sustained Delivery: Maintained fluent expression averaging ~${avgWpm} words per minute with appropriate pacing.`
+        strengths: unified.goodPoints?.length > 0 ? unified.goodPoints : [
+          `Participated across ${turnsCount} conversational turns on "${activeTopic.title}".`,
+          `Delivered ${totalWords} total words during the dialogue session.`
         ],
-        upgrades: [
-          {
-            issue: "Elevate Signposting during spontaneous debates",
-            recommendation: "Introduce thoughts with discourse anchors: 'To look at this from another angle...', 'Without generalizing excessively...', or 'On the face of it...'",
-            criterion: "Fluency & Coherence"
-          },
-          {
-            issue: "Collocation Sophistication",
-            recommendation: "Upgrade everyday verbs: replace 'it causes issues' with 'it precipitates significant friction', and 'make things better' with 'ameliorate the situation'.",
-            criterion: "Lexical Resource"
-          },
-          {
-            issue: "Hypothetical Complex Conditionals",
-            recommendation: "Use mixed conditionals: 'Had society prioritized this earlier, we wouldn't be grappling with such pronounced dilemmas today.'",
-            criterion: "Grammatical Range"
-          }
-        ]
+        upgrades: unified.mistakesAndUpgrades?.length > 0
+          ? unified.mistakesAndUpgrades.map(m => ({
+              criterion: m.category || 'Feedback',
+              issue: m.issue,
+              recommendation: m.fix,
+            }))
+          : [
+            {
+              criterion: 'Fluency & Coherence',
+              issue: 'Maintain extended discourse flow',
+              recommendation: 'Use signposting phrases like "To begin with...", "Furthermore...", "All things considered...".',
+            }
+          ],
+        _SOURCE_NOTE: unified._SOURCE_NOTE,
       };
 
       setFinalReport(report);
       setIsEvaluating(false);
 
-      if (overall >= 7.5) {
+      if (unified.provisionalBand && unified.provisionalBand >= 7.5) {
         confetti({ particleCount: 90, spread: 65, origin: { y: 0.6 } });
       }
 
       if (onSessionComplete) {
         onSessionComplete(report);
       }
-    }, 1200);
+    }, 600);
   };
 
   const handleSaveUpgradeNote = (item, idx) => {
@@ -1108,14 +1167,14 @@ export default function AIPracticePartnerModal({ isOpen, onClose, onSaveNote, us
                         onChange={(e) => setUserInputText(e.target.value)}
                         onKeyDown={(e) => {
                           if (e.key === 'Enter' && userInputText.trim()) {
-                            submitCandidateTurn(userInputText.trim());
+                            submitCandidateTurn(userInputText.trim(), true);
                           }
                         }}
                         style={{ flex: 1, height: '42px', fontSize: '0.85rem' }}
                       />
                       {userInputText.trim() && (
                         <button
-                          onClick={() => submitCandidateTurn(userInputText.trim())}
+                          onClick={() => submitCandidateTurn(userInputText.trim(), true)}
                           className="glass-button"
                           style={{ padding: '0.65rem 1rem', borderRadius: '0.75rem', background: 'var(--accent-cyan)', color: '#000' }}
                         >
@@ -1415,7 +1474,7 @@ export default function AIPracticePartnerModal({ isOpen, onClose, onSaveNote, us
                       onChange={(e) => setUserInputText(e.target.value)}
                       onKeyDown={(e) => {
                         if (e.key === 'Enter' && userInputText.trim()) {
-                          submitCandidateTurn(userInputText.trim());
+                          submitCandidateTurn(userInputText.trim(), true);
                         }
                       }}
                       style={{ flex: 1.2, height: '44px', fontSize: '0.85rem' }}
@@ -1423,7 +1482,7 @@ export default function AIPracticePartnerModal({ isOpen, onClose, onSaveNote, us
 
                     {userInputText.trim() && (
                       <button
-                        onClick={() => submitCandidateTurn(userInputText.trim())}
+                        onClick={() => submitCandidateTurn(userInputText.trim(), true)}
                         className="glass-button"
                         style={{ padding: '0.7rem 1rem', borderRadius: '0.85rem', background: 'var(--accent-cyan)', color: '#000' }}
                       >
@@ -1479,14 +1538,16 @@ export default function AIPracticePartnerModal({ isOpen, onClose, onSaveNote, us
                 </span>
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.5rem', marginTop: '0.3rem' }}>
                   <span style={{ fontSize: '2.5rem', fontWeight: 900, color: '#fff', lineHeight: 1 }}>
-                    Band {finalReport.overallBand}
+                    Band {finalReport.overallBand || (finalReport.provisionalBand ? `${finalReport.provisionalBand} (Prov.)` : '—')}
                   </span>
                   <span style={{ fontSize: '0.9rem', color: 'var(--accent-emerald)', fontWeight: 700 }}>
-                    {parseFloat(finalReport.overallBand) >= 7.5 ? '✓ Target Achieved!' : 'Aiming for 7.5+'}
+                    {finalReport.overallBand
+                      ? (parseFloat(finalReport.overallBand) >= 7.5 ? '✓ Target Achieved!' : 'Aiming for 7.5+')
+                      : (finalReport.provisionalBand ? 'Provisional Practice Band' : 'Unscored')}
                   </span>
                 </div>
                 <p style={{ margin: '0.35rem 0 0', fontSize: '0.825rem', color: 'var(--text-sub)' }}>
-                  Evaluated across {finalReport.stats.turnsCount} turns ({finalReport.stats.sessionMinutes} mins dialogue, ~{finalReport.stats.avgWpm} WPM)
+                  {finalReport.provisionalNote || `Evaluated across ${finalReport.stats.turnsCount} turns (${finalReport.stats.sessionMinutes} mins dialogue, ~${finalReport.stats.avgWpm} WPM)`}
                 </p>
               </div>
 
@@ -1515,7 +1576,7 @@ export default function AIPracticePartnerModal({ isOpen, onClose, onSaveNote, us
               <div className="glass-panel" style={{ padding: '1rem', textAlign: 'center', borderRadius: '1rem' }}>
                 <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 700 }}>Fluency & Coherence</span>
                 <div style={{ fontSize: '1.75rem', fontWeight: 900, color: 'var(--accent-cyan)', margin: '0.2rem 0' }}>
-                  {finalReport.scores.fc}
+                  {finalReport.scores.fc || '—'}
                 </div>
                 <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>Flow & Transitions</span>
               </div>
@@ -1523,7 +1584,7 @@ export default function AIPracticePartnerModal({ isOpen, onClose, onSaveNote, us
               <div className="glass-panel" style={{ padding: '1rem', textAlign: 'center', borderRadius: '1rem' }}>
                 <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 700 }}>Lexical Resource</span>
                 <div style={{ fontSize: '1.75rem', fontWeight: 900, color: 'var(--accent-purple)', margin: '0.2rem 0' }}>
-                  {finalReport.scores.lr}
+                  {finalReport.scores.lr || '—'}
                 </div>
                 <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>Vocabulary Variety</span>
               </div>
@@ -1531,7 +1592,7 @@ export default function AIPracticePartnerModal({ isOpen, onClose, onSaveNote, us
               <div className="glass-panel" style={{ padding: '1rem', textAlign: 'center', borderRadius: '1rem' }}>
                 <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 700 }}>Grammar Range</span>
                 <div style={{ fontSize: '1.75rem', fontWeight: 900, color: 'var(--accent-rose)', margin: '0.2rem 0' }}>
-                  {finalReport.scores.gra}
+                  {finalReport.scores.gra || '—'}
                 </div>
                 <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>Complex Structures</span>
               </div>
@@ -1539,9 +1600,11 @@ export default function AIPracticePartnerModal({ isOpen, onClose, onSaveNote, us
               <div className="glass-panel" style={{ padding: '1rem', textAlign: 'center', borderRadius: '1rem' }}>
                 <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 700 }}>Pronunciation</span>
                 <div style={{ fontSize: '1.75rem', fontWeight: 900, color: 'var(--accent-amber)', margin: '0.2rem 0' }}>
-                  {finalReport.scores.pr}
+                  {finalReport.scores.pr || '—'}
                 </div>
-                <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>Clarity & Pace</span>
+                <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>
+                  {finalReport.scores.pr && finalReport.scores.pr !== '—' ? 'Clarity & Pace' : 'Not Assessed (Audio Required)'}
+                </span>
               </div>
             </div>
 

@@ -519,18 +519,18 @@ export function evaluateTopicRelevance(transcript, topicTitle = '', questionText
   let penaltyApplied = null;
   let examinerVerdict = '';
 
-  // Strict IELTS Examiner Off-Topic Standards:
+  // Topic relevance evaluation:
   // If candidate spoke with 0 topic concepts or negligible density without matching multiple keywords:
   if (uniqueMatches.length === 0 || (density < 0.05 && uniqueMatches.length < 2)) {
     status = 'off_topic';
     relevanceScore = Math.max(0, Math.round(density * 100));
-    penaltyApplied = 'Fluency & Coherence capped at Band 3.5, Lexical Resource capped at Band 4.0, Overall capped at Band 3.5';
-    examinerVerdict = `The candidate's response failed to address the question asked ("${questionAsked}"). Instead, the candidate discussed unrelated topics (${candidateMainTopic}). In official IELTS Speaking, memorised or off-topic responses receive severe penalties under Fluency & Coherence (capped at Band 3.5) and Lexical Resource (capped at Band 4.0), as they fail to demonstrate spontaneous communicative interaction.`;
+    penaltyApplied = 'Fluency & Coherence limited by off-topic discourse (estimated Band 3.5), Lexical Resource limited (estimated Band 4.0)';
+    examinerVerdict = `The candidate's response did not directly address "${questionAsked}" and focused instead on "${candidateMainTopic}". In IELTS Speaking, addressing unrelated content limits the evidence for sustained topical coherence (Fluency & Coherence) and relevant vocabulary (Lexical Resource).`;
   } else if (density < 0.20 || uniqueMatches.length === 1) {
     status = 'partially_on_topic';
     relevanceScore = Math.min(65, Math.max(35, Math.round(30 + density * 120)));
-    penaltyApplied = 'Fluency & Coherence capped at Band 5.0, Lexical Resource capped at Band 5.5, Overall capped at Band 5.5';
-    examinerVerdict = `The candidate's response touched on "${questionAsked}", but quickly drifted into tangential or unrelated points (${candidateMainTopic}). Topic development lacked sustained focus. Fluency & Coherence is capped at Band 5.0.`;
+    penaltyApplied = 'Fluency & Coherence limited by tangential ideas (estimated Band 5.0), Lexical Resource limited (estimated Band 5.5)';
+    examinerVerdict = `The candidate touched upon "${questionAsked}", but drifted into tangential points (${candidateMainTopic}). In IELTS, keeping ideas tightly anchored to the prompt demonstrates stronger coherence.`;
   } else {
     status = 'fully_on_topic';
     relevanceScore = Math.min(100, Math.max(75, Math.round(60 + density * 90)));
@@ -711,27 +711,44 @@ function analyzeGrammar(text) {
 
 function detectLanguage(tokens, text) {
   const lower = text.toLowerCase();
+  
+  // 1. Cyrillic script (Russian / Uzbek Cyrillic)
   const cyrillic = (text.match(/[\u0400-\u04FF]/g) || []).length;
   if (cyrillic >= 2) {
-    return { isEnglish: false, language: 'Uzbek (Cyrillic) / Russian', reason: 'Non-English speech detected (Cyrillic script). IELTS Speaking assesses English only. Please record in English.' };
+    return {
+      isEnglish: false,
+      language: 'Uzbek (Cyrillic) / Russian',
+      reason: 'Non-English speech detected (Cyrillic script). IELTS Speaking assesses English only. Please record in English.',
+    };
   }
 
-  const UZBEK_MARKERS = [
-    'men', 'sen', 'biz', 'siz', 'ular', 'mening', 'sening', 'uning', 'bizning', 'sizning',
-    'menga', 'senga', 'unga', 'bizga', 'sizga', 'yaxshi', 'yomon', 'boladi', 'boldi', 'bolgan',
-    'bormi', 'yoq', 'chunki', 'lekin', 'ammo', 'biroq', 'shuning', 'salom', 'rahmat', 'katta',
-    'nima', 'nega', 'qayerda', 'qachon', 'bilan', 'uchun', 'emas', 'kerak', 'mumkin', 'ozbekcha',
-    'gapiraman', 'ishlayman', 'oqiyman', 'dostim', 'oilam', 'juda', 'hamma'
+  // 2. Unambiguous non-English markers (words that NEVER exist in normal English)
+  // Note: Ambiguous short tokens like 'men', 'in', 'biz' are excluded so English sentences
+  // like "The men in my hometown often play football after work" are never rejected.
+  const UNAMBIGUOUS_UZBEK_MARKERS = [
+    'mening', 'sening', 'uning', 'bizning', 'sizning', 'ularning',
+    'menga', 'senga', 'unga', 'bizga', 'sizga', 'ularga',
+    'yaxshi', 'yomon', 'boladi', 'boldi', 'bolgan', 'bormi', 'yoq',
+    'chunki', 'shuning', 'rahmat', 'qayerda', 'qachon', 'ozbekcha',
+    'gapiraman', 'ishlayman', 'oqiyman', 'dostim', 'oilam', 'yashayman'
   ];
 
-  let uzbekCount = 0;
-  for (const m of UZBEK_MARKERS) {
+  let unambiguousUzbekCount = 0;
+  for (const m of UNAMBIGUOUS_UZBEK_MARKERS) {
     const re = new RegExp(`\\b${m}\\b`, 'i');
-    if (re.test(lower)) uzbekCount++;
+    if (re.test(lower)) unambiguousUzbekCount++;
   }
 
-  if (uzbekCount >= 2 || (tokens.length <= 15 && uzbekCount >= 1)) {
-    return { isEnglish: false, language: 'Uzbek', reason: 'Non-English speech detected (Uzbek). IELTS Speaking assesses English only. Please record in English.' };
+  // Count English grammatical/structural words
+  const englishWordCount = tokens.filter(t => STOP_WORDS.has(t.toLowerCase())).length;
+
+  // If there are multiple unambiguous foreign markers and almost no English grammatical words, reject as non-English
+  if (unambiguousUzbekCount >= 2 && englishWordCount <= 2) {
+    return {
+      isEnglish: false,
+      language: 'Uzbek',
+      reason: 'Non-English speech detected (Uzbek). IELTS Speaking assesses English only. Please record in English.',
+    };
   }
 
   return { isEnglish: true, language: 'English' };
@@ -910,27 +927,6 @@ function scoreGRA({
   return snapBand(applyTargetAwareCap(score, wordCount, targets));
 }
 
-function scorePR({ wpm, fillerRate, wordCount, durationSeconds, categoriesFound, targets }) {
-  let score = 4.0;
-
-  // Speech continuity & rate
-  if (wpm >= 110 && wpm <= 160) score += 1.5;
-  else if (wpm >= 85 && wpm < 110) score += 0.75;
-  else if (wpm < 70) score -= 0.75;
-  else if (wpm > 180) score -= 0.25;
-
-  // Fluency & hesitation pauses
-  if (fillerRate === 0 && wordCount >= 25) score += 1.0;
-  else if (fillerRate <= 0.03) score += 0.5;
-  else if (fillerRate >= 0.08) score -= 0.5;
-
-  // Sustained articulation duration
-  if (durationSeconds >= 45) score += 0.75;
-  else if (durationSeconds >= 20) score += 0.25;
-
-  return snapBand(applyTargetAwareCap(score, wordCount, targets));
-}
-
 // ─────────────────────────────────────────────────────────────────────────────
 // MAIN EXPORT: analyzeIELTSSpeech
 // ─────────────────────────────────────────────────────────────────────────────
@@ -950,6 +946,7 @@ export function analyzeIELTSSpeech(transcript, durationSeconds, section, topicTi
       assessmentStatus: 'cannot_assess',
       hasTranscript: wordCount > 0,
       isEnglish: false,
+      hasAcousticPronunciation: false,
       languageDetected: langCheck.language,
       rejectionReason: langCheck.reason,
       insufficientDataReason: langCheck.reason,
@@ -972,6 +969,7 @@ export function analyzeIELTSSpeech(transcript, durationSeconds, section, topicTi
         fc: null, lr: null, gra: null, pr: null,
       },
       topicRelevance: null,
+      _SOURCE_NOTE: 'Unvalidated AI practice estimate. Not an official IELTS score.',
     };
   }
 
@@ -981,6 +979,7 @@ export function analyzeIELTSSpeech(transcript, durationSeconds, section, topicTi
       assessmentStatus: 'cannot_assess',
       hasTranscript: false,
       isEnglish: true,
+      hasAcousticPronunciation: false,
       insufficientDataReason: 'Your recording had fewer than 10 words. Please speak for at least 15-20 seconds to give enough evidence for assessment.',
       rejectionReason: 'Your response was too brief (fewer than 10 words). Please speak for at least 15-20 seconds.',
       overallBand: null,
@@ -995,6 +994,7 @@ export function analyzeIELTSSpeech(transcript, durationSeconds, section, topicTi
         fc: null, lr: null, gra: null, pr: null,
       },
       topicRelevance: null,
+      _SOURCE_NOTE: 'Unvalidated AI practice estimate. Not an official IELTS score.',
     };
   }
 
@@ -1015,7 +1015,7 @@ export function analyzeIELTSSpeech(transcript, durationSeconds, section, topicTi
   // TOPIC RELEVANCE EVALUATION
   const topicRelevance = evaluateTopicRelevance(text, topicTitle, questionText);
 
-  // Calibrated criterion scores
+  // Criterion scores for text-assessable criteria
   const fcBand = scoreFC({ wordCount, wpm, fillerRate, categoriesFound, targets, topicRelevance });
   const lrBand = scoreLR({ wordCount, ttr, advancedWordsCount: advancedWordsFound.length, lowerText, targets, topicRelevance });
   const graBand = scoreGRA({
@@ -1029,33 +1029,37 @@ export function analyzeIELTSSpeech(transcript, durationSeconds, section, topicTi
     targets,
     topicRelevance,
   });
-  const prBand = scorePR({ wpm, fillerRate, wordCount, durationSeconds: safeDuration, categoriesFound, targets });
 
-  // Overall band: Mean of all 4 criteria snapped to nearest 0.5
-  let meanAllFour = (fcBand + lrBand + graBand + prBand) / 4;
-  let overallBand = snapBand(meanAllFour);
+  // Pronunciation: Cannot be assessed from transcript text. Omitted from text-only analysis.
+  const prBand = null;
+  const hasAcousticPronunciation = false;
 
-  // Apply strict overall cap if response was off-topic or tangential
+  // Overall band: In official IELTS, all 4 criteria are mandatory.
+  // In transcript-only mode, overall band is strictly null.
+  // provisionalBand represents the 3-criterion average (FC, LR, GRA) labeled as provisional.
+  let overallBand = null;
+  let provisionalBand = snapBand((fcBand + lrBand + graBand) / 3);
+
+  // Apply topic relevance constraints
   if (topicRelevance.status === 'off_topic') {
-    overallBand = snapBand(Math.min(overallBand, 3.5));
+    provisionalBand = snapBand(Math.min(provisionalBand, 3.5));
   } else if (topicRelevance.status === 'partially_on_topic') {
-    overallBand = snapBand(Math.min(overallBand, 5.5));
+    provisionalBand = snapBand(Math.min(provisionalBand, 5.5));
   }
-  const provisionalBand = overallBand;
 
   // ─── Evidence Builders: Crystal-Clear Diagnostic Data ───────────────────────
 
   // Fluency & Coherence Evidence
   const fcStrengths = [
     wordCount >= targets.min ? `Sufficient response length (${wordCount} words; met target of ${targets.min} words)` : null,
-    wpm >= 105 && wpm <= 165 ? `Natural native speaking cadence (${wpm} WPM; optimal band is 110-155 WPM)` : null,
+    wpm >= 105 && wpm <= 165 ? `Natural speaking cadence (${wpm} WPM; optimal range is 110-155 WPM)` : null,
     fillerRate <= 0.03 ? 'Clean speech flow with minimal filler hesitation' : null,
     categoriesFound >= 2 ? `Used ${discourseMarkersFound.length} discourse markers across ${categoriesFound} categories (${discourseMarkersFound.slice(0, 4).join(', ')})` : null,
     topicRelevance.status === 'fully_on_topic' ? 'Maintained direct topic coherence with logical sentence extension' : null,
   ].filter(Boolean);
 
   const fcLimitations = [
-    topicRelevance.status === 'off_topic' ? `Off-topic response: Failed to answer "${topicRelevance.questionAsked}". Disconnected discourse caps FC at Band 3.5.` : null,
+    topicRelevance.status === 'off_topic' ? `Off-topic response: Failed to address "${topicRelevance.questionAsked}". Disconnected discourse caps FC at Band 3.5.` : null,
     topicRelevance.status === 'partially_on_topic' ? `Tangential answer: Diverged from "${topicRelevance.questionAsked}" into unrelated tangents. Capped at Band 5.0.` : null,
     wordCount < targets.min ? `Response was short (${wordCount} words; aim for ≥${targets.min} words to demonstrate extended speech)` : null,
     fillerRate > 0.05 ? `Noticeable hesitation (${(fillerRate * 100).toFixed(0)}% fillers; used ${fillerCount} time(s): ${fillerExamples.map(f => `"${f.word}" (×${f.count})`).join(', ')})` : null,
@@ -1103,25 +1107,17 @@ export function analyzeIELTSSpeech(transcript, durationSeconds, section, topicTi
       : null,
   ].filter(Boolean);
 
-  // Pronunciation Evidence
-  const prStrengths = [
-    wpm >= 105 && wpm <= 165 ? `Consistent speech cadence (~${wpm} WPM) without severe halting pauses` : null,
-    fillerRate <= 0.04 ? 'Continuous acoustic phrasing without disruptive hesitation breaks' : null,
-    wordCount >= targets.min ? 'Sustained articulation across full response' : null,
-  ].filter(Boolean);
-
+  // Pronunciation Evidence: Not assessed from text transcript
+  const prStrengths = [];
   const prLimitations = [
-    wpm < 85 ? `Halting delivery cadence (${wpm} WPM), indicating frequent word retrieval stops` : null,
-    fillerRate > 0.07 ? 'Frequent verbal hesitation crutches disrupt natural speech rhythm' : null,
-    wordCount < targets.min ? `Short response (${wordCount} words) provides limited pronunciation evidence` : null,
-  ].filter(Boolean);
+    'Pronunciation requires acoustic audio analysis and cannot be assessed from transcript text.',
+  ];
 
   // Top Strengths list
   const goodPoints = [
     ...fcStrengths,
     ...lrStrengths,
     ...graStrengths,
-    ...prStrengths,
   ].slice(0, 4);
 
   // Mistakes & Upgrades
@@ -1170,7 +1166,7 @@ export function analyzeIELTSSpeech(transcript, durationSeconds, section, topicTi
     priorityActions.push({
       criterion: 'FC',
       title: 'Answer the exact question asked',
-      action: 'Always address the prompt keywords directly in your opening sentence. Memorised or off-topic speech is penalized immediately.',
+      action: 'Always address the prompt keywords directly in your opening sentence.',
       example: `For "${topicRelevance.questionAsked}", start directly: "The main thing about..."`,
     });
   }
@@ -1209,22 +1205,21 @@ export function analyzeIELTSSpeech(transcript, durationSeconds, section, topicTi
 
   return {
     assessmentStatus,
-    rubricVersion: '2026-calibrated-v3',
-    _SOURCE_NOTE: 'AI practice estimate — calibrated against official British Council / Cambridge IELTS descriptors.',
+    rubricVersion: '2026-evidence-v1',
+    _SOURCE_NOTE: 'AI practice estimate — unvalidated text-analysis estimate. Not an official IELTS score.',
     hasTranscript: true,
     isEnglish: true,
+    hasAcousticPronunciation: false,
     insufficientDataReason: null,
-    overallBand: overallBand ? overallBand.toFixed(1) : null,
-    provisionalBand: overallBand,
-    provisionalNote: topicRelevance.penaltyApplied
-      ? `${topicRelevance.penaltyApplied}. Not an official IELTS score.`
-      : 'Calibrated estimate based on official IELTS 4-criteria rubric. Not an official IELTS score.',
+    overallBand: null,
+    provisionalBand,
+    provisionalNote: 'Provisional estimate based on FC, LR, and GRA only. PR not assessed from text. Not an official IELTS score.',
     topicRelevance,
     scores: {
       fc: fcBand ? fcBand.toFixed(1) : '—',
       lr: lrBand ? lrBand.toFixed(1) : '—',
       gra: graBand ? graBand.toFixed(1) : '—',
-      pr: prBand ? prBand.toFixed(1) : '—',
+      pr: '—',
     },
     stats: {
       wpm,
@@ -1289,16 +1284,14 @@ export function analyzeIELTSSpeech(transcript, durationSeconds, section, topicTi
           : null,
       },
       pr: {
-        score: prBand ? prBand.toFixed(1) : '—',
+        score: '—',
         label: 'Pronunciation',
-        color: getBandColor(prBand),
-        bandLabel: getBandLabel(prBand),
-        summary: getPRSummary(prBand),
-        positives: prStrengths,
-        negatives: prLimitations,
-        whatPreventsHigher: prBand < 7.0
-          ? 'Maintain consistent rhythmic phrasing between 110-155 WPM with clear sentence stress contrast and natural breath pauses.'
-          : null,
+        color: 'var(--accent-amber)',
+        bandLabel: 'Not Assessed',
+        summary: 'Pronunciation cannot be assessed from transcript text. Audio acoustic analysis is required.',
+        positives: [],
+        negatives: ['Pronunciation assessment requires acoustic audio analysis. This criterion is omitted from text-only evaluation.'],
+        whatPreventsHigher: 'Record audio to receive pronunciation assessment.',
       },
     },
     goodPoints,
@@ -1313,39 +1306,7 @@ export function analyzeIELTSSpeech(transcript, durationSeconds, section, topicTi
 // ─────────────────────────────────────────────────────────────────────────────
 
 export function aggregateMockExamScore(parts) {
-  const evaluatedParts = parts
-    .map((p) => analyzeIELTSSpeech(p.transcript, p.durationSeconds, p.section, p.topicTitle, p.questionText || p.question || ''))
-    .filter((r) => r.hasTranscript && r.overallBand != null);
-
-  if (evaluatedParts.length === 0) {
-    const anyTranscript = parts.some(p => p.transcript && p.transcript.trim().length > 0);
-    if (anyTranscript) {
-      // User spoke, but answers were brief (< 10 words)
-      return {
-        sessionComplete: false,
-        hasRealData: true,
-        assessmentStatus: 'limited_evidence',
-        overallBand: '3.5',
-        provisionalBand: 3.5,
-        bandLabel: 'Limited Evidence (Band 3.5)',
-        criteria: { fc: '3.5', lr: '3.5', gra: '3.5', pr: '3.5' },
-        part1Score: '3.5', part2Score: '—', part3Score: '—',
-        examinerNotes: {
-          strengths: ['Attempted responses to examiner questions.'],
-          weaknesses: ['Speech sample was very brief (< 10 words per response). In IELTS, you must speak at length to demonstrate grammatical range and topical vocabulary.'],
-        },
-        topIssues: [
-          {
-            criterion: 'FC',
-            title: 'Extend your answers',
-            action: 'Aim for 2 to 3 developed sentences in Part 1 (30-45 words) and 1-2 continuous minutes in Part 2.',
-            example: 'Follow: Point ("I usually..."), Reason ("because..."), Example ("for example...").',
-          }
-        ],
-        topicRelevance: null,
-      };
-    }
-
+  if (!Array.isArray(parts) || parts.length === 0) {
     return {
       sessionComplete: false,
       hasRealData: false,
@@ -1355,37 +1316,84 @@ export function aggregateMockExamScore(parts) {
       bandLabel: 'Unscored',
       criteria: { fc: '—', lr: '—', gra: '—', pr: '—' },
       part1Score: '—', part2Score: '—', part3Score: '—',
-      examinerNotes: { strengths: [], weaknesses: ['No speech data recorded.'] },
+      examinerNotes: { strengths: [], weaknesses: ['No mock exam parts recorded.'] },
       topIssues: [],
       topicRelevance: null,
+      _SOURCE_NOTE: 'Unvalidated AI practice estimate. Not an official IELTS score.',
     };
   }
 
-  const avgFC = evaluatedParts.reduce((sum, r) => sum + parseFloat(r.scores.fc), 0) / evaluatedParts.length;
-  const avgLR = evaluatedParts.reduce((sum, r) => sum + parseFloat(r.scores.lr), 0) / evaluatedParts.length;
-  const avgGRA = evaluatedParts.reduce((sum, r) => sum + parseFloat(r.scores.gra), 0) / evaluatedParts.length;
-  const avgPR = evaluatedParts.reduce((sum, r) => sum + (parseFloat(r.scores.pr) || avgFC), 0) / evaluatedParts.length;
+  const evaluatedParts = parts
+    .map((p) => {
+      if (p.criterionFeedback && p.scores) {
+        return p;
+      }
+      return analyzeIELTSSpeech(p.transcript, p.durationSeconds, p.section, p.topicTitle, p.questionText || p.question || '');
+    })
+    .filter((r) => r.hasTranscript && r.assessmentStatus !== 'cannot_assess');
 
-  const mean = (avgFC + avgLR + avgGRA + avgPR) / 4;
-  let overallBand = snapBand(mean);
-
-  // Check if any parts had an off-topic or tangential penalty
-  const offTopicPart = evaluatedParts.find(p => p.topicRelevance?.status === 'off_topic');
-  const tangentialPart = evaluatedParts.find(p => p.topicRelevance?.status === 'partially_on_topic');
-
-  let aggregateTopicRelevance = evaluatedParts[0]?.topicRelevance || null;
-  if (offTopicPart) {
-    aggregateTopicRelevance = offTopicPart.topicRelevance;
-    overallBand = snapBand(Math.min(overallBand, 4.5));
-  } else if (tangentialPart) {
-    aggregateTopicRelevance = tangentialPart.topicRelevance;
-    overallBand = snapBand(Math.min(overallBand, 5.5));
+  if (evaluatedParts.length === 0) {
+    const anyTranscript = parts.some(p => p.transcript && p.transcript.trim().length > 0);
+    return {
+      sessionComplete: false,
+      hasRealData: anyTranscript,
+      assessmentStatus: anyTranscript ? 'limited_evidence' : 'cannot_assess',
+      overallBand: null,
+      provisionalBand: null,
+      bandLabel: 'Unscored',
+      criteria: { fc: '—', lr: '—', gra: '—', pr: '—' },
+      part1Score: '—', part2Score: '—', part3Score: '—',
+      examinerNotes: {
+        strengths: anyTranscript ? ['Attempted response in practice session.'] : [],
+        weaknesses: [anyTranscript ? 'Speech samples had fewer than 10 words, providing insufficient evidence to assess. Incomplete responses are kept unscored.' : 'No speech recorded.'],
+      },
+      topIssues: [
+        {
+          criterion: 'FC',
+          title: 'Extend your answers',
+          action: 'Aim for 2 to 3 developed sentences in Part 1 (30-45 words) and 1-2 continuous minutes in Part 2.',
+          example: 'Follow: Point ("I usually..."), Reason ("because..."), Example ("for example...").',
+        }
+      ],
+      topicRelevance: null,
+      _SOURCE_NOTE: 'Unvalidated AI practice estimate. Not an official IELTS score.',
+    };
   }
 
-  const snappedFC = snapBand(avgFC);
-  const snappedLR = snapBand(avgLR);
-  const snappedGRA = snapBand(avgGRA);
-  const snappedPR = snapBand(avgPR);
+  const parseScore = (val) => {
+    if (val == null || val === '—' || val === '') return null;
+    const n = parseFloat(val);
+    return isNaN(n) ? null : n;
+  };
+
+  const fcScores = evaluatedParts.map(r => parseScore(r.scores?.fc ?? r.criteria?.fc?.band)).filter(s => s != null && s > 0);
+  const lrScores = evaluatedParts.map(r => parseScore(r.scores?.lr ?? r.criteria?.lr?.band)).filter(s => s != null && s > 0);
+  const graScores = evaluatedParts.map(r => parseScore(r.scores?.gra ?? r.criteria?.gra?.band)).filter(s => s != null && s > 0);
+  const prScores = evaluatedParts.map(r => parseScore(r.scores?.pr ?? r.criteria?.pr?.band)).filter(s => s != null && s > 0);
+
+  const avgFC = fcScores.length > 0 ? fcScores.reduce((sum, s) => sum + s, 0) / fcScores.length : null;
+  const avgLR = lrScores.length > 0 ? lrScores.reduce((sum, s) => sum + s, 0) / lrScores.length : null;
+  const avgGRA = graScores.length > 0 ? graScores.reduce((sum, s) => sum + s, 0) / graScores.length : null;
+  const avgPR = prScores.length > 0 ? prScores.reduce((sum, s) => sum + s, 0) / prScores.length : null;
+
+  const snappedFC = avgFC != null ? snapBand(avgFC) : null;
+  const snappedLR = avgLR != null ? snapBand(avgLR) : null;
+  const snappedGRA = avgGRA != null ? snapBand(avgGRA) : null;
+  const snappedPR = avgPR != null ? snapBand(avgPR) : null;
+
+  const isCompleteSession = parts.length >= 3 && evaluatedParts.length >= 3;
+
+  // STRICT RULE: Overall band is ONLY calculated when ALL 4 valid criterion estimates
+  // exist AND the session is complete (Parts 1, 2, and 3).
+  let overallBand = null;
+  let provisionalBand = null;
+
+  if (isCompleteSession && snappedFC != null && snappedLR != null && snappedGRA != null && snappedPR != null) {
+    overallBand = snapBand((snappedFC + snappedLR + snappedGRA + snappedPR) / 4);
+    provisionalBand = overallBand;
+  } else if (snappedFC != null && snappedLR != null && snappedGRA != null) {
+    provisionalBand = snapBand((snappedFC + snappedLR + snappedGRA) / 3);
+  }
 
   // Deduplicate confirmed corrections
   const allCorrections = [];
@@ -1400,22 +1408,33 @@ export function aggregateMockExamScore(parts) {
     }
   }
 
+  const offTopicPart = evaluatedParts.find(p => p.topicRelevance?.status === 'off_topic');
+  const tangentialPart = evaluatedParts.find(p => p.topicRelevance?.status === 'partially_on_topic');
+  let aggregateTopicRelevance = evaluatedParts[0]?.topicRelevance || null;
+  if (offTopicPart) {
+    aggregateTopicRelevance = offTopicPart.topicRelevance;
+  } else if (tangentialPart) {
+    aggregateTopicRelevance = tangentialPart.topicRelevance;
+  }
+
   return {
-    sessionComplete: evaluatedParts.length >= 3,
+    sessionComplete: isCompleteSession,
     hasRealData: true,
-    assessmentStatus: 'assessable',
+    assessmentStatus: isCompleteSession ? 'assessable' : 'limited_evidence',
     overallBand: overallBand ? overallBand.toFixed(1) : null,
-    provisionalBand: overallBand,
-    bandLabel: getBandLabel(overallBand),
+    provisionalBand,
+    bandLabel: isCompleteSession
+      ? (overallBand ? getBandLabel(overallBand) : 'Provisional (Audio PR Required for Overall Band)')
+      : 'Incomplete Mock Exam (Provisional)',
     criteria: {
-      fc: snappedFC?.toFixed(1) || '—',
-      lr: snappedLR?.toFixed(1) || '—',
-      gra: snappedGRA?.toFixed(1) || '—',
-      pr: snappedPR?.toFixed(1) || '—',
+      fc: snappedFC ? snappedFC.toFixed(1) : '—',
+      lr: snappedLR ? snappedLR.toFixed(1) : '—',
+      gra: snappedGRA ? snappedGRA.toFixed(1) : '—',
+      pr: snappedPR ? snappedPR.toFixed(1) : '—',
     },
     criterionFeedback: {
       fc: {
-        score: snappedFC?.toFixed(1) || '—',
+        score: snappedFC ? snappedFC.toFixed(1) : '—',
         label: 'Fluency & Coherence',
         color: getBandColor(snappedFC),
         bandLabel: getBandLabel(snappedFC),
@@ -1425,7 +1444,7 @@ export function aggregateMockExamScore(parts) {
         whatPreventsHigher: snappedFC < 7.0 ? 'Maintain an even speech flow with minimal pauses and connect thoughts using cohesive discourse markers.' : null,
       },
       lr: {
-        score: snappedLR?.toFixed(1) || '—',
+        score: snappedLR ? snappedLR.toFixed(1) : '—',
         label: 'Lexical Resource',
         color: getBandColor(snappedLR),
         bandLabel: getBandLabel(snappedLR),
@@ -1435,7 +1454,7 @@ export function aggregateMockExamScore(parts) {
         whatPreventsHigher: snappedLR < 7.0 ? 'Broaden range of topic-specific and idiomatic expressions across all sections.' : null,
       },
       gra: {
-        score: snappedGRA?.toFixed(1) || '—',
+        score: snappedGRA ? snappedGRA.toFixed(1) : '—',
         label: 'Grammatical Range & Accuracy',
         color: getBandColor(snappedGRA),
         bandLabel: getBandLabel(snappedGRA),
@@ -1445,19 +1464,19 @@ export function aggregateMockExamScore(parts) {
         whatPreventsHigher: snappedGRA < 7.0 ? 'Eliminate systematic agreement and verb tense slips; integrate complex subordinate clauses.' : null,
       },
       pr: {
-        score: snappedPR?.toFixed(1) || '—',
-        label: 'Pronunciation Delivery',
+        score: snappedPR ? snappedPR.toFixed(1) : '—',
+        label: 'Pronunciation',
         color: getBandColor(snappedPR),
-        bandLabel: getBandLabel(snappedPR),
-        summary: getPRSummary(snappedPR),
+        bandLabel: snappedPR ? getBandLabel(snappedPR) : 'Not Assessed',
+        summary: snappedPR ? getPRSummary(snappedPR) : 'Pronunciation cannot be assessed from transcript text. Audio analysis is required.',
         positives: Array.from(new Set(evaluatedParts.flatMap(r => r.criterionFeedback?.pr?.positives || []))).slice(0, 3),
         negatives: Array.from(new Set(evaluatedParts.flatMap(r => r.criterionFeedback?.pr?.negatives || []))).slice(0, 3),
         whatPreventsHigher: snappedPR < 7.0 ? 'Refine sentence stress rhythm and expressive intonation modulation.' : null,
       },
     },
-    part1Score: evaluatedParts[0]?.overallBand || '—',
-    part2Score: evaluatedParts[1]?.overallBand || '—',
-    part3Score: evaluatedParts[2]?.overallBand || '—',
+    part1Score: evaluatedParts[0]?.overallBand || (evaluatedParts[0]?.provisionalBand ? `${evaluatedParts[0].provisionalBand} (Prov.)` : '—'),
+    part2Score: evaluatedParts[1]?.overallBand || (evaluatedParts[1]?.provisionalBand ? `${evaluatedParts[1].provisionalBand} (Prov.)` : '—'),
+    part3Score: evaluatedParts[2]?.overallBand || (evaluatedParts[2]?.provisionalBand ? `${evaluatedParts[2].provisionalBand} (Prov.)` : '—'),
     examinerNotes: {
       strengths: evaluatedParts.flatMap((r) => r.goodPoints).slice(0, 4),
       weaknesses: [
@@ -1468,5 +1487,6 @@ export function aggregateMockExamScore(parts) {
     topIssues: evaluatedParts.flatMap((r) => r.priorityActions).slice(0, 3),
     confirmedCorrections: allCorrections.slice(0, 8),
     topicRelevance: aggregateTopicRelevance,
+    _SOURCE_NOTE: 'Unvalidated AI practice estimate. Not an official IELTS score.',
   };
 }

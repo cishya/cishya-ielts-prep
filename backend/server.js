@@ -13,6 +13,7 @@ import assessRouter from './routes/assess.js';
 import transcribeRouter from './routes/transcribe.js';
 import vadRouter from './routes/vad.js';
 import generateStoryRouter from './routes/generateStory.js';
+import practicePartnerRouter from './routes/practicePartner.js';
 
 // ---------------------------------------------------------------------------
 // App setup
@@ -154,6 +155,9 @@ app.use('/api/vad', (req, res, next) => {
 
 // Part 2 Story Generation (Gemini AI)
 app.use('/api/generate-story', generateStoryRouter);
+
+// AI Practice Partner Conversational Chat (Gemini AI)
+app.use('/api/practice-partner', practicePartnerRouter);
 
 // ---------------------------------------------------------------------------
 // 404 handler

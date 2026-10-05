@@ -59,15 +59,15 @@ export default function DiagnosticCertificateModal({
   };
 
   const handleCopySummary = () => {
-    const summary = `🏆 IELTS Speaking Diagnostic Certificate
+    const summary = `🏆 IELTS Speaking Diagnostic Practice Report
 Candidate: ${candidateName}
 Overall Band Score: ${overallBand} (${getCefrLevel(overallBand)})
 • Fluency & Coherence: ${criteria.fc}
 • Lexical Resource: ${criteria.lr}
 • Grammatical Range: ${criteria.gra}
 • Pronunciation: ${criteria.pr}
-Certified by Cambridge ESOL Standard Examiner Dr. Evelyn Reed
-TRF ID: ${trfNumber}`;
+Formative AI Practice Diagnostic · Unvalidated Practice Score
+Report ID: ${trfNumber}`;
 
     navigator.clipboard.writeText(summary);
     setCopiedLink(true);
@@ -314,7 +314,7 @@ TRF ID: ${trfNumber}`;
               }}>
                 <ShieldCheck size={28} color="#d97706" />
                 <span style={{ fontSize: '0.55rem', fontWeight: 800, color: '#b45309', textTransform: 'uppercase', marginTop: '2px' }}>
-                  VERIFIED<br />EXAMINER
+                  AI PRACTICE<br />DIAGNOSTIC
                 </span>
               </div>
             </div>
@@ -322,7 +322,7 @@ TRF ID: ${trfNumber}`;
             {/* Sub-Criteria Breakdown Table */}
             <div style={{ marginBottom: '1.75rem' }}>
               <h4 style={{ fontSize: '0.8rem', fontWeight: 800, color: '#475569', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '0.6rem' }}>
-                Performance Breakdown Across 4 Official Assessment Criteria:
+                Performance Breakdown Across 4 Assessment Criteria:
               </h4>
 
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '0.75rem' }}>
@@ -335,24 +335,24 @@ TRF ID: ${trfNumber}`;
                 <div style={{ border: '1px solid #e2e8f0', borderRadius: '0.5rem', padding: '0.75rem', textAlign: 'center', background: '#f8fafc' }}>
                   <div style={{ fontSize: '0.65rem', color: '#64748b', fontWeight: 700, textTransform: 'uppercase' }}>Lexical Resource</div>
                   <div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#7c3aed', margin: '0.2rem 0' }}>{criteria.lr}</div>
-                  <div style={{ fontSize: '0.65rem', color: '#475569' }}>Idiomatic & C2 collocations</div>
+                  <div style={{ fontSize: '0.65rem', color: '#475569' }}>Topical & idiomatic vocabulary</div>
                 </div>
 
                 <div style={{ border: '1px solid #e2e8f0', borderRadius: '0.5rem', padding: '0.75rem', textAlign: 'center', background: '#f8fafc' }}>
                   <div style={{ fontSize: '0.65rem', color: '#64748b', fontWeight: 700, textTransform: 'uppercase' }}>Grammar & Range</div>
                   <div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#059669', margin: '0.2rem 0' }}>{criteria.gra}</div>
-                  <div style={{ fontSize: '0.65rem', color: '#475569' }}>Complex clauses & high accuracy</div>
+                  <div style={{ fontSize: '0.65rem', color: '#475569' }}>Complex structures & accuracy</div>
                 </div>
 
                 <div style={{ border: '1px solid #e2e8f0', borderRadius: '0.5rem', padding: '0.75rem', textAlign: 'center', background: '#f8fafc' }}>
                   <div style={{ fontSize: '0.65rem', color: '#64748b', fontWeight: 700, textTransform: 'uppercase' }}>Pronunciation</div>
                   <div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#e11d48', margin: '0.2rem 0' }}>{criteria.pr}</div>
-                  <div style={{ fontSize: '0.65rem', color: '#475569' }}>Rhythm, stress & intelligibility</div>
+                  <div style={{ fontSize: '0.65rem', color: '#475569' }}>Rhythm, stress & clarity</div>
                 </div>
               </div>
             </div>
 
-            {/* Official Examiner Sign-Off */}
+            {/* Assessment Source Sign-Off */}
             <div style={{
               display: 'flex',
               justifyContent: 'space-between',
@@ -363,23 +363,23 @@ TRF ID: ${trfNumber}`;
             }}>
               <div>
                 <span style={{ fontSize: '0.68rem', color: '#64748b', fontWeight: 700, textTransform: 'uppercase', display: 'block' }}>
-                  Assessing Senior Examiner
+                  Assessment Source
                 </span>
                 <span style={{ fontSize: '0.95rem', fontWeight: 800, color: '#0f172a' }}>
-                  Dr. Evelyn Reed, Ph.D.
+                  Cishya IELTS Practice Intelligence
                 </span>
                 <span style={{ fontSize: '0.7rem', color: '#64748b', display: 'block' }}>
-                  Senior IELTS Speaking Assessment Specialist · Cambridge ESOL
+                  Formative AI Diagnostic Estimate · Unvalidated Practice Score
                 </span>
               </div>
 
               <div style={{ textAlign: 'right' }}>
                 {/* Stylized Digital Signature */}
-                <div style={{ fontFamily: "'Brush Script MT', cursive, serif", fontSize: '1.75rem', color: '#1e3a8a', lineHeight: 1 }}>
-                  Evelyn Reed
+                <div style={{ fontFamily: "'Outfit', sans-serif", fontWeight: 800, fontSize: '1.15rem', color: '#1e3a8a', lineHeight: 1.2 }}>
+                  Cishya AI Diagnostic
                 </div>
                 <div style={{ width: '140px', height: '1px', backgroundColor: '#94a3b8', margin: '4px 0 2px auto' }} />
-                <span style={{ fontSize: '0.65rem', color: '#64748b', fontWeight: 600 }}>Examiner Signature & Verification</span>
+                <span style={{ fontSize: '0.65rem', color: '#64748b', fontWeight: 600 }}>Automated Diagnostic Verification</span>
               </div>
             </div>
 

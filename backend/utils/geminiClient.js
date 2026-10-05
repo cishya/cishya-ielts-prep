@@ -3,12 +3,12 @@
  * High-precision, evidence-grounded IELTS Speaking assessment using @google/genai.
  *
  * Implements:
- * 1. Multi-model fallback pool (gemini-3.6-flash, gemini-3.5-flash, gemini-3.8-flash, etc.)
- *    to guarantee 99.9% uptime and zero 429 quota disruptions.
- * 2. Native audio ingestion with strict acoustic verification.
- * 3. Exact alignment with official British Council / IDP IELTS 9-band descriptors.
- * 4. Zero fake analytics: strictly quotes verbatim evidence from the audio recording.
- * 5. Strict Language & Intelligibility Gate: non-English speech is rejected with null bands.
+ * 1. Multi-model fallback pool (gemini-3.6-flash, gemini-3.5-flash, etc.) for resilience.
+ * 2. Native audio ingestion with acoustic verification.
+ * 3. Alignment with public IELTS 9-band descriptors.
+ * 4. Grounded evidence: strictly quotes verbatim speech from audio.
+ * 5. Robust Language & Intelligibility Gate: differentiates non-English speech, silence,
+ *    and insufficient evidence without falsely rejecting English sentences.
  * 6. Native JSON enforcement via responseMimeType: 'application/json'.
  */
 
@@ -48,132 +48,96 @@ function normaliseMime(raw) {
 
 // ─── Non-English / Uzbek Detection Safety Net ─────────────────────────────────
 
-const UZBEK_NON_ENGLISH_MARKERS = [
-  'men', 'sen', 'biz', 'siz', 'ular', 'mening', 'sening', 'uning', 'bizning', 'sizning', 'ularning',
-  'menga', 'senga', 'unga', 'bizga', 'sizga', 'ularga', 'meni', 'seni', 'uni', 'bizni', 'sizni', 'ularni',
-  'menda', 'senda', 'unda', 'bizda', 'sizda', 'ularda', 'mendan', 'sendan', 'undan', 'bizdan', 'sizdan', 'ulardan',
-  'yaxshi', 'yomon', 'boladi', 'boldi', 'bolgan', 'bormi', 'yoq', 'ha', 'balki', 'chunki', 'lekin', 'ammo', 'biroq',
-  'shuning', 'shuningdek', 'qalesiz', 'salom', 'assalomu', 'alaykum', 'rahmat', 'katta', 'kichik', 'qanday', 'qaysi',
-  'nima', 'nimaga', 'nega', 'qayerda', 'qayerga', 'qayerdan', 'qachon', 'kim', 'kimga', 'kimni', 'bilan', 'uchun',
-  'emas', 'kerak', 'mumkin', 'kerakli', 'ozbekcha', 'uzbekcha', 'gapir', 'gapiraman', 'gapiryapman', 'gaplashmoq',
-  'oqish', 'oqiyman', 'oqiyapman', 'ishlash', 'ishlayman', 'ishlayapman', 'juda', 'hamma', 'bitta', 'ikkita', 'uchta',
-  'vaqt', 'kun', 'yil', 'oy', 'hafta', 'ertalab', 'kechqurun', 'bugun', 'ertaga', 'kecha', 'ozim', 'ozi', 'ozimiz',
-  'koraman', 'koryapman', 'qilaman', 'qilyapman', 'aytaman', 'aytyapman', 'bilaman', 'bilmayman', 'boraman', 'boryapman',
-  'kelaman', 'kelyapman', 'talaba', 'talabaman', 'maktab', 'universitet', 'dars', 'til', 'tili', 'inglizcha', 'ruscha',
-  'yashayman', 'yashaymiz', 'yashaydi', 'organaman', 'organmoqchiman', 'organish', 'dostim', 'oilam'
+// Unambiguous Uzbek vocabulary markers (excluding ambiguous English words like 'men')
+const UNAMBIGUOUS_UZBEK_MARKERS = [
+  'mening', 'sening', 'uning', 'bizning', 'sizning', 'ularning',
+  'menga', 'senga', 'unga', 'bizga', 'sizga', 'ularga',
+  'menda', 'senda', 'unda', 'bizda', 'sizda', 'ularda',
+  'mendan', 'sendan', 'undan', 'bizdan', 'sizdan', 'ulardan',
+  'yaxshi', 'yomon', 'boladi', 'boldi', 'bolgan', 'bormi', 'yoq', 'balki', 'chunki',
+  'shuning', 'shuningdek', 'qalesiz', 'assalomu', 'alaykum', 'rahmat',
+  'qayerda', 'qayerga', 'qayerdan', 'qachon', 'nimaga',
+  'emas', 'kerakli', 'ozbekcha', 'uzbekcha', 'gapiraman', 'gapiryapman', 'gaplashmoq',
+  'oqiyman', 'oqiyapman', 'ishlayman', 'ishlayapman',
+  'kechqurun', 'ertaga', 'ozimiz',
+  'koryapman', 'qilyapman', 'aytyapman', 'bilmayman', 'boryapman', 'kelyapman',
+  'yashayman', 'yashaymiz', 'yashaydi', 'organaman', 'organmoqchiman', 'organish'
 ];
 
-const UZBEK_SUFFIX_REGEX = /(?:yapman|yapsan|yapti|yapmiz|yapsiz|yaptilar|moqchiman|moqchisan|moqchi|moqchimiz|moqchisiz|moqda|dilar|dilarmi|ganman|gansan|ganmiz|gansiz|ganlar|ayman|aysan|aydi|aymiz|aysiz|aydilar|iyman|iysan|iydi|iymiz|iysiz|iydilar)$/i;
+const ENGLISH_FUNCTION_WORDS = new Set([
+  'the', 'a', 'an', 'in', 'on', 'at', 'to', 'for', 'of', 'with', 'by', 'from', 'about',
+  'is', 'are', 'was', 'were', 'be', 'been', 'being', 'have', 'has', 'had', 'do', 'does', 'did',
+  'and', 'or', 'but', 'because', 'so', 'if', 'when', 'where', 'which', 'that', 'this', 'these',
+  'i', 'you', 'he', 'she', 'it', 'we', 'they', 'my', 'your', 'his', 'her', 'its', 'our', 'their',
+  'often', 'usually', 'play', 'work', 'live', 'city', 'town', 'people', 'school', 'job'
+]);
+
+const UZBEK_SUFFIX_REGEX = /(?:yapman|yapsan|yapti|yapmiz|yapsiz|yaptilar|moqchiman|moqchisan|moqchi|moqchimiz|moqchisiz|ayman|aysan|aydi|aymiz|iyman|iysan|iydi)$/i;
 
 function checkNonEnglishSpeech(text) {
   if (!text || typeof text !== 'string') return { isNonEnglish: false };
   const lower = text.toLowerCase();
+  const tokens = lower.match(/[\p{L}']+/gu) || [];
+  if (tokens.length === 0) return { isNonEnglish: false };
 
-  // 1. Check Cyrillic
+  // 1. Check Cyrillic (strong indicator of non-English in this context)
   const cyrillic = text.match(/[\u0400-\u04FF]/g) || [];
-  if (cyrillic.length >= 2) return { isNonEnglish: true, language: 'Uzbek (Cyrillic) / Russian' };
+  if (cyrillic.length >= 4) return { isNonEnglish: true, language: 'Uzbek (Cyrillic) / Russian' };
 
-  // 2. Direct Uzbek markers
+  // Count English function words
+  const englishWordCount = tokens.filter(t => ENGLISH_FUNCTION_WORDS.has(t)).length;
+
+  // If there is significant English structure (e.g. 2+ function words or >=25% English tokens),
+  // do not reject as non-English based on ambiguous markers
+  if (englishWordCount >= 2 || (tokens.length > 4 && englishWordCount / tokens.length >= 0.25)) {
+    return { isNonEnglish: false };
+  }
+
+  // 2. Unambiguous Uzbek markers
   let uzbekMatches = 0;
-  for (const m of UZBEK_NON_ENGLISH_MARKERS) {
+  for (const m of UNAMBIGUOUS_UZBEK_MARKERS) {
     const rx = new RegExp(`\\b${m}\\b`, 'i');
     if (rx.test(lower)) uzbekMatches++;
   }
   if (uzbekMatches >= 2) return { isNonEnglish: true, language: 'Uzbek' };
 
-  // 3. Uzbek agglutinative verb/noun suffixes
-  const tokens = lower.match(/[\p{L}']+/gu) || [];
+  // 3. Uzbek agglutinative verb suffixes with zero English function words
   const suffixMatches = tokens.filter(t => UZBEK_SUFFIX_REGEX.test(t));
-  if (suffixMatches.length >= 1) return { isNonEnglish: true, language: 'Uzbek' };
+  if (suffixMatches.length >= 2 && englishWordCount === 0) {
+    return { isNonEnglish: true, language: 'Uzbek' };
+  }
 
-  if (tokens.length <= 15 && uzbekMatches >= 1) return { isNonEnglish: true, language: 'Uzbek' };
+  if (tokens.length <= 10 && uzbekMatches >= 1 && englishWordCount === 0) {
+    return { isNonEnglish: true, language: 'Uzbek' };
+  }
 
   return { isNonEnglish: false };
 }
 
-// ─── Official IELTS Examiner System Instruction ──────────────────────────────
+// ─── IELTS Practice System Instruction ────────────────────────────────────────
 
 const IELTS_SYSTEM_INSTRUCTION = `
-You are a certified, senior IELTS Speaking Examiner adhering strictly to the official British Council, IDP, and Cambridge Assessment IELTS Band Descriptors (Bands 1.0 to 9.0).
-Your job is to provide honest, calibrated, evidence-based practice feedback on a candidate's spoken response.
+You are an AI practice evaluator providing formative feedback aligned with public IELTS Speaking Band Descriptors (Bands 1.0 to 9.0).
+This is an unvalidated AI practice estimate, not an official test score or certified examiner assessment.
 
 CRITICAL PRINCIPLES:
-1. ZERO FAKE ANALYTICS:
-   - Every claim of strength, limitation, or error MUST be directly quoted from what the candidate actually said in the recording.
-   - NEVER invent or assume grammar mistakes, vocabulary errors, or hesitations that did not occur.
+1. GROUNDED EVIDENCE:
+   - Every identified strength, limitation, or correction MUST be directly supported by verbatim words actually spoken in the recording.
+   - Do NOT invent or hallucinate errors, hesitations, or mispronunciations.
    - If the candidate speaks error-free English, "confirmedCorrections" MUST be an empty array [].
-2. AUDIO-FIRST ANALYSIS:
-   - Listen directly to the raw audio recording.
-   - Do NOT trust any browser Web Speech transcript, as speech recognizers often hallucinate English words when non-English languages are spoken.
-3. LANGUAGE & GATE CHECKS (EVALUATE FIRST):
-   - Non-English Speech: If the candidate speaks in Uzbek, Russian, Turkish, Arabic, Spanish, or ANY language other than English:
-     * Set audioQuality.status = "cannot_assess"
-     * Set audioQuality.isEnglish = false
-     * Set audioQuality.languageDetected = "<detected language name>"
-     * Set audioQuality.rejectionReason = "Non-English speech detected (<language>). IELTS Speaking evaluates English proficiency exclusively. Please record your response in English."
-     * Set all criterion bands (fc, lr, gra, pr) to null
-     * Set provisionalBand to null
-     * Set confirmedCorrections to []
-     * DO NOT award Band 3, 3.5, 4, or ANY numerical score to non-English speech!
-   - Silence / Muffled / Room Noise:
-     * Set audioQuality.status = "cannot_assess"
-     * Set audioQuality.rejectionReason = "Silence or inaudible background noise detected. Please ensure your microphone is working and speak clearly."
-     * Set all bands to null.
-   - Limited Evidence (<15s in Part 1, <45s in Part 2, <20s in Part 3):
-     * Set audioQuality.status = "limited_evidence"
-     * Set confidence = "low" across criteria
-     * Note brevity in evidenceLimitations.
-   - Assessable English Speech:
-     * Provide complete, rigorous evaluation on all 4 criteria.
-
-OFFICIAL BAND DESCRIPTORS SUMMARY:
-
-Fluency and Coherence (FC):
-- Band 9: Speaks fluently with only rare repetition or self-correction; hesitation is content-related, not language-seeking; seamless coherence with fully appropriate cohesive features.
-- Band 8: Speaks fluently with only occasional repetition or self-correction; develops topics coherently and thoroughly.
-- Band 7: Speaks at length without noticeable effort or loss of coherence; uses a range of connectives with some flexibility; some hesitation/repetition.
-- Band 6: Willing to speak at length; may lose coherence occasionally through repetition, self-correction, or hesitation; uses connective devices with mixed control.
-- Band 5: Usually maintains speech flow but with noticeable hesitation, slow delivery, or over-reliance on basic connectives; struggles with complex discourse.
-- Band 4: Cannot respond without noticeable pauses; frequent repetition and basic sentence linking with breakdowns in coherence.
-- Band 3: Long pauses before most words; simple responses only; frequent communication breakdowns.
-
-Lexical Resource (LR):
-- Band 9: Uses wide vocabulary with total flexibility and precision; natural, precise colloquial and idiomatic usage.
-- Band 8: Wide vocabulary used readily and flexibly; skilfully uses less common and idiomatic items with occasional minor inaccuracies.
-- Band 7: Uses vocabulary flexibly; uses some less common words and collocations with style awareness; effective paraphrasing.
-- Band 6: Sufficient vocabulary to discuss topics at length; meaning is clear despite inappropriate word choices; generally successful paraphrasing.
-- Band 5: Manages familiar topics but with limited lexical flexibility; struggles to paraphrase effectively.
-- Band 4: Basic vocabulary only; frequent errors in word choice; struggles with unfamiliar topics.
-- Band 3: Very simple vocabulary; unable to discuss general topics.
-
-Grammatical Range and Accuracy (GRA):
-- Band 9: Full range of structures used naturally and appropriately; consistently error-free with only occasional minor slips.
-- Band 8: Wide range of structures used flexibly; majority of sentences are error-free; errors are rare and non-systemic.
-- Band 7: Range of complex structures used with good control; frequently produces error-free sentences, though errors occur.
-- Band 6: Mix of simple and complex structures; complex sentences may contain recurring errors but rarely impair comprehension.
-- Band 5: Produces basic sentences with reasonable accuracy; attempts complex structures but these usually contain errors.
-- Band 4: Predominantly simple structures with frequent errors; subordinate clauses are rare.
-- Band 3: Severe grammatical limitations; numerous basic errors distort meaning.
-
-Pronunciation (PR):
-- Band 9: Effortlessly intelligible; subtle and precise use of all pronunciation features (intonation, word/sentence stress, rhythm, connected speech).
-- Band 8: Easy to understand throughout; sustains flexible use of features; non-native accent has minimal impact on intelligibility.
-- Band 7: Easy to understand; clear rhythm and intonation with only occasional lapses; accent is noticeable but rarely impairs communication.
-- Band 6: Generally intelligible; uses a range of features with mixed control; mispronunciations occur but meaning is usually clear.
-- Band 5: Intelligible in parts, but requires listener effort; frequent flat intonation, misplaced word stress, or choppy rhythm.
-- Band 4: Mispronunciations cause frequent difficulty for the listener; limited control of stress and rhythm.
-- Band 3: Severe intelligibility issues; articulation is difficult to decipher throughout.
-* Note: A non-native regional accent is NEVER penalized unless it causes intelligibility strain or misunderstanding.
-
-TOPIC RELEVANCE & MEMORISED SPEECH GUIDELINES:
-In IELTS Speaking, topic relevance directly governs Fluency & Coherence (FC) and Lexical Resource (LR):
-1. Fully On-Topic (Relevance 85-100%): Candidate directly answers the examiner's question and extends with relevant thoughts.
-2. Partially On-Topic / Tangential (Relevance 50-84%): Candidate touches on the prompt but wanders into unrelated tangents. Topic development is weakened. Cap FC at Band 6.0 maximum.
-3. Completely Off-Topic / Prepared Memorised Speech (Relevance 0-49%): Candidate speaks about a completely different topic (e.g. asked about 'hobbies' and recites a speech about 'climate change'), or recites an obvious pre-memorised essay to evade the prompt.
-   - Official Examiner Rule: Memorised or wholly unrelated speech fails to demonstrate spontaneous communicative interaction.
-   - Fluency & Coherence (FC) MUST BE CAPPED at maximum Band 4.0 - 4.5.
-   - Lexical Resource (LR) MUST BE CAPPED at maximum Band 4.5 - 5.0 (failure to demonstrate vocabulary relevant to the prompt).
-   - Document clearly in topicRelevance why the cap was applied.
+2. AUDIO-FIRST ASSESSMENT:
+   - Evaluate speech directly from the audio recording.
+   - Browser transcripts are approximate ASR representations and must not override clear audio acoustics.
+3. LANGUAGE & QUALITY GATES:
+   - Differentiate:
+     * Non-English speech: Candidate speaks in Uzbek, Russian, or another language. (audioQuality.status = "cannot_assess", audioQuality.isEnglish = false, all bands = null, no numerical score awarded).
+     * Silence / inaudible noise: No intelligible speech detected. (audioQuality.status = "cannot_assess", all bands = null).
+     * Limited evidence: Very brief response (<15s in Part 1, <45s in Part 2). (audioQuality.status = "limited_evidence", confidence = "low").
+     * Assessable English speech: Assess all 4 criteria. Occasional names, borrowed terms, or minor code-switching do not disqualify an English response.
+4. HONEST CRITERIA:
+   - Pronunciation (PR) must be based on acoustic features heard in audio (clarity, rhythm, word stress, intonation).
+   - Never penalize a non-native regional accent unless it directly hinders intelligibility.
+   - Relevance feedback should guide candidates on topic development without claiming memorisation can be definitively proven from a single response.
 `;
 
 // ─── Response JSON Schema ─────────────────────────────────────────────────────
@@ -393,17 +357,20 @@ ${RESPONSE_SCHEMA_PROMPT}`;
   // ── Strict Post-Processing & Validation ───────────────────────────────────
 
   const aq = assessment.audioQuality || {};
-  const verbatim = assessment.candidateVerbatimTranscript || '';
+  const verbatim = (assessment.candidateVerbatimTranscript || '').trim();
+  const verbatimTokens = verbatim.toLowerCase().match(/[\p{L}']+/gu) || [];
   const verbatimLang = checkNonEnglishSpeech(verbatim);
-  const candidateLang = checkNonEnglishSpeech(candidateTranscript || '');
-  const detectedNonEnglish = verbatimLang.isNonEnglish ? verbatimLang : candidateLang;
 
-  const isLanguageRejected =
-    aq.status === 'cannot_assess' ||
-    aq.status === 'rejected' ||
-    aq.isEnglish === false ||
-    detectedNonEnglish.isNonEnglish ||
-    (aq.languageDetected && aq.languageDetected.toLowerCase() !== 'english' && aq.languageDetected.toLowerCase() !== 'unclear');
+  // Audio evidence is primary. Browser transcript is fallback only when verbatim is absent.
+  const detectedNonEnglish = verbatimTokens.length > 0
+    ? verbatimLang
+    : checkNonEnglishSpeech(candidateTranscript || '');
+
+  // Differentiate rejection states
+  const isSilence = verbatimTokens.length === 0 && (aq.status === 'cannot_assess' || aq.observations?.some(o => /silence|inaudible|quiet|noise/i.test(o)));
+  const isNonEnglish = detectedNonEnglish.isNonEnglish ||
+    (aq.isEnglish === false) ||
+    (aq.languageDetected && !['english', 'unclear', 'en'].includes(aq.languageDetected.toLowerCase()));
 
   const allBandsNull =
     assessment.criteria &&
@@ -412,7 +379,24 @@ ${RESPONSE_SCHEMA_PROMPT}`;
     assessment.criteria.gra?.band == null &&
     assessment.criteria.pr?.band == null;
 
-  if (isLanguageRejected || allBandsNull) {
+  if (isSilence) {
+    assessment.audioQuality = {
+      ...aq,
+      status: 'cannot_assess',
+      isEnglish: null,
+      languageDetected: null,
+      rejectionReason: 'Silence or inaudible audio detected. Please check your microphone and try again.',
+      observations: aq.observations || ['No intelligible speech heard.'],
+    };
+    assessment.provisionalBand = null;
+    assessment.overallBand = null;
+    if (assessment.criteria) {
+      ['fc', 'lr', 'gra', 'pr'].forEach((k) => {
+        if (assessment.criteria[k]) assessment.criteria[k].band = null;
+      });
+    }
+    assessment.confirmedCorrections = [];
+  } else if (isNonEnglish || allBandsNull) {
     const lang = detectedNonEnglish.isNonEnglish
       ? detectedNonEnglish.language
       : (aq.languageDetected || 'Non-English');
@@ -422,8 +406,8 @@ ${RESPONSE_SCHEMA_PROMPT}`;
       status: 'cannot_assess',
       isEnglish: false,
       languageDetected: lang,
-      rejectionReason: aq.rejectionReason || `Non-English speech detected (${lang}). IELTS Speaking is evaluated exclusively in English. Please record your response in English.`,
-      observations: aq.observations || [`Candidate response in ${lang}.`],
+      rejectionReason: aq.rejectionReason || `Non-English speech detected (${lang}). IELTS Speaking evaluates English proficiency exclusively. Please record your response in English.`,
+      observations: aq.observations || [`Speech detected in ${lang}.`],
     };
     assessment.provisionalBand = null;
     assessment.overallBand = null;
@@ -434,70 +418,31 @@ ${RESPONSE_SCHEMA_PROMPT}`;
     }
     assessment.confirmedCorrections = [];
   } else {
-    // ── Enforce Official IELTS Off-Topic & Memorised Speech Caps ─────────────
+    // ── Topic Relevance Feedback ──────────────────────────────────────────
     const tr = assessment.topicRelevance || {};
     const relStatus = (tr.status || '').toLowerCase();
     const relScore = typeof tr.relevanceScore === 'number' ? tr.relevanceScore : null;
 
-    const isCompletelyOffTopic =
-      relStatus === 'off_topic' ||
-      relStatus === 'memorised_script' ||
-      (relScore !== null && relScore < 50);
+    const isOffTopic = relStatus === 'off_topic' || (relScore !== null && relScore < 40);
+    const isTangential = !isOffTopic && (relStatus === 'partially_on_topic' || (relScore !== null && relScore < 75));
 
-    const isPartiallyOffTopic =
-      !isCompletelyOffTopic &&
-      (relStatus === 'partially_on_topic' || (relScore !== null && relScore < 80));
-
-    if (isCompletelyOffTopic) {
-      if (assessment.criteria?.fc) {
-        const currentFC = parseFloat(assessment.criteria.fc.band);
-        if (isNaN(currentFC) || currentFC > 4.5) {
-          assessment.criteria.fc.band = 4.5;
-        }
-        const capNote = 'Band capped at 4.5 (Official IELTS Rule): Spoken response is completely off-topic or memorised, failing to demonstrate spontaneous topic development.';
-        if (!assessment.criteria.fc.limitations) assessment.criteria.fc.limitations = [];
-        if (!assessment.criteria.fc.limitations.some(l => l.includes('capped at 4.5'))) {
-          assessment.criteria.fc.limitations.unshift(capNote);
-        }
-      }
-      if (assessment.criteria?.lr) {
-        const currentLR = parseFloat(assessment.criteria.lr.band);
-        if (isNaN(currentLR) || currentLR > 5.0) {
-          assessment.criteria.lr.band = 5.0;
-        }
-        const capNote = 'Band capped at 5.0 (Official IELTS Rule): Vocabulary fails to address the requested prompt topic.';
-        if (!assessment.criteria.lr.limitations) assessment.criteria.lr.limitations = [];
-        if (!assessment.criteria.lr.limitations.some(l => l.includes('capped at 5.0'))) {
-          assessment.criteria.lr.limitations.unshift(capNote);
-        }
-      }
+    if (isOffTopic) {
       assessment.topicRelevance = {
-        status: tr.status || 'off_topic',
-        relevanceScore: relScore ?? 30,
+        status: 'off_topic',
+        relevanceScore: relScore ?? 35,
         questionAsked: tr.questionAsked || question,
-        candidateMainTopic: tr.candidateMainTopic || 'Unrelated subject',
-        examinerVerdict: tr.examinerVerdict || 'The response does not address the question asked.',
-        penaltyApplied: 'Fluency & Coherence capped at Band 4.5; Lexical Resource capped at Band 5.0 (Official IELTS regulation for off-topic/memorised responses).'
+        candidateMainTopic: tr.candidateMainTopic || 'Unrelated topic',
+        examinerVerdict: tr.examinerVerdict || 'The response diverged significantly from the prompt question.',
+        penaltyApplied: 'Topic relevance observation: Response did not address the prompt question, which limits coherence and topic-specific vocabulary.'
       };
-    } else if (isPartiallyOffTopic) {
-      if (assessment.criteria?.fc) {
-        const currentFC = parseFloat(assessment.criteria.fc.band);
-        if (!isNaN(currentFC) && currentFC > 6.0) {
-          assessment.criteria.fc.band = 6.0;
-          const capNote = 'Band capped at 6.0 (Official IELTS Rule): Response wanders into tangents, weakening coherence and topic development.';
-          if (!assessment.criteria.fc.limitations) assessment.criteria.fc.limitations = [];
-          if (!assessment.criteria.fc.limitations.some(l => l.includes('capped at 6.0'))) {
-            assessment.criteria.fc.limitations.unshift(capNote);
-          }
-        }
-      }
+    } else if (isTangential) {
       assessment.topicRelevance = {
         status: 'partially_on_topic',
         relevanceScore: relScore ?? 65,
         questionAsked: tr.questionAsked || question,
-        candidateMainTopic: tr.candidateMainTopic || 'Partially tangential subject',
+        candidateMainTopic: tr.candidateMainTopic || 'Partially tangential topic',
         examinerVerdict: tr.examinerVerdict || 'The response partially answers the question but diverges into tangents.',
-        penaltyApplied: 'Fluency & Coherence capped at Band 6.0 due to tangential / partially off-topic content.'
+        penaltyApplied: 'Topic relevance observation: Tangential development weakens overall discourse coherence.'
       };
     } else {
       assessment.topicRelevance = {
@@ -505,7 +450,7 @@ ${RESPONSE_SCHEMA_PROMPT}`;
         relevanceScore: relScore ?? 100,
         questionAsked: tr.questionAsked || question,
         candidateMainTopic: tr.candidateMainTopic || 'Direct response to prompt',
-        examinerVerdict: tr.examinerVerdict || 'Directly and coherently addressed the prompt.',
+        examinerVerdict: tr.examinerVerdict || 'Coherently and directly addressed the prompt.',
         penaltyApplied: null
       };
     }
@@ -528,7 +473,8 @@ ${RESPONSE_SCHEMA_PROMPT}`;
       });
     }
 
-    // Honest provisional band calculation: true arithmetic average of assessed criteria
+    // Honest provisional band calculation:
+    // Full overall band is ONLY valid when all 4 criteria are present.
     if (validBands.length === 4) {
       const mean = validBands.reduce((a, b) => a + b, 0) / 4;
       assessment.provisionalBand = Math.round(mean * 2) / 2;
@@ -541,6 +487,18 @@ ${RESPONSE_SCHEMA_PROMPT}`;
       assessment.provisionalBand = null;
       assessment.overallBand = null;
       assessment.audioQuality.status = 'cannot_assess';
+    }
+
+    // Ground corrections: only keep corrections where the original word/phrase appears in transcript
+    const textToCheck = (verbatim || candidateTranscript || '').toLowerCase();
+    if (Array.isArray(assessment.confirmedCorrections) && textToCheck) {
+      assessment.confirmedCorrections = assessment.confirmedCorrections.filter((c) => {
+        if (!c || !c.original || typeof c.original !== 'string') return false;
+        const cleanOrig = c.original.trim().toLowerCase();
+        return cleanOrig.length >= 2 && textToCheck.includes(cleanOrig);
+      });
+    } else if (!Array.isArray(assessment.confirmedCorrections)) {
+      assessment.confirmedCorrections = [];
     }
   }
 

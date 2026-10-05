@@ -11,7 +11,8 @@ test('on-topic response is identified and scored without penalty', () => {
   assert.equal(res.topicRelevance?.penaltyApplied, null);
   assert.ok(parseFloat(res.scores.fc) >= 4.5);
   assert.ok(parseFloat(res.scores.lr) >= 6.0);
-  assert.ok(parseFloat(res.overallBand) >= 5.0);
+  assert.equal(res.overallBand, null);
+  assert.ok(parseFloat(res.provisionalBand) >= 5.0);
 });
 
 test('fully off-topic response is penalized and capped strictly at Band 3.5 max', () => {
@@ -23,7 +24,8 @@ test('fully off-topic response is penalized and capped strictly at Band 3.5 max'
   // Must NOT be 6.5! Must be strictly capped <= 4.0 (Band 3.5)
   assert.ok(parseFloat(res.scores.fc) <= 3.5, `Expected FC <= 3.5, got ${res.scores.fc}`);
   assert.ok(parseFloat(res.scores.lr) <= 4.0, `Expected LR <= 4.0, got ${res.scores.lr}`);
-  assert.ok(parseFloat(res.overallBand) <= 4.0, `Expected Overall <= 4.0, got ${res.overallBand}`);
+  assert.equal(res.overallBand, null);
+  assert.ok(parseFloat(res.provisionalBand) <= 4.0, `Expected Provisional <= 4.0, got ${res.provisionalBand}`);
   assert.ok(res.criterionFeedback.fc.negatives.some(n => n.includes('Off-topic')));
 });
 
@@ -34,7 +36,8 @@ test('partially tangential response is capped at Band 5.0 - 5.5', () => {
   assert.equal(res.topicRelevance?.status, 'partially_on_topic');
   assert.ok(res.topicRelevance?.penaltyApplied != null);
   assert.ok(parseFloat(res.scores.fc) <= 5.0, `Expected FC <= 5.0, got ${res.scores.fc}`);
-  assert.ok(parseFloat(res.overallBand) <= 5.5, `Expected Overall <= 5.5, got ${res.overallBand}`);
+  assert.equal(res.overallBand, null);
+  assert.ok(parseFloat(res.provisionalBand) <= 5.5, `Expected Provisional <= 5.5, got ${res.provisionalBand}`);
 });
 
 test('non-English speech is gated and rejected with cannot_assess', () => {
@@ -84,8 +87,9 @@ test('aggregateMockExamScore incorporates off-topic detection across exam parts'
   const result = aggregateMockExamScore(parts);
   assert.equal(result.hasRealData, true);
   assert.ok(result.topicRelevance != null);
-  // Since Part 1 was completely off-topic, overall band must reflect the penalty
-  assert.ok(parseFloat(result.overallBand) <= 5.5);
+  // Since Part 1 was completely off-topic, provisional band must reflect the penalty, and overallBand is null (no PR)
+  assert.equal(result.overallBand, null);
+  assert.ok(parseFloat(result.provisionalBand) <= 5.5);
   assert.ok(result.examinerNotes.weaknesses.some(w => w.includes('off-topic')));
   assert.ok(result.criterionFeedback?.gra != null);
   assert.ok(Array.isArray(result.confirmedCorrections));

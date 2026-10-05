@@ -35,6 +35,7 @@ import { analyzeIELTSSpeech } from '../utils/ieltsFeedbackEngine';
 import FeedbackReport from './FeedbackReport';
 import AudioAssessmentPanel, { AudioAssessmentLoading } from './AudioAssessmentPanel';
 import { runFullAudioPipeline, BACKEND_SETUP_INSTRUCTIONS } from '../utils/audioAssessmentClient';
+import { createUnifiedAssessment } from '../utils/assessmentContract';
 
 
 const COMMON_FILLERS = [
@@ -218,6 +219,8 @@ export default function SpeakingStudio({
 
   const mediaRecorderRef = useRef(null);
   const audioChunksRef = useRef([]);
+  const audioStreamRef = useRef(null);
+  const sessionIdRef = useRef(0);
   const recognitionRef = useRef(null);
   const isRecordingRef = useRef(false);
   const persistentTranscriptRef = useRef('');
@@ -406,10 +409,15 @@ export default function SpeakingStudio({
 
   const stopRecording = () => {
     isRecordingRef.current = false;
-    if (mediaRecorderRef.current && isRecording) {
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
       try {
+        if (typeof mediaRecorderRef.current.requestData === 'function') {
+          mediaRecorderRef.current.requestData();
+        }
         mediaRecorderRef.current.stop();
-      } catch (e) {}
+      } catch (e) {
+        console.warn('[SpeakingStudio] Error stopping mediaRecorder:', e);
+      }
     }
     if (recognitionRef.current) {
       try {
@@ -422,9 +430,22 @@ export default function SpeakingStudio({
 
   // ── Unified Analysis: Engine + Acoustic Audio Assessment (Single Render) ──
   const analyzePerformance = async () => {
+    if (isEvaluating) return;
+    sessionIdRef.current += 1;
+    const currentSessionId = sessionIdRef.current;
+
+    if (isRecording) {
+      stopRecording();
+      // Allow mediaRecorder.onstop to assemble the final audio Blob
+      await new Promise((r) => setTimeout(r, 220));
+    }
+
     const rawText = transcriptAccumulatorRef.current || capturedTranscript || '';
-    if (!rawText.trim() && recordingSeconds < 5) {
-      alert('Please record your voice answering the question first. Speak for at least 10 seconds so the engine has enough transcript to analyze.');
+    const hasAudio = Boolean(audioBlobRef.current && audioBlobRef.current.size > 1000);
+
+    // Audio or transcript required: do not block usable audio just because browser ASR failed
+    if (!rawText.trim() && !hasAudio) {
+      alert('Please record your voice answering the question first. Speak for at least 10 seconds to provide sufficient speech for assessment.');
       return;
     }
 
@@ -434,191 +455,103 @@ export default function SpeakingStudio({
 
     const section = activePrompt?.section || 'Part 1';
     const topicTitle = activePrompt?.category || activePrompt?.title || 'Speaking practice';
-    const questionText = activePrompt?.prompt || activePrompt?.question || activePrompt?.title || '';
+    const questionText = activePrompt?.prompt || activePrompt?.question || activePrompt?.title || topicTitle;
 
-    // 1. Base calibrated text analysis with strict topic relevance check
-    const baseResult = analyzeIELTSSpeech(rawText, recordingSeconds, section, topicTitle, questionText);
-
-    if (!baseResult.hasTranscript || baseResult.assessmentStatus === 'cannot_assess') {
-      setEvaluation(baseResult);
-      setIsEvaluating(false);
-      return;
+    // 1. Base text analysis if candidate transcript was captured
+    let baseResult = null;
+    if (rawText.trim()) {
+      baseResult = analyzeIELTSSpeech(rawText, recordingSeconds, section, topicTitle, questionText);
     }
 
-    let finalEvaluation = { ...baseResult };
+    let finalEvaluation = null;
 
-    // 2. Multimodal Audio Analysis (Gemini 3.8 Flash + Silero VAD + faster-whisper)
-    if (audioBlobRef.current && audioBlobRef.current.size > 1000) {
+    // 2. Multimodal Audio Analysis (Gemini + faster-whisper + Silero VAD)
+    if (hasAudio) {
       try {
-        // Run audio assessment with adequate timeout (25s) for full acoustic processing
-        const audioPromise = runFullAudioPipeline(audioBlobRef.current, topicTitle, section, rawText);
+        // Send actual questionText (not topicTitle!)
+        const audioPromise = runFullAudioPipeline(audioBlobRef.current, questionText, section, rawText);
         const timeoutPromise = new Promise((resolve) => setTimeout(() => resolve(null), 25000));
         const audioResult = await Promise.race([audioPromise, timeoutPromise]);
+
+        if (sessionIdRef.current !== currentSessionId) {
+          // Newer session started; drop stale result
+          return;
+        }
 
         if (audioResult) {
           setAudioAssessmentResult(audioResult);
           const gemini = audioResult?.geminiAssessment?.assessment || audioResult?.geminiAssessment;
 
-          // Critical Language & Audio Quality Gate from Gemini
-          const geminiAQ = gemini?.audioQuality;
-          const isNonEnglish = geminiAQ?.isEnglish === false ||
-            (geminiAQ?.languageDetected && geminiAQ.languageDetected.toLowerCase() !== 'english' && geminiAQ.languageDetected.toLowerCase() !== 'unclear');
-          const isGeminiRejected =
-            geminiAQ?.status === 'cannot_assess' ||
-            geminiAQ?.status === 'rejected' ||
-            isNonEnglish;
-
-          const allGeminiBandsNull = gemini?.criteria &&
-            gemini.criteria.fc?.band == null &&
-            gemini.criteria.lr?.band == null &&
-            gemini.criteria.gra?.band == null &&
-            gemini.criteria.pr?.band == null;
-
-          if (isGeminiRejected || (gemini && allGeminiBandsNull)) {
-            const detectedLang = geminiAQ?.languageDetected || 'Non-English';
-            const reason = geminiAQ?.rejectionReason ||
-              geminiAQ?.observations?.[0] ||
-              (isNonEnglish ? `Non-English speech detected (${detectedLang}). IELTS Speaking is evaluated exclusively in English. Please record your response in English.` : 'Cannot assess: insufficient or unassessable speech recorded.');
-
-            finalEvaluation = {
-              assessmentStatus: 'cannot_assess',
-              isEnglish: !isNonEnglish,
-              languageDetected: detectedLang,
-              rejectionReason: reason,
-              insufficientDataReason: reason,
-              overallBand: null,
-              provisionalBand: null,
-              scores: { fc: '—', lr: '—', gra: '—', pr: '—' },
-              criterionFeedback: { fc: null, lr: null, gra: null, pr: null },
-              confirmedCorrections: [],
-              goodPoints: [],
-              mistakesAndUpgrades: [],
-              priorityActions: gemini?.priorityActions?.length ? gemini.priorityActions : [
-                {
-                  criterion: 'FC',
-                  title: isNonEnglish ? 'Speak in English' : 'Record Clear Speech',
-                  action: isNonEnglish ? 'IELTS Speaking evaluates your spoken English. Please record your response in English.' : 'Please record at least 15-20 seconds of clear spoken English.',
-                  example: 'Start with: "Well, to answer your question...", "In my opinion..."',
-                }
-              ],
-              audioQuality: geminiAQ || { status: 'cannot_assess', isEnglish: false, languageDetected: detectedLang },
-              topicRelevance: gemini?.topicRelevance || null,
-              candidateVerbatimTranscript: gemini?.candidateVerbatimTranscript || null,
-            };
-          } else if (gemini && gemini.criteria) {
-            const geminiFC = typeof gemini.criteria.fc?.band === 'number' ? gemini.criteria.fc.band : null;
-            const geminiLR = typeof gemini.criteria.lr?.band === 'number' ? gemini.criteria.lr.band : null;
-            const geminiGRA = typeof gemini.criteria.gra?.band === 'number' ? gemini.criteria.gra.band : null;
-            const geminiPR = typeof gemini.criteria.pr?.band === 'number' ? gemini.criteria.pr.band : null;
-
-            const baseFC = baseResult.scores?.fc && baseResult.scores.fc !== '—' ? parseFloat(baseResult.scores.fc) : null;
-            const baseLR = baseResult.scores?.lr && baseResult.scores.lr !== '—' ? parseFloat(baseResult.scores.lr) : null;
-            const baseGRA = baseResult.scores?.gra && baseResult.scores.gra !== '—' ? parseFloat(baseResult.scores.gra) : null;
-            const basePR = baseResult.scores?.pr && baseResult.scores.pr !== '—' ? parseFloat(baseResult.scores.pr) : null;
-
-            // Prioritize Gemini direct audio evaluation; fallback to baseResult only if criterion was omitted
-            const fcBand = geminiFC != null ? geminiFC : baseFC;
-            const lrBand = geminiLR != null ? geminiLR : baseLR;
-            const graBand = geminiGRA != null ? geminiGRA : baseGRA;
-            const prBand = geminiPR != null ? geminiPR : basePR;
-
-            const validBands = [fcBand, lrBand, graBand, prBand].filter((b) => b != null && !isNaN(b));
-            if (validBands.length === 0) {
-              finalEvaluation = {
-                ...baseResult,
-                assessmentStatus: 'cannot_assess',
-                overallBand: null,
-                provisionalBand: null,
-                scores: { fc: '—', lr: '—', gra: '—', pr: '—' },
-              };
-            } else {
-              const overall = validBands.reduce((a, b) => a + b, 0) / validBands.length;
-              const roundedOverall = Math.round(overall * 2) / 2;
-
-              finalEvaluation = {
-                ...baseResult,
-                assessmentStatus: gemini.audioQuality?.status || baseResult.assessmentStatus,
-                overallBand: roundedOverall.toFixed(1),
-                provisionalBand: roundedOverall,
-                scores: {
-                  fc: fcBand != null ? fcBand.toFixed(1) : '—',
-                  lr: lrBand != null ? lrBand.toFixed(1) : '—',
-                  gra: graBand != null ? graBand.toFixed(1) : '—',
-                  pr: prBand != null ? prBand.toFixed(1) : '—',
-                },
-              criterionFeedback: {
-                ...baseResult.criterionFeedback,
-                fc: {
-                  ...baseResult.criterionFeedback.fc,
-                  score: fcBand.toFixed(1),
-                  summary: gemini.criteria.fc?.rubricMatch || baseResult.criterionFeedback.fc.summary,
-                  positives: gemini.criteria.fc?.strengths?.length ? gemini.criteria.fc.strengths : baseResult.criterionFeedback.fc.positives,
-                  negatives: gemini.criteria.fc?.limitations?.length ? gemini.criteria.fc.limitations : baseResult.criterionFeedback.fc.negatives,
-                },
-                lr: {
-                  ...baseResult.criterionFeedback.lr,
-                  score: lrBand.toFixed(1),
-                  summary: gemini.criteria.lr?.rubricMatch || baseResult.criterionFeedback.lr.summary,
-                  positives: gemini.criteria.lr?.strengths?.length ? gemini.criteria.lr.strengths : baseResult.criterionFeedback.lr.positives,
-                  negatives: gemini.criteria.lr?.limitations?.length ? gemini.criteria.lr.limitations : baseResult.criterionFeedback.lr.negatives,
-                },
-                gra: {
-                  ...baseResult.criterionFeedback.gra,
-                  score: graBand.toFixed(1),
-                  summary: gemini.criteria.gra?.rubricMatch || baseResult.criterionFeedback.gra.summary,
-                  positives: gemini.criteria.gra?.strengths?.length ? gemini.criteria.gra.strengths : baseResult.criterionFeedback.gra.positives,
-                  negatives: gemini.criteria.gra?.limitations?.length ? gemini.criteria.gra.limitations : baseResult.criterionFeedback.gra.negatives,
-                },
-                pr: {
-                  score: prBand.toFixed(1),
-                  label: 'Pronunciation',
-                  color: prBand >= 7.5 ? 'var(--accent-emerald)' : prBand >= 6.5 ? 'var(--accent-cyan)' : prBand >= 5.0 ? 'var(--accent-purple)' : 'var(--accent-rose)',
-                  bandLabel: prBand >= 8.5 ? 'Expert User (Band 8.5 - 9.0)'
-                    : prBand >= 7.5 ? 'Very Good User (Band 7.5 - 8.0)'
-                    : prBand >= 6.5 ? 'Competent / Good User (Band 6.5 - 7.0)'
-                    : prBand >= 5.5 ? 'Modest User (Band 5.5 - 6.0)'
-                    : prBand >= 4.5 ? 'Borderline / Limited (Band 4.5 - 5.0)'
-                    : 'Limited / Extremely Limited',
-                  summary: gemini.criteria.pr?.rubricMatch || gemini.criteria.pr?.intelligibility || baseResult.criterionFeedback.pr.summary,
-                  positives: [
-                    gemini.criteria.pr?.intelligibility ? `Intelligibility: ${gemini.criteria.pr.intelligibility}` : null,
-                    gemini.criteria.pr?.stressAndRhythm ? `Stress & Rhythm: ${gemini.criteria.pr.stressAndRhythm}` : null,
-                    gemini.criteria.pr?.intonation ? `Intonation: ${gemini.criteria.pr.intonation}` : null,
-                    ...(gemini.criteria.pr?.strengthsAndLimitations || []),
-                    ...(baseResult.criterionFeedback.pr.positives || []),
-                  ].filter(Boolean),
-                  negatives: [
-                    ...(gemini.pronunciationObservations?.map((o) => `${o.type}: ${o.observation}`) || []),
-                    ...(baseResult.criterionFeedback.pr.negatives || []),
-                  ],
-                  whatPreventsHigher: gemini.criteria.pr?.whatPreventsHigher || baseResult.criterionFeedback.pr.whatPreventsHigher,
-                },
+          finalEvaluation = createUnifiedAssessment({
+            mode: 'audio_multimodal',
+            rawResult: {
+              ...(baseResult || {}),
+              ...gemini,
+              criteria: gemini?.criteria || baseResult?.criteria,
+              stats: {
+                ...(baseResult?.stats || {}),
+                durationSeconds: recordingSeconds,
               },
-              confirmedCorrections: gemini.confirmedCorrections?.length ? gemini.confirmedCorrections : baseResult.confirmedCorrections,
-              priorityActions: gemini.priorityActions?.length ? gemini.priorityActions : baseResult.priorityActions,
-              audioQuality: gemini.audioQuality,
-              topicRelevance: gemini.topicRelevance || null,
-              candidateVerbatimTranscript: gemini.candidateVerbatimTranscript || null,
-              audioTimestamps: audioResult.wordTimestamps,
-              pauseData: audioResult.pauseData,
-              hasAudioPR: true,
-            };
+            },
+            audioBlob: audioBlobRef.current,
+            candidateTranscript: gemini?.candidateVerbatimTranscript || rawText,
+            questionText,
+            section,
+            isTyped: false,
+          });
+
+          // Retain audio analysis metadata for AudioAssessmentPanel
+          if (finalEvaluation) {
+            finalEvaluation.audioTimestamps = audioResult.wordTimestamps;
+            finalEvaluation.pauseData = audioResult.pauseData;
+            finalEvaluation.audioQuality = gemini?.audioQuality;
           }
         }
-      }
-    } catch (err) {
-        console.warn('Audio assessment fallback:', err);
+      } catch (err) {
+        console.warn('Audio assessment pipeline note:', err);
       }
     }
 
-    // Smooth UI transition: at least 1s for the analyzing animation
-    await new Promise((r) => setTimeout(r, 600));
+    if (sessionIdRef.current !== currentSessionId) return;
+
+    if (!finalEvaluation) {
+      if (baseResult && baseResult.hasTranscript && baseResult.assessmentStatus !== 'cannot_assess') {
+        finalEvaluation = createUnifiedAssessment({
+          mode: 'transcript_text',
+          rawResult: baseResult,
+          audioBlob: null,
+          candidateTranscript: rawText,
+          questionText,
+          section,
+          isTyped: false,
+        });
+      } else {
+        finalEvaluation = createUnifiedAssessment({
+          mode: 'transcript_text',
+          rawResult: baseResult || {
+            assessmentStatus: 'cannot_assess',
+            rejectionReason: 'No usable speech transcript or audio was captured for assessment.',
+          },
+          audioBlob: null,
+          candidateTranscript: rawText,
+          questionText,
+          section,
+          isTyped: false,
+        });
+      }
+    }
+
+    await new Promise((r) => setTimeout(r, 400));
+
+    if (sessionIdRef.current !== currentSessionId) return;
 
     setEvaluation(finalEvaluation);
     setIsEvaluating(false);
 
-    if (finalEvaluation.provisionalBand >= 7.5) {
+    if (finalEvaluation.overallBand && parseFloat(finalEvaluation.overallBand) >= 7.5) {
       confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+    } else if (finalEvaluation.provisionalBand && finalEvaluation.provisionalBand >= 7.5) {
+      confetti({ particleCount: 70, spread: 60, origin: { y: 0.6 } });
     }
 
     if (onSessionComplete) {
