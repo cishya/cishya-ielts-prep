@@ -1,0 +1,1400 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+
+:root {
+  /* Default: Midnight Liquid Glass */
+  --bg-primary: #070b14;
+  --bg-secondary: #0c1220;
+  --glass-bg: rgba(15, 23, 42, 0.72);
+  --glass-card: rgba(18, 26, 47, 0.62);
+  --glass-card-hover: rgba(25, 36, 65, 0.78);
+  --glass-border: rgba(255, 255, 255, 0.16);
+  --glass-border-strong: rgba(255, 255, 255, 0.38);
+  --glass-specular: rgba(255, 255, 255, 0.65);
+  --glass-inner-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.35), inset 0 -1px 2px 0 rgba(0, 0, 0, 0.4);
+  --glass-outer-shadow: 0 16px 40px -10px rgba(0, 0, 0, 0.65), 0 0 20px -2px rgba(56, 189, 248, 0.15);
+  --accent-cyan: #38bdf8;
+  --accent-indigo: #818cf8;
+  --accent-purple: #c084fc;
+  --accent-emerald: #34d399;
+  --accent-rose: #fb7185;
+  --accent-amber: #fbbf24;
+  --text-main: #f8fafc;
+  --text-muted: #94a3b8;
+  --text-sub: #cbd5e1;
+  --glow-color: rgba(99, 102, 241, 0.3);
+  --liquid-gradient: linear-gradient(135deg, #38bdf8 0%, #818cf8 50%, #c084fc 100%);
+  --liquid-glow: 0 0 32px rgba(56, 189, 248, 0.3);
+}
+
+/* Hyper-Realistic Pure Liquid Glass Theme (Optical Physical Meniscus & #989898 Studio Grey Lighting) */
+[data-theme='liquid-glass'] {
+  --bg-primary: #989898;
+  --bg-secondary: #909090;
+  --glass-bg: rgba(255, 255, 255, 0.35);
+  --glass-card: linear-gradient(145deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0.18) 50%, rgba(255, 255, 255, 0.32) 100%);
+  --glass-card-hover: linear-gradient(145deg, rgba(255, 255, 255, 0.58) 0%, rgba(255, 255, 255, 0.26) 50%, rgba(255, 255, 255, 0.42) 100%);
+  --glass-border: rgba(255, 255, 255, 0.75);
+  --glass-border-strong: rgba(255, 255, 255, 0.95);
+  --glass-specular: #ffffff;
+  --glass-inner-shadow: 
+    inset 0 2px 2.5px 0 rgba(255, 255, 255, 0.95), 
+    inset 0 -2px 3px 0 rgba(255, 255, 255, 0.35), 
+    inset 1.5px 0 2px 0 rgba(147, 197, 253, 0.4), 
+    inset -1.5px 0 2px 0 rgba(192, 132, 252, 0.35);
+  --glass-outer-shadow: 
+    0 18px 45px -8px rgba(0, 0, 0, 0.18), 
+    0 4px 12px 0 rgba(0, 0, 0, 0.08);
+  --accent-cyan: #0284c7;
+  --accent-indigo: #4f46e5;
+  --accent-purple: #9333ea;
+  --accent-emerald: #059669;
+  --accent-rose: #e11d48;
+  --accent-amber: #d97706;
+  --text-main: #090d16;
+  --text-sub: #1e293b;
+  --text-muted: #475569;
+  --glow-color: rgba(2, 132, 199, 0.25);
+  --liquid-gradient: linear-gradient(135deg, #0284c7 0%, #4f46e5 50%, #9333ea 100%);
+  --liquid-glow: 0 0 28px rgba(2, 132, 199, 0.3);
+}
+
+/* Oceanic Theme */
+[data-theme='oceanic'] {
+  --bg-primary: #05131e;
+  --bg-secondary: #081d2e;
+  --glass-bg: rgba(8, 29, 46, 0.65);
+  --glass-card: rgba(10, 36, 58, 0.68);
+  --glass-card-hover: rgba(14, 49, 78, 0.82);
+  --glass-border: rgba(45, 212, 191, 0.28);
+  --glass-border-strong: rgba(56, 189, 248, 0.55);
+  --glass-specular: rgba(255, 255, 255, 0.7);
+  --glass-inner-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.4), inset 0 -1px 2px 0 rgba(0, 0, 0, 0.5);
+  --glass-outer-shadow: 0 16px 40px -10px rgba(0, 0, 0, 0.7), 0 0 25px rgba(45, 212, 191, 0.25);
+  --accent-cyan: #2dd4bf;
+  --accent-indigo: #38bdf8;
+  --accent-purple: #0284c7;
+  --accent-emerald: #10b981;
+  --glow-color: rgba(45, 212, 191, 0.25);
+  --liquid-gradient: linear-gradient(135deg, #2dd4bf 0%, #38bdf8 50%, #0ea5e9 100%);
+}
+
+/* Amethyst Theme */
+[data-theme='amethyst'] {
+  --bg-primary: #11071d;
+  --bg-secondary: #1a0d2c;
+  --glass-bg: rgba(30, 15, 50, 0.65);
+  --glass-card: rgba(38, 19, 64, 0.68);
+  --glass-card-hover: rgba(52, 26, 88, 0.82);
+  --glass-border: rgba(216, 180, 254, 0.28);
+  --glass-border-strong: rgba(192, 132, 252, 0.55);
+  --glass-specular: rgba(255, 255, 255, 0.75);
+  --glass-inner-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.45), inset 0 -1px 2px 0 rgba(0, 0, 0, 0.55);
+  --glass-outer-shadow: 0 16px 40px -10px rgba(0, 0, 0, 0.75), 0 0 25px rgba(192, 132, 252, 0.3);
+  --accent-cyan: #e879f9;
+  --accent-indigo: #c084fc;
+  --accent-purple: #f43f5e;
+  --glow-color: rgba(192, 132, 252, 0.3);
+  --liquid-gradient: linear-gradient(135deg, #c084fc 0%, #e879f9 50%, #f43f5e 100%);
+}
+
+/* Emerald Theme */
+[data-theme='emerald'] {
+  --bg-primary: #051511;
+  --bg-secondary: #09211a;
+  --glass-bg: rgba(9, 33, 26, 0.65);
+  --glass-card: rgba(12, 43, 35, 0.68);
+  --glass-card-hover: rgba(17, 60, 48, 0.82);
+  --glass-border: rgba(52, 211, 153, 0.28);
+  --glass-border-strong: rgba(16, 185, 129, 0.55);
+  --glass-specular: rgba(255, 255, 255, 0.7);
+  --glass-inner-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.4), inset 0 -1px 2px 0 rgba(0, 0, 0, 0.5);
+  --glass-outer-shadow: 0 16px 40px -10px rgba(0, 0, 0, 0.7), 0 0 25px rgba(52, 211, 153, 0.25);
+  --accent-cyan: #34d399;
+  --accent-indigo: #10b981;
+  --accent-purple: #2dd4bf;
+  --glow-color: rgba(52, 211, 153, 0.25);
+  --liquid-gradient: linear-gradient(135deg, #34d399 0%, #10b981 50%, #06b6d4 100%);
+}
+
+/* Luminous Cyber Theme */
+[data-theme='cyber'] {
+  --bg-primary: #0a0b10;
+  --bg-secondary: #13141f;
+  --glass-bg: rgba(23, 24, 38, 0.7);
+  --glass-card: rgba(28, 30, 48, 0.72);
+  --glass-card-hover: rgba(38, 41, 66, 0.82);
+  --glass-border: rgba(244, 63, 94, 0.28);
+  --glass-border-strong: rgba(251, 113, 133, 0.55);
+  --glass-specular: rgba(255, 255, 255, 0.7);
+  --glass-inner-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.4), inset 0 -1px 2px 0 rgba(0, 0, 0, 0.5);
+  --glass-outer-shadow: 0 16px 40px -10px rgba(0, 0, 0, 0.7), 0 0 25px rgba(244, 63, 94, 0.3);
+  --accent-cyan: #38bdf8;
+  --accent-indigo: #fb7185;
+  --accent-purple: #f43f5e;
+  --glow-color: rgba(244, 63, 94, 0.3);
+  --liquid-gradient: linear-gradient(135deg, #fb7185 0%, #e11d48 50%, #38bdf8 100%);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: var(--bg-primary);
+  color: var(--text-main);
+  min-height: 100vh;
+  overflow-x: hidden;
+  background-image: 
+    radial-gradient(ellipse at 20% 10%, rgba(147, 197, 253, 0.14) 0%, transparent 45%),
+    radial-gradient(ellipse at 80% 80%, rgba(56, 189, 248, 0.12) 0%, transparent 50%),
+    radial-gradient(circle at 50% 50%, var(--glow-color) 0%, transparent 60%);
+  background-attachment: fixed;
+}
+
+html[data-theme='liquid-glass'] body {
+  background-color: #989898 !important;
+  background-image: 
+    radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.28) 0%, transparent 60%),
+    radial-gradient(ellipse at 50% 100%, rgba(0, 0, 0, 0.14) 0%, transparent 65%),
+    linear-gradient(180deg, #9b9d9c 0%, #989898 50%, #949494 100%) !important;
+  background-attachment: fixed !important;
+}
+
+html[data-theme='liquid-glass'] footer {
+  background: rgba(255, 255, 255, 0.35) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.6) !important;
+  color: #1e293b !important;
+}
+
+/* Hyper-Realistic Pure Luminous Liquid Glass Panels (No Black) */
+html[data-theme='liquid-glass'] .glass-panel {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0.18) 50%, rgba(255, 255, 255, 0.32) 100%) !important;
+  backdrop-filter: blur(34px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(34px) saturate(180%) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.75) !important;
+  box-shadow: 
+    inset 0 2px 2.5px 0 rgba(255, 255, 255, 0.98), 
+    inset 0 -2px 3px 0 rgba(255, 255, 255, 0.35), 
+    0 18px 45px -8px rgba(0, 0, 0, 0.18), 
+    0 4px 12px 0 rgba(0, 0, 0, 0.08),
+    0 0 25px rgba(255, 255, 255, 0.25) !important;
+}
+
+/* Authentic Optical Specular Top Flare */
+html[data-theme='liquid-glass'] .glass-panel::before {
+  background: linear-gradient(90deg, 
+    transparent 0%, 
+    rgba(255, 255, 255, 0.4) 15%, 
+    rgba(255, 255, 255, 1) 50%, 
+    rgba(255, 255, 255, 0.4) 85%, 
+    transparent 100%
+  ) !important;
+  height: 2px !important;
+}
+
+/* Ensure all text inside pure liquid glass cards is crisp, high-contrast & razor-sharp */
+html[data-theme='liquid-glass'] .glass-panel h1,
+html[data-theme='liquid-glass'] .glass-panel h2,
+html[data-theme='liquid-glass'] .glass-panel h3,
+html[data-theme='liquid-glass'] .glass-panel h4 {
+  color: #090d16 !important;
+  font-weight: 800 !important;
+}
+
+html[data-theme='liquid-glass'] .glass-panel p,
+html[data-theme='liquid-glass'] .glass-panel label {
+  color: #1e293b !important;
+  font-weight: 500 !important;
+}
+
+html[data-theme='liquid-glass'] .glass-panel span {
+  color: inherit;
+}
+
+/* Liquid Glass Navbar */
+html[data-theme='liquid-glass'] .glass-nav {
+  background: rgba(255, 255, 255, 0.35) !important;
+  border-bottom: 1.5px solid rgba(255, 255, 255, 0.7) !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1), inset 0 1px 1.5px rgba(255, 255, 255, 0.95) !important;
+}
+
+html[data-theme='liquid-glass'] .nav-pills-bar {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.25) 100%) !important;
+  border: 1.8px solid rgba(255, 255, 255, 0.95) !important;
+  box-shadow: 
+    inset 0 1.5px 2px 0 #ffffff, 
+    inset 0 -1.5px 2px 0 rgba(255, 255, 255, 0.45),
+    inset 2.5px 0 3.5px 0 rgba(255, 255, 255, 0.95),
+    inset -2.5px 0 3.5px 0 rgba(255, 255, 255, 0.95),
+    0 2px 10px rgba(0, 0, 0, 0.05) !important;
+}
+
+html[data-theme='liquid-glass'] .nav-tab-item {
+  color: #090d16 !important;
+  font-weight: 700 !important;
+}
+
+html[data-theme='liquid-glass'] .nav-tab-item.active {
+  color: #0369a1 !important;
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+html[data-theme='liquid-glass'] .nav-active-pill-slider {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.98) 0%, rgba(186, 230, 253, 0.95) 100%) !important;
+  border: 1.5px solid #ffffff !important;
+  box-shadow: 0 4px 16px rgba(56, 189, 248, 0.35), inset 0 1.5px 2px #ffffff !important;
+}
+
+html[data-theme='liquid-glass'] .glass-badge {
+  background: rgba(255, 255, 255, 0.6) !important;
+  border: 1px solid rgba(255, 255, 255, 0.85) !important;
+  color: #0369a1 !important;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.9), 0 2px 8px rgba(0, 0, 0, 0.08) !important;
+}
+
+html[data-theme='liquid-glass'] .glass-button {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.25) 100%) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.85) !important;
+  color: #090d16 !important;
+  box-shadow: inset 0 1.5px 2px rgba(255, 255, 255, 0.98), 0 6px 20px rgba(0, 0, 0, 0.12) !important;
+}
+
+html[data-theme='liquid-glass'] .stats-banner-actions .glass-button,
+html[data-theme='liquid-glass'] .stats-banner-actions .glass-button span {
+  color: #ffffff !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5) !important;
+}
+
+html[data-theme='liquid-glass'] .glass-button-primary {
+  background: linear-gradient(135deg, #0284c7 0%, #38bdf8 100%) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.6) !important;
+  box-shadow: 0 8px 24px rgba(2, 132, 199, 0.35), inset 0 1.5px 2px rgba(255, 255, 255, 0.5) !important;
+}
+
+html[data-theme='liquid-glass'] .glass-input {
+  background: rgba(255, 255, 255, 0.45) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.8) !important;
+  color: #090d16 !important;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08), inset 0 -1px 1px rgba(255, 255, 255, 0.8) !important;
+}
+
+h1, h2, h3, h4, .brand-title {
+  font-family: 'Outfit', sans-serif;
+  letter-spacing: -0.02em;
+}
+
+/* ==========================================================================
+   Hyper-Realistic Liquid Glass Surfaces (Smooth Refractive Bevels)
+   ========================================================================== */
+.glass-panel {
+  position: relative;
+  background: var(--glass-card);
+  backdrop-filter: blur(28px) saturate(160%);
+  -webkit-backdrop-filter: blur(28px) saturate(160%);
+  border: 1px solid var(--glass-border);
+  border-radius: 1.5rem;
+  box-shadow: var(--glass-outer-shadow), var(--glass-inner-shadow);
+  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  overflow: hidden;
+}
+
+/* Refractive Top Specular Rim Highlight */
+.glass-panel::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1.5px;
+  background: linear-gradient(90deg, 
+    transparent 0%, 
+    rgba(255, 255, 255, 0.25) 15%, 
+    rgba(255, 255, 255, 0.95) 50%, 
+    rgba(255, 255, 255, 0.25) 85%, 
+    transparent 100%
+  );
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Subtle Bottom Ambient Bounce Highlight for true Liquid Depth */
+.glass-panel::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 10%;
+  right: 10%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.3) 50%, transparent 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.glass-panel:hover {
+  border-color: rgba(56, 189, 248, 0.65);
+  background: var(--glass-card-hover);
+  box-shadow: 
+    0 26px 55px -10px rgba(0, 0, 0, 0.75), 
+    0 0 35px -4px rgba(56, 189, 248, 0.4),
+    inset 0 1.8px 2.5px 0 rgba(125, 211, 252, 0.65), 
+    inset 0 -1.5px 2px 0 rgba(0, 0, 0, 0.5);
+  transform: translateY(-3px) scale(1.008);
+}
+
+/* ==========================================================================
+   Hyper-Realistic Optical Liquid Glass Rules (1:1 Reference Match)
+   ========================================================================== */
+/* Specular Glint & Flare Refinements */
+html[data-theme='liquid-glass'] .glass-panel::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 12%;
+  width: 36px;
+  height: 2px;
+  background: radial-gradient(ellipse at center, rgba(255, 255, 255, 1) 0%, rgba(255, 255, 255, 0.75) 50%, transparent 100%);
+  filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.95)) drop-shadow(0 0 10px rgba(186, 230, 253, 0.6));
+  border-radius: 99px;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0.9;
+  transition: all 0.35s ease;
+}
+
+html[data-theme='liquid-glass'] .glass-panel:hover::after {
+  opacity: 1;
+  width: 54px;
+  background: radial-gradient(ellipse at center, rgba(255, 255, 255, 1) 0%, rgba(186, 230, 253, 0.85) 50%, transparent 100%);
+  filter: drop-shadow(0 0 8px rgba(255, 255, 255, 1)) drop-shadow(0 0 16px rgba(255, 255, 255, 0.8));
+}
+
+/* Shiny Liquid Glass Navigation Capsule Bar */
+.desktop-nav {
+  overflow: visible !important;
+}
+
+.nav-pills-bar {
+  overflow: visible !important;
+  box-sizing: border-box !important;
+}
+
+html[data-theme='liquid-glass'] .nav-pills-bar {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.25) 100%) !important;
+  border: 1.8px solid #ffffff !important;
+  box-shadow: 
+    inset 0 1.5px 2px 0 #ffffff, 
+    inset 0 -1.5px 2px 0 rgba(255, 255, 255, 0.45), 
+    inset 2.5px 0 3.5px 0 rgba(255, 255, 255, 0.95), 
+    inset -2.5px 0 3.5px 0 rgba(255, 255, 255, 0.95), 
+    0 2px 10px rgba(0, 0, 0, 0.05), 
+    0 0 16px rgba(255, 255, 255, 0.4) !important;
+}
+
+html[data-theme='liquid-glass'] .nav-pills-bar::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 5%;
+  right: 5%;
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.95) 50%, transparent 100%);
+  pointer-events: none;
+  z-index: 2;
+}
+
+html[data-theme='liquid-glass'] .glass-input {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.03) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 9999px;
+  box-shadow: 
+    inset 0 1.5px 3px rgba(0, 0, 0, 0.25), 
+    inset 0 -1px 1px rgba(255, 255, 255, 0.35), 
+    0 2px 8px rgba(6, 10, 18, 0.2);
+}
+
+html[data-theme='liquid-glass'] .glass-input:focus {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.06) 100%);
+  border-color: rgba(255, 255, 255, 0.85);
+  box-shadow: 
+    inset 0 1.5px 2px rgba(0, 0, 0, 0.2), 
+    0 0 25px rgba(186, 230, 253, 0.45), 
+    inset 0 1px 1px rgba(255, 255, 255, 0.6);
+}
+
+.glass-nav {
+  position: relative;
+  background: var(--glass-bg);
+  backdrop-filter: blur(32px) saturate(180%);
+  -webkit-backdrop-filter: blur(32px) saturate(180%);
+  border-bottom: 1px solid var(--glass-border);
+  box-shadow: 0 10px 35px -5px rgba(0, 0, 0, 0.5), inset 0 1px 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.glass-nav::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.6) 50%, transparent 100%);
+  pointer-events: none;
+}
+
+/* Liquid Pill Badges & Capsules */
+.glass-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.28rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: var(--text-sub);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45), 0 2px 8px rgba(0, 0, 0, 0.25);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  transition: all 0.25s ease;
+}
+
+.glass-badge:hover {
+  border-color: rgba(56, 189, 248, 0.6);
+  background: rgba(56, 189, 248, 0.16);
+  color: var(--accent-cyan);
+  box-shadow: inset 0 1px 2px rgba(125, 211, 252, 0.6), 0 4px 14px rgba(56, 189, 248, 0.3);
+}
+
+/* Smooth Liquid Buttons */
+.glass-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.65rem 1.35rem;
+  border-radius: 9999px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: var(--text-main);
+  cursor: pointer;
+  transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: inset 0 1.2px 1.5px rgba(255, 255, 255, 0.5), inset 0 -1px 2px rgba(0, 0, 0, 0.35), 0 6px 18px rgba(0, 0, 0, 0.35);
+  user-select: none;
+  overflow: hidden;
+}
+
+/* Light Sheen Sweep Effect on Hover */
+.glass-button::after {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -60%;
+  width: 40%;
+  height: 200%;
+  background: linear-gradient(
+    60deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.35) 50%,
+    transparent 100%
+  );
+  transform: rotate(25deg);
+  transition: left 0.65s ease;
+  pointer-events: none;
+}
+
+.glass-button:hover::after {
+  left: 130%;
+}
+
+.glass-button:hover {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.22) 0%, rgba(99, 102, 241, 0.18) 100%);
+  border-color: rgba(56, 189, 248, 0.75);
+  box-shadow: inset 0 1.5px 2px rgba(125, 211, 252, 0.7), 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 24px var(--glow-color);
+  transform: translateY(-2px);
+}
+
+.glass-button:active {
+  transform: translateY(1px) scale(0.98);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5), 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+.glass-button-primary {
+  background: var(--liquid-gradient);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  color: #ffffff;
+  box-shadow: inset 0 1.5px 2px rgba(255, 255, 255, 0.7), 0 8px 25px var(--glow-color);
+}
+
+.glass-button-primary:hover {
+  box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.9), 0 12px 35px var(--glow-color);
+  filter: brightness(1.1);
+  transform: translateY(-2px) scale(1.02);
+}
+
+.glass-button-danger {
+  background: rgba(239, 68, 68, 0.22);
+  border: 1px solid rgba(239, 68, 68, 0.5);
+  color: #fca5a5;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.35), 0 4px 15px rgba(239, 68, 68, 0.25);
+}
+
+.glass-button-danger:hover {
+  background: rgba(239, 68, 68, 0.35);
+  border-color: rgba(239, 68, 68, 0.8);
+  box-shadow: inset 0 1.5px 2px rgba(255, 255, 255, 0.5), 0 8px 25px rgba(239, 68, 68, 0.4);
+}
+
+.glass-input {
+  width: 100%;
+  padding: 0.8rem 1.15rem;
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid var(--glass-border);
+  border-radius: 9999px;
+  color: var(--text-main);
+  font-size: 0.9rem;
+  outline: none;
+  transition: all 0.25s ease;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: inset 0 1.5px 3px rgba(0, 0, 0, 0.4), inset 0 0 1px rgba(255, 255, 255, 0.2);
+}
+
+.glass-input:focus {
+  border-color: var(--accent-cyan);
+  background: rgba(15, 23, 42, 0.75);
+  box-shadow: 0 0 20px rgba(56, 189, 248, 0.35), inset 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+/* Glass Modal Overlay */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(4, 7, 14, 0.82);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 1rem;
+  animation: fadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html[data-theme='liquid-glass'] .modal-backdrop {
+  background: rgba(140, 140, 140, 0.45) !important;
+  backdrop-filter: blur(28px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(180%) !important;
+}
+
+html[data-theme='liquid-glass'] .profile-modal-panel {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.94) 0%, rgba(240, 249, 255, 0.88) 40%, rgba(255, 255, 255, 0.92) 100%) !important;
+  border: 2px solid #ffffff !important;
+  color: #090d16 !important;
+}
+
+html[data-theme='liquid-glass'] .profile-modal-panel input,
+html[data-theme='liquid-glass'] .profile-modal-panel select {
+  background: rgba(255, 255, 255, 0.85) !important;
+  border: 1.5px solid #ffffff !important;
+  color: #090d16 !important;
+  font-weight: 700 !important;
+}
+
+html[data-theme='liquid-glass'] .profile-modal-panel option {
+  background: #ffffff !important;
+  color: #090d16 !important;
+  font-weight: 600 !important;
+}
+
+/* Universal Theme Adaptive Plan Selection Modal */
+.plan-modal-panel {
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.98), rgba(8, 12, 22, 0.99));
+  border: 1.5px solid var(--glass-border-strong);
+  box-shadow: 0 25px 70px -15px rgba(0, 0, 0, 0.6), 0 0 35px var(--glow-color);
+  color: var(--text-main);
+}
+
+.plan-modal-header,
+.plan-modal-footer {
+  background: rgba(255, 255, 255, 0.02);
+  border-color: var(--glass-border);
+}
+
+.plan-card-item {
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid var(--glass-border);
+  color: var(--text-main);
+  transition: all 0.25s ease;
+}
+
+.plan-card-item.is-popular {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.12), rgba(192, 132, 252, 0.08));
+  border: 2px solid var(--accent-cyan);
+  box-shadow: 0 12px 35px rgba(56, 189, 248, 0.2);
+}
+
+.plan-card-item.is-pro {
+  background: linear-gradient(135deg, rgba(192, 132, 252, 0.10), rgba(129, 140, 248, 0.06));
+  border: 1.5px solid var(--accent-purple);
+  box-shadow: 0 12px 35px rgba(192, 132, 252, 0.15);
+}
+
+/* Hyper-Realistic Pure Liquid Glass Theme for Plan Selection Modal */
+html[data-theme='liquid-glass'] .plan-modal-panel {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.96) 0%, rgba(240, 249, 255, 0.90) 40%, rgba(255, 255, 255, 0.94) 100%) !important;
+  border: 2px solid #ffffff !important;
+  box-shadow: 
+    inset 0 2px 3px 0 #ffffff, 
+    inset 0 -2px 3px 0 rgba(255, 255, 255, 0.5), 
+    inset 2px 0 3px rgba(255, 255, 255, 0.8), 
+    inset -2px 0 3px rgba(255, 255, 255, 0.8), 
+    0 25px 60px -10px rgba(0, 0, 0, 0.18), 
+    0 0 35px rgba(255, 255, 255, 0.6) !important;
+  color: #090d16 !important;
+}
+
+html[data-theme='liquid-glass'] .plan-modal-header,
+html[data-theme='liquid-glass'] .plan-modal-footer {
+  background: rgba(255, 255, 255, 0.45) !important;
+  border-color: rgba(255, 255, 255, 0.8) !important;
+}
+
+html[data-theme='liquid-glass'] .plan-card-item {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.75) 0%, rgba(255, 255, 255, 0.45) 100%) !important;
+  border: 1.5px solid #ffffff !important;
+  box-shadow: inset 0 1.5px 2px #ffffff, inset 0 -1px 1.5px rgba(255, 255, 255, 0.4), 0 4px 16px rgba(0, 0, 0, 0.05) !important;
+  color: #090d16 !important;
+}
+
+html[data-theme='liquid-glass'] .plan-card-item.is-popular {
+  background: linear-gradient(145deg, rgba(224, 242, 254, 0.85) 0%, rgba(255, 255, 255, 0.95) 50%, rgba(224, 242, 254, 0.75) 100%) !important;
+  border: 2px solid #0284c7 !important;
+  box-shadow: inset 0 2px 2.5px #ffffff, 0 12px 36px rgba(2, 132, 199, 0.22) !important;
+}
+
+html[data-theme='liquid-glass'] .plan-card-item.is-pro {
+  background: linear-gradient(145deg, rgba(245, 243, 255, 0.75) 0%, rgba(255, 255, 255, 0.95) 50%, rgba(245, 243, 255, 0.65) 100%) !important;
+  border: 2px solid #9333ea !important;
+  box-shadow: inset 0 2px 2.5px #ffffff, 0 12px 36px rgba(147, 51, 234, 0.18) !important;
+}
+
+html[data-theme='liquid-glass'] .plan-modal-close-btn {
+  background: rgba(255, 255, 255, 0.75) !important;
+  border: 1.5px solid #ffffff !important;
+  color: #090d16 !important;
+  box-shadow: inset 0 1px 2px #fff, 0 2px 8px rgba(0, 0, 0, 0.06) !important;
+}
+
+html[data-theme='liquid-glass'] .plan-modal-close-btn:hover {
+  background: #ffffff !important;
+  transform: scale(1.05);
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: scale(0.97); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* Sound Wave animation */
+.sound-wave-bar {
+  display: inline-block;
+  width: 4px;
+  background: var(--liquid-gradient);
+  border-radius: 99px;
+  animation: bounceWave 1.2s infinite ease-in-out;
+}
+
+@keyframes bounceWave {
+  0%, 100% { height: 6px; }
+  50% { height: 26px; }
+}
+
+/* Custom Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.1);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 99px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+/* Glowing text */
+.glow-text {
+  text-shadow: 0 0 20px var(--glow-color);
+}
+.gradient-text {
+  background: var(--liquid-gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Responsive grid helpers */
+.container-max {
+  max-width: 1280px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+
+@media (min-width: 640px) {
+  .container-max {
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
+}
+
+/* =========================================================
+   Native Mobile Bottom Navigation Bar (Android / Telegram style)
+   ========================================================= */
+.bottom-nav-container {
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  bottom: 0.75rem;
+  left: 0.75rem;
+  right: 0.75rem;
+  z-index: 999;
+  pointer-events: none;
+}
+
+.bottom-nav-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  background: rgba(10, 16, 32, 0.92);
+  backdrop-filter: blur(28px);
+  -webkit-backdrop-filter: blur(28px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 1.75rem;
+  padding: 0.45rem 0.65rem;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.7), 0 0 20px rgba(56, 189, 248, 0.15);
+  pointer-events: auto;
+  max-width: 520px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.bottom-nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 0.3rem 0.6rem;
+  border-radius: 1rem;
+  transition: all 0.2s ease;
+  position: relative;
+  flex: 1;
+  max-width: 72px;
+}
+
+.bottom-nav-item:active {
+  transform: scale(0.92);
+}
+
+.bottom-nav-icon-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.2rem;
+  border-radius: 0.75rem;
+  transition: all 0.25s ease;
+}
+
+.bottom-nav-item.active .bottom-nav-icon-wrapper {
+  background: rgba(56, 189, 248, 0.18);
+  color: var(--accent-cyan);
+}
+
+.bottom-nav-item.active {
+  color: var(--accent-cyan);
+}
+
+.bottom-nav-dot {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-rose);
+  box-shadow: 0 0 6px var(--accent-rose);
+}
+
+.bottom-nav-label {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  transition: color 0.2s;
+}
+
+.bottom-nav-item.active .bottom-nav-label {
+  font-weight: 700;
+  color: #ffffff;
+}
+
+/* On Desktop / Large Screens, hide BottomNav to keep clean header */
+@media (min-width: 900px) {
+  .bottom-nav-container {
+    display: none !important;
+  }
+}
+
+/* Ensure main content does not get hidden under bottom nav on mobile */
+@media (max-width: 899px) {
+  main {
+    padding-bottom: 5.5rem !important;
+  }
+  footer {
+    padding-bottom: 6rem !important;
+  }
+}
+
+/* Speaking Studio Randomizer Animation */
+@keyframes spinSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes pulseGlow {
+  0%, 100% {
+    box-shadow: 0 0 25px rgba(192, 132, 252, 0.3), inset 0 0 15px rgba(56, 189, 248, 0.15);
+    border-color: rgba(192, 132, 252, 0.6);
+  }
+  50% {
+    box-shadow: 0 0 55px rgba(56, 189, 248, 0.55), inset 0 0 30px rgba(192, 132, 252, 0.35);
+    border-color: rgba(56, 189, 248, 0.95);
+  }
+}
+
+@keyframes textFlicker {
+  0% { opacity: 0.75; transform: scale(0.99); }
+  50% { opacity: 1; transform: scale(1.01); }
+  100% { opacity: 0.85; transform: scale(0.995); }
+}
+
+.roulette-glow {
+  animation: pulseGlow 0.9s infinite ease-in-out;
+}
+
+.spin-slow {
+  animation: spinSlow 0.8s linear infinite;
+}
+
+.text-flicker {
+  animation: textFlicker 0.1s infinite alternate ease-in-out;
+}
+
+/* Responsive Grid Layout Rules to ensure every section fits gracefully */
+@media (max-width: 1024px) {
+  .studio-grid,
+  .shadow-grid,
+  .story-grid,
+  .analytics-grid {
+    grid-template-columns: 1fr !important;
+    gap: 1.25rem !important;
+  }
+}
+
+/* ==========================================================================
+   Ultra-Premium Liquid Glass Animations & Keyframes
+   ========================================================================== */
+@keyframes liquidFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes liquidRipple {
+  0% {
+    box-shadow: 0 0 0 0 rgba(147, 197, 253, 0.45), inset 0 1.5px 2px rgba(255, 255, 255, 0.7);
+  }
+  70% {
+    box-shadow: 0 0 0 14px rgba(147, 197, 253, 0), inset 0 1.5px 2px rgba(255, 255, 255, 0.7);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(147, 197, 253, 0), inset 0 1.5px 2px rgba(255, 255, 255, 0.7);
+  }
+}
+
+.liquid-float {
+  animation: liquidFloat 4.8s ease-in-out infinite;
+}
+
+.liquid-ripple {
+  animation: liquidRipple 2.4s infinite cubic-bezier(0.4, 0, 0.6, 1);
+}
+
+.glass-capsule {
+  position: relative;
+  border-radius: 9999px;
+  background: var(--glass-card);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-inner-shadow), var(--glass-outer-shadow);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  overflow: hidden;
+}
+
+.glass-capsule:hover {
+  background: var(--glass-card-hover);
+  border-color: var(--glass-border-strong);
+  box-shadow: inset 0 1.5px 2px rgba(255, 255, 255, 0.8), 0 14px 32px -5px rgba(0, 0, 0, 0.45), 0 0 22px var(--glow-color);
+  transform: translateY(-2px);
+}
+
+/* ==========================================================================
+   Smooth Sliding Layout Transitions (Slow, Smooth, No Bounce)
+   ========================================================================== */
+@keyframes layoutSwapFromRight {
+  0% {
+    opacity: 0;
+    transform: translate3d(32px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes layoutSwapFromLeft {
+  0% {
+    opacity: 0;
+    transform: translate3d(-32px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.layout-swap-from-right {
+  animation: layoutSwapFromRight 0.46s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+.layout-swap-from-left {
+  animation: layoutSwapFromLeft 0.46s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+/* Nav Tab Active Sliding Indicator & Theme Pill Styling (Pure Smooth Slide, Zero Bounce) */
+.nav-active-pill-slider {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.98) 0%, rgba(186, 230, 253, 0.95) 100%);
+  border: 1.5px solid #ffffff;
+  box-shadow: inset 0 1.5px 2px 0 #ffffff, 0 4px 16px rgba(56, 189, 248, 0.35);
+  pointer-events: none;
+}
+
+.nav-tab-item.active {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  animation: none !important;
+}
+
+.nav-tab-item.active.swap-right,
+.nav-tab-item.active.swap-left {
+  animation: none !important;
+}
+
+/* ==========================================================================
+   Main Page (Landing Showcase) Dedicated Midnight Cosmic Theme Isolation
+   ========================================================================== */
+html[data-theme='midnight'] body {
+  background-color: #070b14 !important;
+  background-image: 
+    radial-gradient(ellipse at 20% 10%, rgba(147, 197, 253, 0.14) 0%, transparent 45%),
+    radial-gradient(ellipse at 80% 80%, rgba(56, 189, 248, 0.12) 0%, transparent 50%),
+    radial-gradient(circle at 50% 50%, rgba(99, 102, 241, 0.3) 0%, transparent 60%) !important;
+  color: #f8fafc !important;
+}
+
+.landing-page-root {
+  background: radial-gradient(ellipse at 50% 0%, #0d172e 0%, #070b14 60%, #03060d 100%) !important;
+  color: #f8fafc !important;
+  min-height: 100vh;
+}
+
+.landing-page-root .glass-panel {
+  background: rgba(18, 26, 47, 0.72) !important;
+  backdrop-filter: blur(28px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(160%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  box-shadow: 0 16px 40px -10px rgba(0, 0, 0, 0.65), 0 0 20px -2px rgba(56, 189, 248, 0.15) !important;
+  color: #f8fafc !important;
+}
+
+.landing-page-root .glass-panel h1,
+.landing-page-root .glass-panel h2,
+.landing-page-root .glass-panel h3,
+.landing-page-root .glass-panel h4 {
+  color: #ffffff !important;
+  font-weight: 800 !important;
+}
+
+.landing-page-root .glass-panel p {
+  color: #cbd5e1 !important;
+}
+
+.landing-page-root .glass-panel span {
+  color: inherit;
+}
+
+.landing-page-root header {
+  background: rgba(5, 8, 16, 0.88) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+.landing-page-root footer {
+  background: rgba(5, 8, 16, 0.95) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+  color: #94a3b8 !important;
+}
+
+/* ==========================================================================
+   Multi-Theme Platform Adaptation Engine (Midnight, Oceanic, Amethyst, Emerald, Cyber)
+   Preserves 100% of Liquid Glass without any regressions
+   ========================================================================== */
+
+/* 1. Theme-Specific Body Atmospheric Lighting */
+html[data-theme='oceanic'] body {
+  background-color: #05131e !important;
+  background-image: 
+    radial-gradient(ellipse at 20% 10%, rgba(45, 212, 191, 0.18) 0%, transparent 45%),
+    radial-gradient(ellipse at 80% 80%, rgba(56, 189, 248, 0.15) 0%, transparent 50%),
+    radial-gradient(circle at 50% 50%, rgba(45, 212, 191, 0.22) 0%, transparent 60%) !important;
+}
+
+html[data-theme='amethyst'] body {
+  background-color: #11071d !important;
+  background-image: 
+    radial-gradient(ellipse at 20% 10%, rgba(192, 132, 252, 0.20) 0%, transparent 45%),
+    radial-gradient(ellipse at 80% 80%, rgba(244, 63, 94, 0.15) 0%, transparent 50%),
+    radial-gradient(circle at 50% 50%, rgba(192, 132, 252, 0.22) 0%, transparent 60%) !important;
+}
+
+html[data-theme='emerald'] body {
+  background-color: #051511 !important;
+  background-image: 
+    radial-gradient(ellipse at 20% 10%, rgba(52, 211, 153, 0.20) 0%, transparent 45%),
+    radial-gradient(ellipse at 80% 80%, rgba(16, 185, 129, 0.15) 0%, transparent 50%),
+    radial-gradient(circle at 50% 50%, rgba(52, 211, 153, 0.22) 0%, transparent 60%) !important;
+}
+
+html[data-theme='cyber'] body {
+  background-color: #0a0b10 !important;
+  background-image: 
+    radial-gradient(ellipse at 20% 10%, rgba(244, 63, 94, 0.22) 0%, transparent 45%),
+    radial-gradient(ellipse at 80% 80%, rgba(56, 189, 248, 0.18) 0%, transparent 50%),
+    radial-gradient(circle at 50% 50%, rgba(244, 63, 94, 0.25) 0%, transparent 60%) !important;
+}
+
+/* 2. Theme-Specific Navigation Capsule Bar & Active Pills */
+html[data-theme='midnight'] .nav-pills-bar {
+  background: linear-gradient(145deg, rgba(18, 26, 47, 0.85) 0%, rgba(10, 16, 30, 0.9) 100%) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.22) !important;
+  box-shadow: inset 0 1px 1.5px rgba(255, 255, 255, 0.25), 0 8px 25px rgba(0, 0, 0, 0.5), 0 0 20px rgba(56, 189, 248, 0.2) !important;
+}
+html[data-theme='midnight'] .nav-tab-item {
+  color: #cbd5e1 !important;
+}
+html[data-theme='midnight'] .nav-tab-item:hover {
+  color: #ffffff !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+}
+html[data-theme='midnight'] .nav-tab-item.active {
+  color: #ffffff !important;
+  background: transparent !important;
+  border: 1.5px solid transparent !important;
+  box-shadow: none !important;
+}
+html[data-theme='midnight'] .nav-active-pill-slider {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.35) 0%, rgba(129, 140, 248, 0.35) 100%) !important;
+  border: 1.5px solid rgba(56, 189, 248, 0.85) !important;
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.4) !important;
+}
+
+html[data-theme='oceanic'] .nav-pills-bar {
+  background: linear-gradient(145deg, rgba(10, 36, 58, 0.85) 0%, rgba(6, 22, 36, 0.9) 100%) !important;
+  border: 1.5px solid rgba(45, 212, 191, 0.45) !important;
+  box-shadow: inset 0 1px 1.5px rgba(255, 255, 255, 0.25), 0 8px 25px rgba(0, 0, 0, 0.5), 0 0 20px rgba(45, 212, 191, 0.25) !important;
+}
+html[data-theme='oceanic'] .nav-tab-item {
+  color: #cbd5e1 !important;
+}
+html[data-theme='oceanic'] .nav-tab-item:hover {
+  color: #ffffff !important;
+  background: rgba(45, 212, 191, 0.12) !important;
+}
+html[data-theme='oceanic'] .nav-tab-item.active {
+  color: #ffffff !important;
+  background: transparent !important;
+  border: 1.5px solid transparent !important;
+  box-shadow: none !important;
+}
+html[data-theme='oceanic'] .nav-active-pill-slider {
+  background: linear-gradient(135deg, rgba(45, 212, 191, 0.4) 0%, rgba(56, 189, 248, 0.35) 100%) !important;
+  border: 1.5px solid rgba(45, 212, 191, 0.85) !important;
+  box-shadow: 0 0 18px rgba(45, 212, 191, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.4) !important;
+}
+
+html[data-theme='amethyst'] .nav-pills-bar {
+  background: linear-gradient(145deg, rgba(38, 19, 64, 0.85) 0%, rgba(24, 12, 40, 0.9) 100%) !important;
+  border: 1.5px solid rgba(192, 132, 252, 0.45) !important;
+  box-shadow: inset 0 1px 1.5px rgba(255, 255, 255, 0.25), 0 8px 25px rgba(0, 0, 0, 0.5), 0 0 20px rgba(192, 132, 252, 0.3) !important;
+}
+html[data-theme='amethyst'] .nav-tab-item {
+  color: #e9d5ff !important;
+}
+html[data-theme='amethyst'] .nav-tab-item:hover {
+  color: #ffffff !important;
+  background: rgba(192, 132, 252, 0.12) !important;
+}
+html[data-theme='amethyst'] .nav-tab-item.active {
+  color: #ffffff !important;
+  background: transparent !important;
+  border: 1.5px solid transparent !important;
+  box-shadow: none !important;
+}
+html[data-theme='amethyst'] .nav-active-pill-slider {
+  background: linear-gradient(135deg, rgba(192, 132, 252, 0.4) 0%, rgba(244, 63, 94, 0.35) 100%) !important;
+  border: 1.5px solid rgba(192, 132, 252, 0.85) !important;
+  box-shadow: 0 0 18px rgba(192, 132, 252, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.4) !important;
+}
+
+html[data-theme='emerald'] .nav-pills-bar {
+  background: linear-gradient(145deg, rgba(12, 43, 35, 0.85) 0%, rgba(8, 28, 23, 0.9) 100%) !important;
+  border: 1.5px solid rgba(52, 211, 153, 0.45) !important;
+  box-shadow: inset 0 1px 1.5px rgba(255, 255, 255, 0.25), 0 8px 25px rgba(0, 0, 0, 0.5), 0 0 20px rgba(52, 211, 153, 0.3) !important;
+}
+html[data-theme='emerald'] .nav-tab-item {
+  color: #a7f3d0 !important;
+}
+html[data-theme='emerald'] .nav-tab-item:hover {
+  color: #ffffff !important;
+  background: rgba(52, 211, 153, 0.12) !important;
+}
+html[data-theme='emerald'] .nav-tab-item.active {
+  color: #ffffff !important;
+  background: transparent !important;
+  border: 1.5px solid transparent !important;
+  box-shadow: none !important;
+}
+html[data-theme='emerald'] .nav-active-pill-slider {
+  background: linear-gradient(135deg, rgba(52, 211, 153, 0.4) 0%, rgba(16, 185, 129, 0.35) 100%) !important;
+  border: 1.5px solid rgba(52, 211, 153, 0.85) !important;
+  box-shadow: 0 0 18px rgba(52, 211, 153, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.4) !important;
+}
+
+html[data-theme='cyber'] .nav-pills-bar {
+  background: linear-gradient(145deg, rgba(28, 30, 48, 0.88) 0%, rgba(16, 18, 30, 0.92) 100%) !important;
+  border: 1.5px solid rgba(244, 63, 94, 0.45) !important;
+  box-shadow: inset 0 1px 1.5px rgba(255, 255, 255, 0.25), 0 8px 25px rgba(0, 0, 0, 0.5), 0 0 20px rgba(244, 63, 94, 0.35) !important;
+}
+html[data-theme='cyber'] .nav-tab-item {
+  color: #fecdd3 !important;
+}
+html[data-theme='cyber'] .nav-tab-item:hover {
+  color: #ffffff !important;
+  background: rgba(244, 63, 94, 0.12) !important;
+}
+html[data-theme='cyber'] .nav-tab-item.active {
+  color: #ffffff !important;
+  background: transparent !important;
+  border: 1.5px solid transparent !important;
+  box-shadow: none !important;
+}
+html[data-theme='cyber'] .nav-active-pill-slider {
+  background: linear-gradient(135deg, rgba(244, 63, 94, 0.4) 0%, rgba(56, 189, 248, 0.35) 100%) !important;
+  border: 1.5px solid rgba(244, 63, 94, 0.85) !important;
+  box-shadow: 0 0 18px rgba(244, 63, 94, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.4) !important;
+}
+
+/* 3. Header Action Controls for Dark Themes */
+html:not([data-theme='liquid-glass']) .nav-ai-partner-btn {
+  background: var(--glass-card) !important;
+  border: 1.5px solid var(--accent-cyan) !important;
+  color: var(--accent-cyan) !important;
+  box-shadow: 0 0 18px var(--glow-color) !important;
+}
+html:not([data-theme='liquid-glass']) .nav-ai-partner-btn span {
+  text-shadow: none !important;
+  color: var(--accent-cyan) !important;
+}
+
+html:not([data-theme='liquid-glass']) .nav-plan-badge {
+  background: var(--glass-card) !important;
+  border: 1.5px solid var(--glass-border-strong) !important;
+  color: var(--accent-cyan) !important;
+  box-shadow: 0 0 14px var(--glow-color) !important;
+}
+
+html:not([data-theme='liquid-glass']) .profile-pill-button {
+  background: var(--glass-card) !important;
+  border: 1.5px solid var(--glass-border-strong) !important;
+  color: var(--text-main) !important;
+  box-shadow: 0 0 16px var(--glow-color) !important;
+}
+html:not([data-theme='liquid-glass']) .profile-pill-button .nav-profile-name {
+  color: var(--text-main) !important;
+}
+
+/* 4. Panels & Cards Adaptation for Dark Themes */
+html:not([data-theme='liquid-glass']) .glass-panel h1,
+html:not([data-theme='liquid-glass']) .glass-panel h2,
+html:not([data-theme='liquid-glass']) .glass-panel h3,
+html:not([data-theme='liquid-glass']) .glass-panel h4 {
+  color: var(--text-main) !important;
+}
+
+html:not([data-theme='liquid-glass']) .glass-panel p,
+html:not([data-theme='liquid-glass']) .glass-panel label {
+  color: var(--text-sub) !important;
+}
+
+/* 5. Home Hero & Card Scrims for Dark Themes */
+html[data-theme='liquid-glass'] .home-hero-badge {
+  background: rgba(255, 255, 255, 0.65) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.95) !important;
+  color: #0369a1 !important;
+}
+html:not([data-theme='liquid-glass']) .home-hero-badge {
+  background: var(--glass-card) !important;
+  border: 1px solid var(--glass-border-strong) !important;
+  color: var(--accent-cyan) !important;
+  box-shadow: 0 0 16px var(--glow-color) !important;
+}
+
+html[data-theme='liquid-glass'] .home-section-card {
+  border: 1.5px solid rgba(255, 255, 255, 0.75) !important;
+}
+html:not([data-theme='liquid-glass']) .home-section-card {
+  border: 1px solid var(--glass-border) !important;
+}
+
+/* 6. Profile Modal for Dark Themes */
+html:not([data-theme='liquid-glass']) .profile-modal-panel {
+  background: var(--glass-card) !important;
+  border: 1.5px solid var(--glass-border-strong) !important;
+  box-shadow: 0 25px 60px -10px rgba(0, 0, 0, 0.8), 0 0 35px var(--glow-color) !important;
+  color: var(--text-main) !important;
+}
+
+html:not([data-theme='liquid-glass']) .profile-modal-panel h2,
+html:not([data-theme='liquid-glass']) .profile-modal-panel h4,
+html:not([data-theme='liquid-glass']) .profile-modal-panel label,
+html:not([data-theme='liquid-glass']) .profile-section-title {
+  color: var(--text-main) !important;
+}
+
+html:not([data-theme='liquid-glass']) .profile-modal-panel p,
+html:not([data-theme='liquid-glass']) .profile-field-label {
+  color: var(--text-sub) !important;
+}
+
+html:not([data-theme='liquid-glass']) .profile-modal-close-btn {
+  background: rgba(255, 255, 255, 0.12) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.25) !important;
+  color: #ffffff !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4) !important;
+}
+
+html:not([data-theme='liquid-glass']) .profile-divider {
+  border-top: 1.5px solid rgba(255, 255, 255, 0.12) !important;
+}
+
+html:not([data-theme='liquid-glass']) .profile-theme-card {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.16) !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3) !important;
+}
+
+html:not([data-theme='liquid-glass']) .profile-theme-card.selected {
+  background: rgba(56, 189, 248, 0.18) !important;
+  border: 1.5px solid var(--accent-cyan) !important;
+  box-shadow: 0 0 16px var(--glow-color) !important;
+}
+
+html:not([data-theme='liquid-glass']) .profile-theme-label {
+  color: var(--text-sub) !important;
+}
+
+html:not([data-theme='liquid-glass']) .profile-theme-card.selected .profile-theme-label {
+  color: var(--accent-cyan) !important;
+}
+
+html:not([data-theme='liquid-glass']) .profile-weak-point-btn {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.16) !important;
+  color: var(--text-sub) !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2) !important;
+}
+
+html:not([data-theme='liquid-glass']) .profile-weak-point-btn.selected {
+  background: rgba(56, 189, 248, 0.2) !important;
+  border: 1.5px solid var(--accent-cyan) !important;
+  color: var(--accent-cyan) !important;
+  box-shadow: 0 0 14px var(--glow-color) !important;
+}
+
+html:not([data-theme='liquid-glass']) .profile-modal-panel input,
+html:not([data-theme='liquid-glass']) .profile-modal-panel select {
+  background: rgba(0, 0, 0, 0.35) !important;
+  border: 1.5px solid var(--glass-border) !important;
+  color: var(--text-main) !important;
+}
+
+html:not([data-theme='liquid-glass']) .profile-modal-panel option {
+  background: #0f172a !important;
+  color: #ffffff !important;
+}
+
+/* 3D WebGL Examiner Stage */
+.examiner-webgl-host {
+  position: absolute;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+  overflow: hidden;
+  background: #19222b;
+}
+
+.examiner-webgl-host canvas {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+}
+
+
+

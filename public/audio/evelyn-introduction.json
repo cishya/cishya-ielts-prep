@@ -1,0 +1,190 @@
+{
+  "text": "Good evening. My name is Evelyn. Could you tell me a little about your hometown?",
+  "audioUrl": "/audio/evelyn-introduction.mp3",
+  "duration": 6.07,
+  "visemeCues": [
+    {
+      "start": 0.0,
+      "end": 0.12,
+      "shape": "viseme_SIL"
+    },
+    {
+      "start": 0.12,
+      "end": 0.32,
+      "shape": "viseme_U"
+    },
+    {
+      "start": 0.32,
+      "end": 0.53,
+      "shape": "viseme_DD"
+    },
+    {
+      "start": 0.53,
+      "end": 0.67,
+      "shape": "viseme_FF"
+    },
+    {
+      "start": 0.67,
+      "end": 0.95,
+      "shape": "viseme_DD"
+    },
+    {
+      "start": 0.95,
+      "end": 1.45,
+      "shape": "viseme_SIL"
+    },
+    {
+      "start": 1.45,
+      "end": 1.53,
+      "shape": "viseme_PP"
+    },
+    {
+      "start": 1.53,
+      "end": 1.6,
+      "shape": "viseme_E"
+    },
+    {
+      "start": 1.6,
+      "end": 1.67,
+      "shape": "viseme_DD"
+    },
+    {
+      "start": 1.67,
+      "end": 1.88,
+      "shape": "viseme_E"
+    },
+    {
+      "start": 1.88,
+      "end": 1.95,
+      "shape": "viseme_DD"
+    },
+    {
+      "start": 1.95,
+      "end": 2.03,
+      "shape": "viseme_PP"
+    },
+    {
+      "start": 2.03,
+      "end": 2.22,
+      "shape": "viseme_DD"
+    },
+    {
+      "start": 2.22,
+      "end": 2.36,
+      "shape": "viseme_E"
+    },
+    {
+      "start": 2.36,
+      "end": 2.43,
+      "shape": "viseme_FF"
+    },
+    {
+      "start": 2.43,
+      "end": 2.5,
+      "shape": "viseme_NN"
+    },
+    {
+      "start": 2.5,
+      "end": 2.78,
+      "shape": "viseme_E"
+    },
+    {
+      "start": 2.78,
+      "end": 3.16,
+      "shape": "viseme_SIL"
+    },
+    {
+      "start": 3.16,
+      "end": 3.51,
+      "shape": "viseme_U"
+    },
+    {
+      "start": 3.51,
+      "end": 3.56,
+      "shape": "viseme_O"
+    },
+    {
+      "start": 3.56,
+      "end": 3.74,
+      "shape": "viseme_E"
+    },
+    {
+      "start": 3.74,
+      "end": 3.81,
+      "shape": "viseme_NN"
+    },
+    {
+      "start": 3.81,
+      "end": 3.89,
+      "shape": "viseme_PP"
+    },
+    {
+      "start": 3.89,
+      "end": 4.22,
+      "shape": "viseme_DD"
+    },
+    {
+      "start": 4.22,
+      "end": 4.43,
+      "shape": "viseme_E"
+    },
+    {
+      "start": 4.43,
+      "end": 4.51,
+      "shape": "viseme_PP"
+    },
+    {
+      "start": 4.51,
+      "end": 4.63,
+      "shape": "viseme_E"
+    },
+    {
+      "start": 4.63,
+      "end": 4.77,
+      "shape": "viseme_DD"
+    },
+    {
+      "start": 4.77,
+      "end": 4.84,
+      "shape": "viseme_E"
+    },
+    {
+      "start": 4.84,
+      "end": 5.12,
+      "shape": "viseme_O"
+    },
+    {
+      "start": 5.12,
+      "end": 5.2,
+      "shape": "viseme_PP"
+    },
+    {
+      "start": 5.2,
+      "end": 5.24,
+      "shape": "viseme_DD"
+    },
+    {
+      "start": 5.24,
+      "end": 5.49,
+      "shape": "viseme_E"
+    },
+    {
+      "start": 5.49,
+      "end": 5.56,
+      "shape": "viseme_O"
+    },
+    {
+      "start": 5.56,
+      "end": 5.7,
+      "shape": "viseme_E"
+    },
+    {
+      "start": 5.7,
+      "end": 6.07,
+      "shape": "viseme_SIL"
+    }
+  ],
+  "timingSource": "Rhubarb 1.14.0 automatic alignment of the actual recording; approximate mouth categories, not a pronunciation assessor.",
+  "questionId": "home-introduction",
+  "displayText": "Could you tell me a little about your hometown?"
+}

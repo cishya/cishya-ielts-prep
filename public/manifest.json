@@ -1,0 +1,18 @@
+{
+  "short_name": "cishya prep",
+  "name": "cishya ielts prep",
+  "description": "cishya ielts prep - Band 7.5+ Speaking Studio, Master Story Matrix, and Podcaster Shadowing",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "type": "image/svg+xml",
+      "sizes": "512x512",
+      "purpose": "any maskable"
+    }
+  ],
+  "start_url": "/",
+  "background_color": "#ffffff",
+  "theme_color": "#0ea5e9",
+  "display": "standalone",
+  "orientation": "portrait"
+}

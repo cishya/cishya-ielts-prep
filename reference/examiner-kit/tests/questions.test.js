@@ -1,0 +1,17 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {validateBank,questionsFor,spokenQuestion,recordingMatches} from '../src/questions.js';
+import {PresenceMotion} from '../src/presence.js';
+import {personas} from '../src/personas.js';
+const defaults=JSON.parse(readFileSync(new URL('../src/data/questions.json',import.meta.url)));
+const manifest=JSON.parse(readFileSync(new URL('../public/audio/evelyn-introduction.json',import.meta.url)));
+test('all editable default questions pass validation',()=>{assert.equal(validateBank(defaults).questions.length,12);});
+test('duplicate IDs and empty parts are rejected',()=>{const a=structuredClone(defaults);a.questions[1].id=a.questions[0].id;assert.throws(()=>validateBank(a));const b=structuredClone(defaults);b.questions=b.questions.filter(q=>q.part!==3);assert.throws(()=>validateBank(b));});
+test('invalid cue cards and dangling followups are rejected',()=>{const a=structuredClone(defaults);a.questions.find(q=>q.part===2).cueCard.points=[];assert.throws(()=>validateBank(a));const b=structuredClone(defaults);b.questions.find(q=>q.part===3).relatedTo='missing';assert.throws(()=>validateBank(b));});
+test('topic and enabled filters apply without altering IDs',()=>{const a=structuredClone(defaults);a.questions[0].enabled=false;const qs=questionsFor(a,1,'Hometown');assert.equal(qs.length,2);assert.ok(qs.every(q=>q.part===1&&q.topic==='Hometown'&&q.enabled));});
+test('Part 2 spoken text includes the editable cue card',()=>{const q=defaults.questions.find(q=>q.part===2);for(const point of q.cueCard.points)assert.ok(spokenQuestion(q).includes(point));assert.ok(spokenQuestion(q).includes(q.cueCard.explain));});
+test('recording matches only the exact question and examiner',()=>{const q=defaults.questions[0];assert.equal(recordingMatches(q,manifest,'evelyn'),true);assert.equal(recordingMatches({...q,text:'What are you studying?'},manifest,'evelyn'),false);assert.equal(recordingMatches(q,manifest,'marcus'),false);assert.equal(recordingMatches({...q,id:'renamed'},manifest,'evelyn'),false);assert.equal(spokenQuestion(q),q.text);});
+test('recording manifest must use same-origin path',()=>{const a=structuredClone(defaults);a.questions[0].recording.manifestUrl='//external.example/track';assert.throws(()=>validateBank(a));});
+test('presence produces actual blinks and bounded intermittent nods',()=>{const p=new PresenceMotion(personas[0],()=>.5);let peak=0,nod=0;for(let i=0;i<600;i++){const f=p.step(1/30,'listening');peak=Math.max(peak,f.eyeBlinkLeft);nod=Math.max(nod,Math.abs(f.headPitch));assert.ok(f.eyeBlinkLeft>=0&&f.eyeBlinkLeft<=1);}assert.ok(peak>.8);assert.ok(nod>0&&nod<.025);});
+test('reduced motion keeps head fixed while allowing blinking',()=>{const p=new PresenceMotion(personas[0],()=>.5);for(let i=0;i<300;i++){const f=p.step(1/30,'listening',true);assert.equal(f.headPitch,0);assert.equal(f.headYaw,0);}});

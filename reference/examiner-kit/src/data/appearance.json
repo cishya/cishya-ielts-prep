@@ -1,0 +1,45 @@
+{
+  "defaultMode": "enhanced",
+  "skin": {
+    "roughness": 0.76,
+    "specularIntensity": 0.3,
+    "ior": 1.38,
+    "normalStrength": 0.22,
+    "normalY": 1,
+    "clearcoat": 0
+  },
+  "restingEyelids": 0.075,
+  "lighting": {
+    "environmentIntensity": 0.15,
+    "keyIntensity": 5,
+    "fillIntensity": 1.1,
+    "rimIntensity": 2.2,
+    "exposure": 0.95
+  },
+  "closeup": {
+    "position": [
+      0,
+      1.18,
+      0.7
+    ],
+    "target": [
+      0,
+      1.18,
+      -0.02
+    ],
+    "fov": 26
+  },
+  "interview": {
+    "position": [
+      0,
+      1.12,
+      1.4
+    ],
+    "target": [
+      0,
+      1.045,
+      0
+    ],
+    "fov": 35
+  }
+}

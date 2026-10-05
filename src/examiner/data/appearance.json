@@ -1,0 +1,56 @@
+{
+  "defaultMode": "enhanced",
+  "skin": {
+    "roughness": 0.52,
+    "specularIntensity": 0.58,
+    "ior": 1.42,
+    "normalStrength": 0.28,
+    "normalY": 1,
+    "clearcoat": 0.12,
+    "clearcoatRoughness": 0.35
+  },
+  "hair": {
+    "roughness": 0.36,
+    "sheen": 0.88,
+    "sheenRoughness": 0.32,
+    "clearcoat": 0.30,
+    "clearcoatRoughness": 0.22,
+    "specularIntensity": 0.95,
+    "ior": 1.55,
+    "alphaTest": 0.38
+  },
+  "restingEyelids": 0.065,
+  "lighting": {
+    "environmentIntensity": 0.18,
+    "keyIntensity": 4.5,
+    "fillIntensity": 1.3,
+    "rimIntensity": 2.5,
+    "exposure": 0.98
+  },
+  "closeup": {
+    "position": [
+      0,
+      1.22,
+      0.82
+    ],
+    "target": [
+      0,
+      1.19,
+      -0.02
+    ],
+    "fov": 28
+  },
+  "interview": {
+    "position": [
+      0,
+      1.12,
+      1.32
+    ],
+    "target": [
+      0,
+      1.00,
+      0.08
+    ],
+    "fov": 34
+  }
+}

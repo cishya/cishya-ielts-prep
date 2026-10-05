@@ -1,0 +1,116 @@
+{
+  "version": 1,
+  "title": "Editable IELTS speaking practice bank",
+  "questions": [
+    {
+      "id": "home-introduction",
+      "part": 1,
+      "topic": "Hometown",
+      "enabled": true,
+      "text": "Could you tell me a little about your hometown?",
+      "recording": {
+        "manifestUrl": "/audio/evelyn-introduction.json",
+        "examinerId": "evelyn",
+        "intro": "Good evening. My name is Evelyn."
+      }
+    },
+    {
+      "id": "home-enjoy",
+      "part": 1,
+      "topic": "Hometown",
+      "enabled": true,
+      "text": "What do you enjoy most about living there?"
+    },
+    {
+      "id": "home-change",
+      "part": 1,
+      "topic": "Hometown",
+      "enabled": true,
+      "text": "Has your hometown changed since you were a child?"
+    },
+    {
+      "id": "study-subject",
+      "part": 1,
+      "topic": "Studies",
+      "enabled": true,
+      "text": "What are you studying at the moment?"
+    },
+    {
+      "id": "study-choice",
+      "part": 1,
+      "topic": "Studies",
+      "enabled": true,
+      "text": "Why did you choose that subject?"
+    },
+    {
+      "id": "home-place",
+      "part": 2,
+      "topic": "Hometown",
+      "enabled": true,
+      "text": "Describe a place in your hometown that you enjoy visiting.",
+      "cueCard": {
+        "points": [
+          "where it is",
+          "what you do there",
+          "who you usually go with"
+        ],
+        "explain": "Explain why you enjoy visiting this place."
+      }
+    },
+    {
+      "id": "study-skill",
+      "part": 2,
+      "topic": "Studies",
+      "enabled": true,
+      "text": "Describe a skill you would like to learn.",
+      "cueCard": {
+        "points": [
+          "what the skill is",
+          "why it interests you",
+          "how you would learn it"
+        ],
+        "explain": "Explain how this skill could help you in the future."
+      }
+    },
+    {
+      "id": "home-small-towns",
+      "part": 3,
+      "topic": "Hometown",
+      "enabled": true,
+      "relatedTo": "home-place",
+      "text": "Why do some people prefer living in smaller towns?"
+    },
+    {
+      "id": "home-identity",
+      "part": 3,
+      "topic": "Hometown",
+      "enabled": true,
+      "relatedTo": "home-place",
+      "text": "How can cities preserve their identity as they develop?"
+    },
+    {
+      "id": "home-spaces",
+      "part": 3,
+      "topic": "Hometown",
+      "enabled": true,
+      "relatedTo": "home-place",
+      "text": "Who should be responsible for protecting public spaces?"
+    },
+    {
+      "id": "study-practical",
+      "part": 3,
+      "topic": "Studies",
+      "enabled": true,
+      "relatedTo": "study-skill",
+      "text": "Should universities put more emphasis on practical skills?"
+    },
+    {
+      "id": "study-changing",
+      "part": 3,
+      "topic": "Studies",
+      "enabled": true,
+      "relatedTo": "study-skill",
+      "text": "How have the skills people need for work changed over time?"
+    }
+  ]
+}

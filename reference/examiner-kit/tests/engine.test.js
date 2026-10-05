@@ -1,0 +1,13 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {InterviewState,assessmentGate,expressionFrame,validateCues,cueAt,CRITERIA} from '../src/engine.js';
+import {personas} from '../src/personas.js';
+test('cannot listen before asking a question',()=>{const s=new InterviewState();assert.throws(()=>s.transition('listening'));});
+test('Part 2 grants exactly one minute and resets cleanly',()=>{const s=new InterviewState();s.part=2;s.transition('speaking');s.prepare(1000);assert.equal(s.remaining(1000),60);assert.equal(s.remaining(61000),0);s.reset();assert.equal(s.deadline,null);});
+test('Part 1 cannot start preparation',()=>{const s=new InterviewState();s.transition('speaking');assert.throws(()=>s.prepare(0));});
+test('uncertain audio never creates a score',()=>{for(const usable of [false,undefined,null])assert.equal(assessmentGate({audioUsable:usable}).overall,null);});
+test('missing pronunciation blocks overall assessment',()=>{const criteria=Object.fromEntries(CRITERIA.slice(0,3).map(k=>[k,{supported:true,evidence:['sample']} ]));const r=assessmentGate({audioUsable:true,sufficientSample:true,criteria});assert.equal(r.status,'partial');assert.deepEqual(r.missing,['pronunciation']);assert.equal(r.overall,null);});
+test('evidence gate is not a scoring algorithm',()=>{const criteria=Object.fromEntries(CRITERIA.map(k=>[k,{supported:true,evidence:['sample']} ]));assert.equal(assessmentGate({audioUsable:true,sufficientSample:true,criteria}).overall,null);});
+test('reduced motion suppresses posture movement',()=>{for(const p of personas){const f=expressionFrame(p,'listening',5,{reducedMotion:true});assert.equal(f.headPitch,0);assert.equal(f.headYaw,0);assert.equal(f.breath,0);}});
+test('all persona facial weights stay bounded',()=>{for(const p of personas)for(let i=0;i<100;i++){const f=expressionFrame(p,'speaking',i,{blink:Math.sin(i)});for(const k of ['eyeBlinkLeft','eyeBlinkRight','mouthSmileLeft','mouthSmileRight'])assert.ok(f[k]>=0&&f[k]<=1);}});
+test('reject overlapping visemes and use audio-relative boundary',()=>{assert.throws(()=>validateCues([{start:0,end:1,shape:'A'},{start:.5,end:2,shape:'B'}]));const cues=validateCues([{start:0,end:1,shape:'A'},{start:1,end:2,shape:'B'}]);assert.equal(cueAt(cues,1).shape,'B');assert.equal(cueAt(cues,2),null);});

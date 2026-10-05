@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" rx="112" fill="#ffffff" />
+  <defs>
+    <linearGradient id="diamondGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stopColor="#bae6fd" />
+      <stop offset="25%" stopColor="#38bdf8" />
+      <stop offset="50%" stopColor="#0284c7" />
+      <stop offset="75%" stopColor="#38bdf8" />
+      <stop offset="100%" stopColor="#0369a1" />
+    </linearGradient>
+    <linearGradient id="facetShine" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stopColor="#ffffff" stopOpacity="0.95" />
+      <stop offset="50%" stopColor="#7dd3fc" stopOpacity="0.4" />
+      <stop offset="100%" stopColor="#0284c7" stopOpacity="0.8" />
+    </linearGradient>
+  </defs>
+
+  <!-- Diamond Facets Background -->
+  <polygon points="256,70 400,165 350,390 162,390 112,165" stroke="#e0f2fe" strokeWidth="8" fill="#f0f9ff" />
+  <line x1="256" y1="70" x2="256" y2="390" stroke="#e0f2fe" strokeWidth="5" />
+  <line x1="112" y1="165" x2="400" y2="165" stroke="#e0f2fe" strokeWidth="5" />
+
+  <!-- Big Bold Diamond C -->
+  <path d="M 370 160 C 330 110, 215 105, 165 170 C 105 240, 105 330, 165 390 C 220 445, 335 440, 375 390" 
+        stroke="url(#diamondGrad)" strokeWidth="75" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+
+  <!-- Inner Shimmer -->
+  <path d="M 350 170 C 320 130, 230 130, 190 180 C 140 240, 140 320, 190 370 C 230 410, 325 405, 355 370" 
+        stroke="url(#facetShine)" strokeWidth="25" strokeLinecap="round" fill="none" />
+
+  <!-- Sparkle Star -->
+  <path d="M 400 90 Q 400 130 440 130 Q 400 130 400 170 Q 400 130 360 130 Q 400 130 400 90 Z" fill="#38bdf8" />
+  <circle cx="400" cy="130" r="10" fill="#ffffff" />
+</svg>
