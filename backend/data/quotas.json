@@ -27,6 +27,42 @@
       },
       "idempotent_user_1791204244642": {
         "chats": 1
+      },
+      "user_tamper_test_1791204498764": {
+        "assessments": 1
+      },
+      "concurrency_test_user_1791204498774": {
+        "assessments": 2
+      },
+      "refund_test_user_1791204498779": {
+        "stories": 1
+      },
+      "idempotent_user_1791204498788": {
+        "chats": 1
+      },
+      "user_tamper_test_1791204649392": {
+        "assessments": 1
+      },
+      "concurrency_test_user_1791204649403": {
+        "assessments": 2
+      },
+      "refund_test_user_1791204649408": {
+        "stories": 1
+      },
+      "idempotent_user_1791204649418": {
+        "chats": 1
+      },
+      "user_tamper_test_1791204707980": {
+        "assessments": 1
+      },
+      "concurrency_test_user_1791204707991": {
+        "assessments": 2
+      },
+      "refund_test_user_1791204707998": {
+        "stories": 1
+      },
+      "idempotent_user_1791204708004": {
+        "chats": 1
       }
     }
   },
@@ -41,6 +77,27 @@
     "idempotent_user_1791204244642": {
       "req_idempotent_key_12345": {
         "timestamp": 1791204244643,
+        "resource": "chats",
+        "status": "completed"
+      }
+    },
+    "idempotent_user_1791204498788": {
+      "req_idempotent_key_12345": {
+        "timestamp": 1791204498788,
+        "resource": "chats",
+        "status": "completed"
+      }
+    },
+    "idempotent_user_1791204649418": {
+      "req_idempotent_key_12345": {
+        "timestamp": 1791204649418,
+        "resource": "chats",
+        "status": "completed"
+      }
+    },
+    "idempotent_user_1791204708004": {
+      "req_idempotent_key_12345": {
+        "timestamp": 1791204708004,
         "resource": "chats",
         "status": "completed"
       }

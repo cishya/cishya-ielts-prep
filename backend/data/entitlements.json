@@ -10,5 +10,23 @@
     "status": "cancelled",
     "customerId": null,
     "updatedAt": "2026-10-05T12:44:04.649Z"
+  },
+  "webhook_test_user_1791204498793": {
+    "plan": "free",
+    "status": "cancelled",
+    "customerId": null,
+    "updatedAt": "2026-10-05T12:48:18.794Z"
+  },
+  "webhook_test_user_1791204649422": {
+    "plan": "free",
+    "status": "cancelled",
+    "customerId": null,
+    "updatedAt": "2026-10-05T12:50:49.424Z"
+  },
+  "webhook_test_user_1791204708008": {
+    "plan": "free",
+    "status": "cancelled",
+    "customerId": null,
+    "updatedAt": "2026-10-05T12:51:48.010Z"
   }
 }

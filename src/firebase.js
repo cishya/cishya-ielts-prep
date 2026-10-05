@@ -46,6 +46,15 @@ try {
   console.warn("Firebase initialization notice:", error);
 }
 
+// Check if a real Firebase API key has been configured (not default placeholder)
+export const isFirebaseConfigured = Boolean(
+  env.VITE_FIREBASE_API_KEY && 
+  env.VITE_FIREBASE_API_KEY !== "AIzaSyDummyKeyForInitialBuildOnly12345" &&
+  !env.VITE_FIREBASE_API_KEY.includes("Dummy") &&
+  !env.VITE_FIREBASE_API_KEY.includes("YourFirebaseWebApiKey") &&
+  !env.VITE_FIREBASE_API_KEY.includes("placeholder")
+);
+
 export { auth, db, googleProvider };
 
 /**
@@ -54,6 +63,31 @@ export { auth, db, googleProvider };
 export function formatAuthError(err) {
   if (!err) return 'An unexpected error occurred during authentication.';
   const code = err.code || '';
+  const message = String(err.message || (typeof err === 'string' ? err : ''));
+
+  // Detect unconfigured or invalid Firebase API key
+  if (
+    code === 'auth/api-key-not-valid' ||
+    code === 'auth/invalid-api-key' ||
+    message.includes('auth/api-key-not-valid') ||
+    message.includes('invalid-api-key') ||
+    message.includes('api-key-not-valid') ||
+    (message.toLowerCase().includes('api key') && message.toLowerCase().includes('valid'))
+  ) {
+    return 'Firebase API key is not configured or invalid. Please check your .env configuration, or click "Continue as Guest" below to start practicing immediately.';
+  }
+
+  // Detect other Firebase project configuration issues
+  if (code === 'auth/configuration-not-found') {
+    return 'Firebase project configuration was not found. Please verify your Firebase project setup or continue as Guest.';
+  }
+  if (code === 'auth/operation-not-allowed') {
+    return 'This sign-in provider is not enabled in your Firebase console. Please enable it under Authentication > Sign-in method, or continue as Guest.';
+  }
+  if (code === 'auth/unauthorized-domain') {
+    return 'This web domain is not authorized in your Firebase console. Add it under Authentication > Settings > Authorized domains, or continue as Guest.';
+  }
+
   switch (code) {
     case 'auth/invalid-email':
       return 'The email address is invalid.';
@@ -113,6 +147,11 @@ export function cleanLegacyStoredProfile() {
  * Genuine Registration with Email & Password
  */
 export async function registerWithEmail(email, password, displayName = '') {
+  if (!isFirebaseConfigured) {
+    const err = new Error("Firebase Web API key is not configured in .env. Click 'Continue as Guest' below for instant access, or configure your Firebase credentials.");
+    err.code = "auth/api-key-not-valid";
+    throw err;
+  }
   if (!auth) throw new Error("Firebase auth is not initialized.");
   const cleanEmail = (email || '').trim();
   if (!cleanEmail || !password) {
@@ -141,6 +180,11 @@ export async function registerWithEmail(email, password, displayName = '') {
  * Genuine Sign In with Email & Password
  */
 export async function loginWithEmail(email, password) {
+  if (!isFirebaseConfigured) {
+    const err = new Error("Firebase Web API key is not configured in .env. Click 'Continue as Guest' below for instant access, or configure your Firebase credentials.");
+    err.code = "auth/api-key-not-valid";
+    throw err;
+  }
   if (!auth) throw new Error("Firebase auth is not initialized.");
   const cleanEmail = (email || '').trim();
   if (!cleanEmail || !password) {
@@ -157,6 +201,11 @@ export async function loginWithEmail(email, password) {
  * Genuine Sign In with Google Provider
  */
 export async function signInWithGoogle() {
+  if (!isFirebaseConfigured) {
+    const err = new Error("Firebase Web API key is not configured in .env. Click 'Continue as Guest' below for instant access, or configure your Firebase credentials.");
+    err.code = "auth/api-key-not-valid";
+    throw err;
+  }
   if (!auth) throw new Error("Firebase auth is not initialized.");
   const result = await signInWithPopup(auth, googleProvider);
   const user = result.user;
@@ -168,6 +217,11 @@ export async function signInWithGoogle() {
  * Send Password Reset Email
  */
 export async function resetPassword(email) {
+  if (!isFirebaseConfigured) {
+    const err = new Error("Firebase Web API key is not configured in .env. Click 'Continue as Guest' below for instant access, or configure your Firebase credentials.");
+    err.code = "auth/api-key-not-valid";
+    throw err;
+  }
   if (!auth) throw new Error("Firebase auth is not initialized.");
   const cleanEmail = (email || '').trim();
   if (!cleanEmail) throw new Error("Please enter your email address.");

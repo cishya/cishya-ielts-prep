@@ -47,6 +47,18 @@ test('1a. formatAuthError generates friendly, actionable messages for all failur
   assert.equal(formatAuthError({ code: 'auth/weak-password' }), 'Password should be at least 6 characters.');
   assert.equal(formatAuthError({ code: 'auth/popup-blocked' }), 'Google sign-in popup was blocked by your browser. Please allow popups for this site.');
   assert.equal(formatAuthError({ code: 'auth/popup-closed-by-user' }), 'Google sign-in popup was closed before completion.');
+  
+  // Test Firebase API key error handling (both by code and by raw message)
+  const apiKeyMsg = formatAuthError({ code: 'auth/api-key-not-valid' });
+  assert.ok(apiKeyMsg.includes('Firebase API key is not configured or invalid'));
+  assert.ok(apiKeyMsg.includes('Continue as Guest'));
+
+  const rawSdkMsg = formatAuthError(new Error('Firebase: Error (auth/api-key-not-valid.-please-pass-a-valid-api-key.)'));
+  assert.ok(rawSdkMsg.includes('Firebase API key is not configured or invalid'));
+  assert.ok(rawSdkMsg.includes('Continue as Guest'));
+
+  const invalidKeyMsg = formatAuthError({ code: 'auth/invalid-api-key' });
+  assert.ok(invalidKeyMsg.includes('Firebase API key is not configured or invalid'));
 });
 
 // ─── 2. PASSWORDS ABSENT FROM STORED PROFILE DATA ───────────────────────────

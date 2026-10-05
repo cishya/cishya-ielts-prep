@@ -5,7 +5,8 @@ import {
   signInWithGoogle, 
   loginWithEmail, 
   registerWithEmail, 
-  formatAuthError 
+  formatAuthError,
+  isFirebaseConfigured
 } from '../firebase';
 
 const WEAK_POINTS_LIST = [
@@ -60,6 +61,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
           avatar: fbUser.avatar,
           authMethod: 'google',
           isGuest: false,
+          plan: fbUser.plan || 'free',
         });
         setNickname(fbUser.nickname || fbUser.name?.split(' ')[0] || 'Candidate');
         setStep('onboarding');
@@ -102,6 +104,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
           avatar: fbUser.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&auto=format&fit=crop&q=80',
           authMethod: 'email',
           isGuest: false,
+          plan: fbUser.plan || 'free',
         });
         setNickname(fbUser.nickname || email.split('@')[0]);
         setStep('onboarding');
@@ -147,10 +150,12 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
       avatar: pendingUser.avatar,
       authMethod: pendingUser.authMethod,
       isGuest: Boolean(pendingUser.isGuest),
+      plan: pendingUser.plan || 'free',
       examDate: hasExamDate ? examDate : null,
       targetScore: targetScore || '7.5',
       weakPoints: selectedWeakPoints,
-      joinedAt: new Date().toISOString()
+      joinedAt: new Date().toISOString(),
+      onboardingDone: true
     };
 
     // Store as untrusted cached preferences (password is strictly absent)
@@ -173,6 +178,31 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
           boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.8), 0 0 35px var(--glow-color)'
         }}
       >
+        {/* Optional close button */}
+        {onClose && (
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close"
+            style={{
+              position: 'absolute',
+              top: '1.1rem',
+              right: '1.25rem',
+              background: 'transparent',
+              border: 'none',
+              color: 'var(--text-muted)',
+              fontSize: '1.25rem',
+              cursor: 'pointer',
+              padding: '0.25rem 0.5rem',
+              borderRadius: '0.4rem',
+              zIndex: 10,
+              lineHeight: 1
+            }}
+          >
+            ✕
+          </button>
+        )}
+
         {/* Glow corner */}
         <div style={{
           position: 'absolute',
@@ -199,13 +229,13 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
               </p>
             </div>
 
-            {/* Error Notification Banner */}
+            {/* Error Notification Banner with Instant Guest Fallback */}
             {error && (
               <div style={{
                 display: 'flex',
-                alignItems: 'flex-start',
+                flexDirection: 'column',
                 gap: '0.5rem',
-                padding: '0.75rem',
+                padding: '0.85rem',
                 borderRadius: '0.65rem',
                 background: 'rgba(239, 68, 68, 0.15)',
                 border: '1px solid rgba(239, 68, 68, 0.4)',
@@ -214,8 +244,71 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
                 marginBottom: '1.25rem',
                 lineHeight: 1.4
               }}>
-                <AlertCircle size={16} style={{ flexShrink: 0, marginTop: '2px' }} />
-                <span>{error}</span>
+                <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.5rem' }}>
+                  <AlertCircle size={16} style={{ flexShrink: 0, marginTop: '2px' }} />
+                  <span>{error}</span>
+                </div>
+                {(error.toLowerCase().includes('guest') || error.toLowerCase().includes('api key') || error.toLowerCase().includes('.env')) && (
+                  <button
+                    type="button"
+                    onClick={handleGuestPractice}
+                    style={{
+                      alignSelf: 'flex-start',
+                      marginTop: '0.25rem',
+                      background: 'rgba(239, 68, 68, 0.25)',
+                      border: '1px solid rgba(239, 68, 68, 0.5)',
+                      color: '#fff',
+                      borderRadius: '0.4rem',
+                      padding: '0.35rem 0.75rem',
+                      fontSize: '0.78rem',
+                      cursor: 'pointer',
+                      fontWeight: 600,
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '0.35rem'
+                    }}
+                  >
+                    <span>Continue as Guest instead</span>
+                    <ArrowRight size={13} />
+                  </button>
+                )}
+              </div>
+            )}
+
+            {/* Config guidance note if Firebase keys are not in .env */}
+            {!isFirebaseConfigured && !error && (
+              <div style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '0.5rem',
+                padding: '0.65rem 0.85rem',
+                borderRadius: '0.65rem',
+                background: 'rgba(56, 189, 248, 0.08)',
+                border: '1px solid rgba(56, 189, 248, 0.25)',
+                color: 'var(--accent-cyan)',
+                fontSize: '0.78rem',
+                marginBottom: '1.25rem'
+              }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                  <Sparkles size={14} />
+                  <span>Local practice ready · No Firebase login required</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleGuestPractice}
+                  style={{
+                    background: 'transparent',
+                    border: 'none',
+                    color: '#fff',
+                    textDecoration: 'underline',
+                    fontSize: '0.78rem',
+                    cursor: 'pointer',
+                    fontWeight: 600
+                  }}
+                >
+                  Start as Guest &rarr;
+                </button>
               </div>
             )}
 

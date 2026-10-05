@@ -17,12 +17,9 @@ import { GoogleGenAI } from '@google/genai';
 // ─── Candidate Model Fallback Chain ──────────────────────────────────────────
 
 const CANDIDATE_MODELS = [
-  process.env.GEMINI_MODEL || 'gemini-3.6-flash',
-  'gemini-3.6-flash',
-  'gemini-3.5-flash',
-  'gemini-3.5-flash-lite',
-  'gemini-flash-lite-latest',
-  'gemini-3.8-flash',
+  process.env.GEMINI_MODEL || 'gemini-2.0-flash',
+  'gemini-2.0-flash',
+  'gemini-1.5-flash',
 ];
 
 // ─── Supported MIME types ─────────────────────────────────────────────────────
