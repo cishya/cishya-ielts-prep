@@ -34,6 +34,7 @@ import FeedbackReport from './FeedbackReport';
 import ExaminerAvatarScene from './ExaminerAvatarScene';
 import { findPersona, personas } from '../examiner/personas';
 import { findExaminerVoice, splitSpeechClauses } from '../examiner/voice';
+import { getAuthIdToken } from '../firebase';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // EXAM QUESTION SETS (AUTHENTIC IELTS FORMAT)
@@ -713,7 +714,20 @@ export default function MockExamView({
   onOpenCertificate,
   onOpenPersona,
   activePersona: customPersona,
+  onOpenPlans,
+  entitlements,
+  onRefreshEntitlements,
 }) {
+  const planId = user?.plan || 'free';
+  const remainingMocks = entitlements?.remaining?.mocks !== undefined
+    ? entitlements.remaining.mocks
+    : (planId === 'pro' ? 6 : planId === 'plus' ? 2 : 1);
+  const resetDateStr = entitlements?.resetDate
+    ? new Date(entitlements.resetDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+    : 'the 1st of next month';
+
+  const mockSessionIdRef = useRef(null);
+
   // Navigation & session state
   const [examStage, setExamStage] = useState('lobby'); // 'lobby' | 'part1' | 'part2_prep' | 'part2_speak' | 'part3' | 'calculating' | 'results'
   const [selectedSetIndex, setSelectedSetIndex] = useState(0);
@@ -1090,6 +1104,31 @@ export default function MockExamView({
   // ─────────────────────────────────────────────────────────────────────────────
   // Enter examination room into 3D scene without automatically starting audio/questions
   const handleEnterExamRoom = async () => {
+    if (remainingMocks <= 0) {
+      alert(`You’ve used your ${planId === 'free' ? '1 introductory' : 'billing month'} full mock assessment. Upgrade to Plus or Pro for regular monthly full mock assessments.`);
+      if (onOpenPlans) onOpenPlans();
+      return;
+    }
+
+    try {
+      const token = await getAuthIdToken();
+      const headers = {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {})
+      };
+      const res = await fetch('/api/mock-session/start', { method: 'POST', headers });
+      if (!res.ok) {
+        const errJson = await res.json().catch(() => ({}));
+        alert(errJson.message || 'You have reached your full mock exam allowance.');
+        if (onOpenPlans) onOpenPlans();
+        return;
+      }
+      const data = await res.json();
+      mockSessionIdRef.current = data.sessionId;
+    } catch (e) {
+      console.warn('Mock session start note:', e);
+    }
+
     await ensureMicrophonePermission();
     part1TranscriptsRef.current = [];
     part2TranscriptRef.current = '';
@@ -1258,6 +1297,21 @@ export default function MockExamView({
         criteria: result.criteria, 
         section: 'Full Mock Exam' 
       });
+
+      if (mockSessionIdRef.current) {
+        getAuthIdToken().then((token) => {
+          fetch('/api/mock-session/complete', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              ...(token ? { Authorization: `Bearer ${token}` } : {}),
+            },
+            body: JSON.stringify({ sessionId: mockSessionIdRef.current }),
+          }).finally(() => {
+            if (onRefreshEntitlements) onRefreshEntitlements();
+          });
+        });
+      }
     }, 2200);
   };
 
@@ -1299,6 +1353,21 @@ export default function MockExamView({
   const handleCancelExam = () => {
     if (!window.confirm('Are you sure you want to cancel the exam? This will stop the session immediately and return to the lobby without generating a score.')) {
       return;
+    }
+
+    if (mockSessionIdRef.current) {
+      getAuthIdToken().then((token) => {
+        fetch('/api/mock-session/cancel', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          },
+          body: JSON.stringify({ sessionId: mockSessionIdRef.current }),
+        }).finally(() => {
+          if (onRefreshEntitlements) onRefreshEntitlements();
+        });
+      });
     }
 
     // Stop examiner audio

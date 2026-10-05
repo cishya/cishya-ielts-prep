@@ -16,6 +16,7 @@ import vadRouter from './routes/vad.js';
 import generateStoryRouter from './routes/generateStory.js';
 import practicePartnerRouter from './routes/practicePartner.js';
 import billingRouter from './routes/billing.js';
+import mockSessionRouter from './routes/mockSession.js';
 
 import { authenticateUser } from './middleware/auth.js';
 import { requireQuota } from './middleware/quota.js';
@@ -132,11 +133,13 @@ app.get('/api/status', (req, res) => {
 // Billing boundary
 app.use('/api/billing', billingRouter);
 
-// Audio assessment (Gemini) — requires verified auth & assessments quota
+// Bounded Mock Exam Session boundary
+app.use('/api/mock-session', mockSessionRouter);
+
+// Audio assessment (Gemini) — requires verified auth & answers/mock quota
 app.use(
   '/api/assess',
   authenticateUser,
-  requireQuota('assessments'),
   (req, res, next) => {
     audioUpload(req, res, (err) => {
       if (err instanceof multer.MulterError) {
@@ -149,6 +152,7 @@ app.use(
       next();
     });
   },
+  requireQuota('answers'),
   assessRouter
 );
 

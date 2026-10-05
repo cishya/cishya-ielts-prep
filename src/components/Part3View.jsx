@@ -12,14 +12,18 @@ import {
   Compass,
   ChevronRight,
   FolderOpen,
-  ArrowLeft
+  ArrowLeft,
+  Lock
 } from 'lucide-react';
+import { isContentUnlocked } from '../utils/planConfig';
 
 export default function Part3View({ 
   onSaveNote, 
   onLaunchSpeakingStudio, 
   practiceStats, 
-  onIncrementTopicPractice 
+  onIncrementTopicPractice,
+  user,
+  onOpenPlans
 }) {
   const [selectedThemeId, setSelectedThemeId] = useState(null);
   const [isPlayingAudio, setIsPlayingAudio] = useState(null);
@@ -111,11 +115,17 @@ export default function Part3View({
             }}>
               {PART3_TOPICS.map((cat) => {
                 const drilledCount = practiceStats?.topicCounts?.[cat.id] || 0;
+                const planId = user?.plan || 'free';
+                const isUnlocked = isContentUnlocked('part3', cat.id, planId);
 
                 return (
                   <div
                     key={cat.id}
                     onClick={() => {
+                      if (!isUnlocked) {
+                        if (onOpenPlans) onOpenPlans('Full Speaking Part 3 Discussion Themes');
+                        return;
+                      }
                       setSelectedThemeId(cat.id);
                       window.scrollTo({ top: 0, behavior: 'smooth' });
                     }}
@@ -141,13 +151,20 @@ export default function Part3View({
                     }}
                   >
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
-                      <span className="glass-badge" style={{ 
-                        fontSize: '0.7rem', 
-                        color: 'var(--accent-purple)',
-                        background: 'rgba(192, 132, 252, 0.15)'
-                      }}>
-                        {cat.questions.length} In-Depth Questions
-                      </span>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+                        <span className="glass-badge" style={{ 
+                          fontSize: '0.7rem', 
+                          color: 'var(--accent-purple)',
+                          background: 'rgba(192, 132, 252, 0.15)'
+                        }}>
+                          {cat.questions.length} In-Depth Questions
+                        </span>
+                        {!isUnlocked && (
+                          <span className="glass-badge" style={{ fontSize: '0.62rem', color: 'var(--accent-rose)', borderColor: 'rgba(244,63,94,0.4)', display: 'inline-flex', alignItems: 'center', gap: '2px' }}>
+                            <Lock size={10} /> Plus / Pro
+                          </span>
+                        )}
+                      </div>
                       {drilledCount > 0 && (
                         <span style={{ fontSize: '0.7rem', color: 'var(--accent-emerald)', fontWeight: 700 }}>
                           ✓ {drilledCount} Drilled
@@ -167,7 +184,7 @@ export default function Part3View({
                     <p style={{ 
                       fontSize: '0.75rem', 
                       color: 'var(--text-muted)', 
-                      marginTop: '0.4rem',
+                      marginTop: '0.4rem', 
                       lineHeight: 1.4,
                       display: '-webkit-box',
                       WebkitLineClamp: 2,
@@ -181,13 +198,20 @@ export default function Part3View({
                       marginTop: '1rem', 
                       display: 'flex', 
                       alignItems: 'center', 
-                      justifyContent: 'space-between',
+                      justifyContent: 'space-between', 
                       fontSize: '0.78rem',
                       fontWeight: 700,
                       color: 'var(--accent-purple)'
                     }}>
                       <span>Open Discussion Theme</span>
-                      <ChevronRight size={15} />
+                      {!isUnlocked ? (
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', color: 'var(--accent-rose)' }}>
+                          <Lock size={13} />
+                          <span style={{ fontSize: '0.72rem' }}>Plus / Pro</span>
+                        </div>
+                      ) : (
+                        <ChevronRight size={15} />
+                      )}
                     </div>
                   </div>
                 );

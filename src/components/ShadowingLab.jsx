@@ -16,10 +16,12 @@ import {
   Sparkles,
   ExternalLink,
   Info,
-  Sliders
+  Sliders,
+  Lock
 } from 'lucide-react';
+import { isContentUnlocked } from '../utils/planConfig';
 
-export default function ShadowingLab({ onSaveNote, onIncrementShadowing }) {
+export default function ShadowingLab({ onSaveNote, onIncrementShadowing, user, onOpenPlans }) {
   // Load custom clips from localStorage
   const [customClips, setCustomClips] = useState(() => {
     try {
@@ -466,10 +468,19 @@ export default function ShadowingLab({ onSaveNote, onIncrementShadowing }) {
       }}>
         {allClips.map((c) => {
           const isSelected = c.id === selectedClipId;
+          const planId = user?.plan || 'free';
+          const isUnlocked = c.isCustom || isContentUnlocked('shadowing', c.id, planId);
+
           return (
             <button
               key={c.id}
               onClick={() => {
+                if (!isUnlocked) {
+                  if (onOpenPlans) {
+                    onOpenPlans('Full Shadowing & Pronunciation Practice Library');
+                  }
+                  return;
+                }
                 setSelectedClipId(c.id);
                 setActiveSentenceIndex(0);
                 setCurrentTime(0);
@@ -489,9 +500,16 @@ export default function ShadowingLab({ onSaveNote, onIncrementShadowing }) {
               }}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.25rem' }}>
-                <span className="glass-badge" style={{ fontSize: '0.65rem', color: 'var(--accent-purple)' }}>
-                  {c.isCustom ? 'Custom YouTube' : c.duration}
-                </span>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+                  <span className="glass-badge" style={{ fontSize: '0.65rem', color: 'var(--accent-purple)' }}>
+                    {c.isCustom ? 'Custom YouTube' : c.duration}
+                  </span>
+                  {!isUnlocked && (
+                    <span className="glass-badge" style={{ fontSize: '0.62rem', color: 'var(--accent-rose)', borderColor: 'rgba(244, 63, 94, 0.4)', display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
+                      <Lock size={10} /> Plus / Pro
+                    </span>
+                  )}
+                </div>
                 {c.isCustom && (
                   <span
                     onClick={(e) => handleDeleteCustomClip(c.id, e)}

@@ -1,12 +1,13 @@
 /**
  * middleware/quota.js
- * Express middleware for usage quotas, concurrency gating, and refund handling.
+ * Express middleware for usage quotas, concurrency gating, bounded mock sessions, and refund handling.
  *
  * Implements:
  * 1. Checks plan allowance against durable quota store.
  * 2. Concurrency bounding per user.
- * 3. Automatic quota refund for 5xx provider failures.
- * 4. Idempotency preservation.
+ * 3. Bounded full-mock exam session support (does not charge individual answer credits).
+ * 4. Automatic quota refund for 5xx provider failures, rejected/invalid audio, or client aborts.
+ * 5. Idempotency preservation.
  */
 
 import { checkAndReserveQuota, commitQuota, refundQuota } from '../services/quotaStore.js';
@@ -19,10 +20,16 @@ export function requireQuota(resource) {
       req.body?.requestId ||
       null;
 
+    const mockSessionId = req.headers['x-mock-session-id'] ||
+      req.query?.mockSessionId ||
+      req.body?.mockSessionId ||
+      null;
+
     const reservation = checkAndReserveQuota({
       uid: user.uid,
       resource,
       idempotencyKey,
+      mockSessionId,
     });
 
     if (!reservation.allowed) {
@@ -43,8 +50,11 @@ export function requireQuota(resource) {
       if (isSettled) return;
       isSettled = true;
 
-      if (isError || res.statusCode >= 500) {
-        // Upstream failure or server error: REFUND quota so candidate is not penalized
+      // If this was handled under a mock session, no individual answer quota to commit/refund
+      if (reservation.isMockSession) return;
+
+      if (isError || res.statusCode >= 400) {
+        // Any failure (4xx validation failure, 5xx upstream failure): refund quota
         refundQuota({
           uid: user.uid,
           resource,
@@ -54,12 +64,16 @@ export function requireQuota(resource) {
         // Successful response: commit usage
         commitQuota({
           uid: user.uid,
+          resource,
           idempotencyKey,
         });
       }
     };
 
-    res.on('finish', () => settle(false));
+    res.on('finish', () => {
+      settle(res.statusCode >= 400);
+    });
+
     res.on('close', () => {
       if (!res.writableEnded) {
         settle(true); // Premature client abort / failure
@@ -69,6 +83,8 @@ export function requireQuota(resource) {
     req.quotaReservation = {
       resource,
       idempotencyKey,
+      mockSessionId,
+      isMockSession: Boolean(reservation.isMockSession),
       refund: () => settle(true),
     };
 

@@ -303,28 +303,57 @@ export async function syncUserProfileFromFirestore(firebaseUser, overrides = {})
 }
 
 /**
- * Retrieve verified subscription entitlement from Firestore `entitlements/{uid}`.
- * Users CANNOT write to this document (enforced by Firestore rules).
+ * Retrieve verified subscription entitlement from backend or Firestore.
+ * Network failure does NOT overwrite a subscriber's plan with 'free'.
  */
 export async function getUserEntitlement(uid) {
-  if (!db || !uid || uid.startsWith('guest_')) {
+  if (!uid || uid.startsWith('guest_')) {
     return { plan: 'free', status: 'active', source: 'default_free' };
   }
+
+  // 1. First attempt authoritative backend verification
   try {
-    const entRef = doc(db, 'entitlements', uid);
-    const snap = await getDoc(entRef);
-    if (snap.exists()) {
-      const data = snap.data();
+    const token = await getAuthIdToken();
+    const headers = token ? { Authorization: `Bearer ${token}` } : {};
+    const res = await fetch('/api/billing/entitlements', { headers, signal: AbortSignal.timeout(4000) });
+    if (res.ok) {
+      const data = await res.json();
       return {
         plan: data.plan || 'free',
         status: data.status || 'active',
-        expiresAt: data.expiresAt || null,
-        source: 'firestore_verified'
+        limits: data.limits,
+        usage: data.usage,
+        remaining: data.remaining,
+        resetDate: data.resetDate,
+        isLifetimeMock: data.isLifetimeMock,
+        source: 'backend_verified',
       };
     }
-  } catch (err) {
-    console.warn("Failed to fetch entitlement from Firestore:", err.message);
+  } catch (backendErr) {
+    // Network or server timeout: continue to Firestore check
   }
+
+  // 2. Fallback check from Firestore `entitlements/{uid}`
+  if (db) {
+    try {
+      const entRef = doc(db, 'entitlements', uid);
+      const snap = await getDoc(entRef);
+      if (snap.exists()) {
+        const data = snap.data();
+        return {
+          plan: data.plan || 'free',
+          status: data.status || 'active',
+          expiresAt: data.expiresAt || null,
+          source: 'firestore_verified'
+        };
+      }
+      return { plan: 'free', status: 'active', source: 'firestore_verified_free' };
+    } catch (err) {
+      console.warn("Entitlement network fetch failed:", err.message);
+      return { plan: null, status: 'unknown', error: true, source: 'network_error' };
+    }
+  }
+
   return { plan: 'free', status: 'active', source: 'default_free' };
 }
 

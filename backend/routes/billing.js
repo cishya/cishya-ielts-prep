@@ -12,12 +12,26 @@
 import express from 'express';
 import crypto from 'crypto';
 import { authenticateUser } from '../middleware/auth.js';
-import { setVerifiedEntitlement, getVerifiedEntitlement } from '../services/quotaStore.js';
+import { setVerifiedEntitlement, getVerifiedEntitlement, getUserEntitlementSummary } from '../services/quotaStore.js';
+import { FEATURE_AVAILABILITY } from '../services/planConfig.js';
 
 const router = express.Router();
 
 // Processed webhook events set for idempotency
 const processedEvents = new Set();
+
+/**
+ * GET /api/billing/entitlements
+ * Returns verified entitlements, usage, remaining allowances, and reset date.
+ */
+router.get('/entitlements', authenticateUser, (req, res) => {
+  const uid = req.user?.uid || 'guest_anonymous';
+  const summary = getUserEntitlementSummary(uid);
+  res.json({
+    ...summary,
+    featureAvailability: FEATURE_AVAILABILITY,
+  });
+});
 
 /**
  * GET /api/billing/status

@@ -149,14 +149,23 @@ export async function generateStoryWithAI({
             modelUsed: json.modelUsed,
           };
         }
+      } else if (res.status === 402 || res.status === 429) {
+        const errJson = await res.json().catch(() => ({}));
+        const err = new Error(errJson.message || 'AI Story Generation quota exhausted for your tier.');
+        err.status = res.status;
+        err.code = errJson.error || 'quota_exhausted';
+        throw err;
       }
-    } catch {
+    } catch (fetchErr) {
       clearTimeout(timeout);
-      // Try next endpoint candidate
+      if (fetchErr.status === 402 || fetchErr.status === 429) {
+        throw fetchErr;
+      }
+      // Try next endpoint candidate for network/timeout errors
     }
   }
 
-  // Graceful local fallback ensures the user is never left hanging
+  // Graceful local fallback only when backend is unreachable
   console.log('[storyGenerator] Backend AI unreachable, employing local Band 8.5 synthesizer.');
   return synthesizeLocalStory(payload);
 }

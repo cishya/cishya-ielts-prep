@@ -70,5 +70,263 @@
     "status": "cancelled",
     "customerId": null,
     "updatedAt": "2026-10-05T16:14:40.768Z"
+  },
+  "webhook_test_user_1791217307676": {
+    "plan": "free",
+    "status": "cancelled",
+    "customerId": null,
+    "updatedAt": "2026-10-05T16:21:47.677Z"
+  },
+  "webhook_test_user_1791217939978": {
+    "plan": "free",
+    "status": "cancelled",
+    "customerId": null,
+    "billingCycleAnchor": "2026-10-05T16:32:19.979Z",
+    "updatedAt": "2026-10-05T16:32:19.979Z"
+  },
+  "refund_test_user_1791217960814": {
+    "plan": "plus",
+    "status": "active",
+    "customerId": null,
+    "billingCycleAnchor": "2026-10-05T16:32:40.814Z",
+    "updatedAt": "2026-10-05T16:32:40.814Z"
+  },
+  "webhook_test_user_1791217960823": {
+    "plan": "free",
+    "status": "cancelled",
+    "customerId": null,
+    "billingCycleAnchor": "2026-10-05T16:32:40.824Z",
+    "updatedAt": "2026-10-05T16:32:40.824Z"
+  },
+  "refund_test_user_1791221311616": {
+    "plan": "plus",
+    "status": "active",
+    "customerId": null,
+    "billingCycleAnchor": "2026-10-05T17:28:31.616Z",
+    "updatedAt": "2026-10-05T17:28:31.616Z"
+  },
+  "webhook_test_user_1791221311623": {
+    "plan": "free",
+    "status": "cancelled",
+    "customerId": null,
+    "billingCycleAnchor": "2026-10-05T17:28:31.624Z",
+    "updatedAt": "2026-10-05T17:28:31.624Z"
+  },
+  "refund_test_user_1791221427550": {
+    "plan": "plus",
+    "status": "active",
+    "customerId": null,
+    "billingCycleAnchor": "2026-10-05T17:30:27.550Z",
+    "updatedAt": "2026-10-05T17:30:27.550Z"
+  },
+  "webhook_test_user_1791221427556": {
+    "plan": "free",
+    "status": "cancelled",
+    "customerId": null,
+    "billingCycleAnchor": "2026-10-05T17:30:27.557Z",
+    "updatedAt": "2026-10-05T17:30:27.557Z"
+  },
+  "refund_test_user_1791221578021": {
+    "plan": "plus",
+    "status": "active",
+    "customerId": null,
+    "billingCycleAnchor": "2026-10-05T17:32:58.021Z",
+    "updatedAt": "2026-10-05T17:32:58.021Z"
+  },
+  "webhook_test_user_1791221578030": {
+    "plan": "free",
+    "status": "cancelled",
+    "customerId": null,
+    "billingCycleAnchor": "2026-10-05T17:32:58.032Z",
+    "updatedAt": "2026-10-05T17:32:58.032Z"
+  },
+  "user_free_boundary_1791221711251": {
+    "plan": "free",
+    "status": "active",
+    "customerId": null,
+    "billingCycleAnchor": "2026-10-05T17:35:11.251Z",
+    "updatedAt": "2026-10-05T17:35:11.251Z"
+  },
+  "user_free_mock_1791221711279": {
+    "plan": "free",
+    "status": "active",
+    "customerId": null,
+    "billingCycleAnchor": "2026-10-05T17:35:11.279Z",
+    "updatedAt": "2026-10-05T17:35:11.279Z"
+  },
+  "user_plus_mock_session_1791221711283": {
+    "plan": "plus",
+    "status": "active",
+    "customerId": null,
+    "billingCycleAnchor": "2026-10-05T17:35:11.283Z",
+    "updatedAt": "2026-10-05T17:35:11.283Z"
+  },
+  "user_bounded_mock_1791221711293": {
+    "plan": "plus",
+    "status": "active",
+    "customerId": null,
+    "billingCycleAnchor": "2026-10-05T17:35:11.293Z",
+    "updatedAt": "2026-10-05T17:35:11.293Z"
+  },
+  "user_refund_test_1791221711309": {
+    "plan": "free",
+    "status": "active",
+    "customerId": null,
+    "billingCycleAnchor": "2026-10-05T17:35:11.309Z",
+    "updatedAt": "2026-10-05T17:35:11.309Z"
+  },
+  "user_concurrent_test_1791221711313": {
+    "plan": "free",
+    "status": "active",
+    "customerId": null,
+    "billingCycleAnchor": "2026-10-05T17:35:11.313Z",
+    "updatedAt": "2026-10-05T17:35:11.313Z"
+  },
+  "user_transition_exploit_1791221711322": {
+    "plan": "plus",
+    "status": "active",
+    "customerId": null,
+    "billingCycleAnchor": "2026-10-05T17:35:11.328Z",
+    "updatedAt": "2026-10-05T17:35:11.328Z"
+  },
+  "refund_test_user_1791221711429": {
+    "plan": "plus",
+    "status": "active",
+    "customerId": null,
+    "billingCycleAnchor": "2026-10-05T17:35:11.429Z",
+    "updatedAt": "2026-10-05T17:35:11.429Z"
+  },
+  "webhook_test_user_1791221711438": {
+    "plan": "free",
+    "status": "cancelled",
+    "customerId": null,
+    "billingCycleAnchor": "2026-10-05T17:35:11.439Z",
+    "updatedAt": "2026-10-05T17:35:11.439Z"
+  },
+  "user_free_boundary_1791221889558": {
+    "plan": "free",
+    "status": "active",
+    "customerId": null,
+    "billingCycleAnchor": "2026-10-05T17:38:09.558Z",
+    "updatedAt": "2026-10-05T17:38:09.558Z"
+  },
+  "user_free_mock_1791221889585": {
+    "plan": "free",
+    "status": "active",
+    "customerId": null,
+    "billingCycleAnchor": "2026-10-05T17:38:09.585Z",
+    "updatedAt": "2026-10-05T17:38:09.585Z"
+  },
+  "user_plus_mock_session_1791221889591": {
+    "plan": "plus",
+    "status": "active",
+    "customerId": null,
+    "billingCycleAnchor": "2026-10-05T17:38:09.591Z",
+    "updatedAt": "2026-10-05T17:38:09.591Z"
+  },
+  "user_bounded_mock_1791221889604": {
+    "plan": "plus",
+    "status": "active",
+    "customerId": null,
+    "billingCycleAnchor": "2026-10-05T17:38:09.604Z",
+    "updatedAt": "2026-10-05T17:38:09.604Z"
+  },
+  "user_refund_test_1791221889623": {
+    "plan": "free",
+    "status": "active",
+    "customerId": null,
+    "billingCycleAnchor": "2026-10-05T17:38:09.623Z",
+    "updatedAt": "2026-10-05T17:38:09.623Z"
+  },
+  "user_concurrent_test_1791221889627": {
+    "plan": "free",
+    "status": "active",
+    "customerId": null,
+    "billingCycleAnchor": "2026-10-05T17:38:09.627Z",
+    "updatedAt": "2026-10-05T17:38:09.627Z"
+  },
+  "user_transition_exploit_1791221889638": {
+    "plan": "free",
+    "status": "active",
+    "customerId": null,
+    "billingCycleAnchor": "2026-10-05T17:38:09.638Z",
+    "updatedAt": "2026-10-05T17:38:09.649Z"
+  },
+  "refund_test_user_1791221889734": {
+    "plan": "plus",
+    "status": "active",
+    "customerId": null,
+    "billingCycleAnchor": "2026-10-05T17:38:09.734Z",
+    "updatedAt": "2026-10-05T17:38:09.734Z"
+  },
+  "webhook_test_user_1791221889745": {
+    "plan": "free",
+    "status": "cancelled",
+    "customerId": null,
+    "billingCycleAnchor": "2026-10-05T17:38:09.745Z",
+    "updatedAt": "2026-10-05T17:38:09.747Z"
+  },
+  "user_free_boundary_1791221955923": {
+    "plan": "free",
+    "status": "active",
+    "customerId": null,
+    "billingCycleAnchor": "2026-10-05T17:39:15.923Z",
+    "updatedAt": "2026-10-05T17:39:15.923Z"
+  },
+  "user_free_mock_1791221955951": {
+    "plan": "free",
+    "status": "active",
+    "customerId": null,
+    "billingCycleAnchor": "2026-10-05T17:39:15.951Z",
+    "updatedAt": "2026-10-05T17:39:15.951Z"
+  },
+  "user_plus_mock_session_1791221955957": {
+    "plan": "plus",
+    "status": "active",
+    "customerId": null,
+    "billingCycleAnchor": "2026-10-05T17:39:15.957Z",
+    "updatedAt": "2026-10-05T17:39:15.957Z"
+  },
+  "user_bounded_mock_1791221955968": {
+    "plan": "plus",
+    "status": "active",
+    "customerId": null,
+    "billingCycleAnchor": "2026-10-05T17:39:15.968Z",
+    "updatedAt": "2026-10-05T17:39:15.968Z"
+  },
+  "user_refund_test_1791221955985": {
+    "plan": "free",
+    "status": "active",
+    "customerId": null,
+    "billingCycleAnchor": "2026-10-05T17:39:15.985Z",
+    "updatedAt": "2026-10-05T17:39:15.985Z"
+  },
+  "user_concurrent_test_1791221955989": {
+    "plan": "free",
+    "status": "active",
+    "customerId": null,
+    "billingCycleAnchor": "2026-10-05T17:39:15.989Z",
+    "updatedAt": "2026-10-05T17:39:15.989Z"
+  },
+  "user_transition_exploit_1791221955998": {
+    "plan": "free",
+    "status": "active",
+    "customerId": null,
+    "billingCycleAnchor": "2026-10-05T17:39:15.998Z",
+    "updatedAt": "2026-10-05T17:39:16.009Z"
+  },
+  "refund_test_user_1791221956100": {
+    "plan": "plus",
+    "status": "active",
+    "customerId": null,
+    "billingCycleAnchor": "2026-10-05T17:39:16.101Z",
+    "updatedAt": "2026-10-05T17:39:16.101Z"
+  },
+  "webhook_test_user_1791221956112": {
+    "plan": "free",
+    "status": "cancelled",
+    "customerId": null,
+    "billingCycleAnchor": "2026-10-05T17:39:16.112Z",
+    "updatedAt": "2026-10-05T17:39:16.115Z"
   }
 }

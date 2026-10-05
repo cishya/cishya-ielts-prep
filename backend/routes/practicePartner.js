@@ -11,6 +11,8 @@
 import express from 'express';
 import { GoogleGenAI } from '@google/genai';
 
+import { FEATURE_AVAILABILITY } from '../services/planConfig.js';
+
 const router = express.Router();
 
 const CANDIDATE_MODELS = [
@@ -19,7 +21,25 @@ const CANDIDATE_MODELS = [
   'gemini-1.5-flash',
 ];
 
+router.get('/status', (_req, res) => {
+  res.json({
+    available: Boolean(FEATURE_AVAILABILITY.adaptiveConversation),
+    message: FEATURE_AVAILABILITY.adaptiveConversation
+      ? 'Adaptive conversation is active.'
+      : 'Adaptive conversation is currently unavailable.',
+  });
+});
+
 router.post('/chat', async (req, res) => {
+  if (!FEATURE_AVAILABILITY.adaptiveConversation) {
+    return res.json({
+      success: false,
+      available: false,
+      adaptiveConversationAvailable: false,
+      isGuidedFallback: true,
+      fallbackNote: 'Adaptive AI conversation is currently in development and unavailable.',
+    });
+  }
   try {
     const { message, history = [], topic = {} } = req.body;
 

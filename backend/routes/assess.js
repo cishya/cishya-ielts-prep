@@ -54,6 +54,14 @@ router.post('/', async (req, res) => {
     });
 
     console.log('[assess] Assessment complete. audioQuality:', JSON.stringify(assessment?.audioQuality), 'provisionalBand:', assessment?.provisionalBand);
+
+    // If audio was rejected, silent, or unassessable, do not consume candidate quota
+    if (assessment?.audioQuality?.status === 'cannot_assess') {
+      if (req.quotaReservation?.refund) {
+        req.quotaReservation.refund();
+      }
+    }
+
     return res.json({ success: true, assessment });
   } catch (err) {
     console.error('[assess] Error:', err.message);

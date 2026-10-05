@@ -227,6 +227,7 @@ test('6a. Concurrency limit blocks simultaneous requests and releases on complet
 
 test('6b. Quotas refund usage when upstream provider encounters an error', () => {
   const uid = 'refund_test_user_' + Date.now();
+  setVerifiedEntitlement(uid, { plan: 'plus' });
 
   const r1 = checkAndReserveQuota({ uid, resource: 'stories' });
   assert.equal(r1.allowed, true);

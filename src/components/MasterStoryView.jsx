@@ -18,17 +18,23 @@ import {
   Info,
   Clock,
   Wand2,
-  Loader2
+  Loader2,
+  Lock
 } from 'lucide-react';
 import { generateStoryWithAI } from '../utils/storyGenerator';
 import { speakVocab, getPhraseIPA } from '../utils/pronunciationAudio';
+import { isContentUnlocked, STARTER_CONTENT, PLANS } from '../utils/planConfig';
 
 export default function MasterStoryView({ 
   onSaveNote, 
   onLaunchSpeakingStudio, 
   practiceStats,
   onIncrementTopicPractice,
-  onOpenScratchpad
+  onOpenScratchpad,
+  user,
+  entitlements,
+  onRefreshEntitlements,
+  onOpenPlans,
 }) {
   const [selectedStoryId, setSelectedStoryId] = useState(MASTER_STORIES[0].id);
   const [activeCueCardId, setActiveCueCardId] = useState(MASTER_STORIES[0].targetCueCards[0].id);
@@ -45,6 +51,12 @@ export default function MasterStoryView({
       return {};
     }
   });
+
+  const planId = user?.plan || 'free';
+  const remainingStories = entitlements?.remaining?.stories !== undefined
+    ? entitlements.remaining.stories
+    : (planId === 'pro' ? 15 : planId === 'plus' ? 5 : 0);
+  const isStoryGenAllowed = planId === 'plus' || planId === 'pro';
 
   const baseStory = MASTER_STORIES.find(s => s.id === selectedStoryId) || MASTER_STORIES[0];
   const currentStory = {
@@ -88,6 +100,24 @@ export default function MasterStoryView({
   const [activeVocabAudio, setActiveVocabAudio] = useState(null); // { phrase, accent }
 
   const handleGenerateStory = async () => {
+    if (!isStoryGenAllowed) {
+      if (onOpenPlans) {
+        onOpenPlans('AI Story Generation (5/mo in Plus, 15/mo in Pro)');
+      } else {
+        alert('AI Story Generation is included in Plus and Pro. You can customize the pipeline stages manually below.');
+      }
+      return;
+    }
+
+    if (remainingStories <= 0) {
+      if (onOpenPlans) {
+        onOpenPlans('AI Story Generation Allowance Reached');
+      } else {
+        alert('You have used all AI story generations for this billing period.');
+      }
+      return;
+    }
+
     const hasInput = (
       generatorInputs.whoOrWhat ||
       generatorInputs.turningPoint ||
@@ -145,10 +175,19 @@ export default function MasterStoryView({
             ? '✨ Full Band 8.5 Story successfully generated with Gemini AI! The 5-stage pipeline and monologue script below have been updated with your personal details.'
             : '✨ Full Band 8.5 Story generated! The 5-stage pipeline and monologue script below have been tailored to your personal details.'
         );
+
+        if (onRefreshEntitlements) {
+          onRefreshEntitlements();
+        }
       }
     } catch (err) {
       console.error('Generation failed:', err);
-      alert('Could not generate story right now. You can still customize the pipeline stages manually below.');
+      if (err.status === 402 || err.status === 429) {
+        if (onOpenPlans) onOpenPlans('AI Story Generation Allowance Reached');
+        alert(err.message || 'AI Story Generation quota exhausted for your tier.');
+      } else {
+        alert('Could not generate story right now. You can still customize the pipeline stages manually below.');
+      }
     } finally {
       setIsGeneratingStory(false);
     }
@@ -280,6 +319,7 @@ export default function MasterStoryView({
           const isSelected = story.id === selectedStoryId;
           const count = practiceStats?.topicCounts?.[story.id] || 0;
           const isCustomized = !!customStories[story.id];
+          const isUnlocked = isContentUnlocked('part2', story.id, planId);
 
           return (
             <button
@@ -317,18 +357,36 @@ export default function MasterStoryView({
                 }}>
                   {story.category}
                 </span>
-                <span 
-                  className="glass-badge" 
-                  style={{ 
-                    fontSize: '0.72rem', 
-                    padding: '0.22rem 0.65rem',
-                    background: 'rgba(255, 255, 255, 0.08)',
-                    borderColor: 'rgba(255, 255, 255, 0.22)',
-                    boxShadow: 'inset 0 1px 1.5px rgba(255, 255, 255, 0.25), inset 0 -1px 2px rgba(0, 0, 0, 0.4)'
-                  }}
-                >
-                  {count} drilled {isCustomized && '· Customized'}
-                </span>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+                  {!isUnlocked && (
+                    <span 
+                      className="glass-badge" 
+                      style={{ 
+                        fontSize: '0.65rem', 
+                        padding: '0.2rem 0.5rem',
+                        borderColor: 'rgba(244, 63, 94, 0.4)',
+                        color: 'var(--accent-rose)',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '3px'
+                      }}
+                    >
+                      <Lock size={10} /> Plus / Pro
+                    </span>
+                  )}
+                  <span 
+                    className="glass-badge" 
+                    style={{ 
+                      fontSize: '0.72rem', 
+                      padding: '0.22rem 0.65rem',
+                      background: 'rgba(255, 255, 255, 0.08)',
+                      borderColor: 'rgba(255, 255, 255, 0.22)',
+                      boxShadow: 'inset 0 1px 1.5px rgba(255, 255, 255, 0.25), inset 0 -1px 2px rgba(0, 0, 0, 0.4)'
+                    }}
+                  >
+                    {count} drilled {isCustomized && '· Customized'}
+                  </span>
+                </div>
               </div>
               <h3 style={{ fontSize: '1.15rem', fontWeight: 800, color: '#fff', lineHeight: 1.35, letterSpacing: '-0.01em' }}>
                 {story.archetype}
@@ -432,11 +490,20 @@ export default function MasterStoryView({
                 gap: '0.85rem'
               }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
                     <Sparkles size={17} color="var(--accent-purple)" />
                     <span style={{ fontSize: '0.92rem', fontWeight: 800, color: '#fff' }}>
                       AI Story Generator — Just the Essentials
                     </span>
+                    {!isStoryGenAllowed ? (
+                      <span className="glass-badge" style={{ fontSize: '0.65rem', borderColor: 'rgba(244, 63, 94, 0.4)', color: 'var(--accent-rose)' }}>
+                        Locked (0 on Free) · 5/mo in Plus · 15/mo in Pro
+                      </span>
+                    ) : (
+                      <span className="glass-badge" style={{ fontSize: '0.65rem', borderColor: 'rgba(168, 85, 247, 0.4)', color: 'var(--accent-purple)' }}>
+                        {remainingStories} remaining this billing month
+                      </span>
+                    )}
                   </div>
                   <div style={{ display: 'flex', gap: '0.35rem', background: 'rgba(0,0,0,0.35)', padding: '0.2rem', borderRadius: '0.5rem' }}>
                     <button
@@ -549,9 +616,13 @@ export default function MasterStoryView({
                     fontWeight: 700,
                     width: '100%',
                     justifyContent: 'center',
-                    background: 'linear-gradient(135deg, #a855f7 0%, #38bdf8 100%)',
-                    borderColor: 'rgba(255, 255, 255, 0.3)',
-                    boxShadow: '0 0 15px rgba(168, 85, 247, 0.4)'
+                    background: !isStoryGenAllowed
+                      ? 'rgba(244, 63, 94, 0.2)'
+                      : remainingStories <= 0
+                      ? 'rgba(255, 255, 255, 0.08)'
+                      : 'linear-gradient(135deg, #a855f7 0%, #38bdf8 100%)',
+                    borderColor: !isStoryGenAllowed ? 'rgba(244, 63, 94, 0.4)' : 'rgba(255, 255, 255, 0.3)',
+                    boxShadow: !isStoryGenAllowed ? 'none' : '0 0 15px rgba(168, 85, 247, 0.4)'
                   }}
                 >
                   {isGeneratingStory ? (
@@ -559,10 +630,20 @@ export default function MasterStoryView({
                       <Loader2 size={16} className="animate-spin" />
                       <span>Weaving Band 8.5 Full Story...</span>
                     </>
+                  ) : !isStoryGenAllowed ? (
+                    <>
+                      <Lock size={16} />
+                      <span>Unlock AI Story Generator (Included in Plus & Pro)</span>
+                    </>
+                  ) : remainingStories <= 0 ? (
+                    <>
+                      <Lock size={16} />
+                      <span>Monthly Allowance Exhausted (0 remaining) — Upgrade to Pro</span>
+                    </>
                   ) : (
                     <>
                       <Wand2 size={16} />
-                      <span>Generate Full Story & 5-Stage Pipeline</span>
+                      <span>Generate Full Story ({remainingStories} left this month)</span>
                     </>
                   )}
                 </button>

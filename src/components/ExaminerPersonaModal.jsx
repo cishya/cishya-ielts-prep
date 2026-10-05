@@ -12,8 +12,10 @@ import {
   Clock,
   Flame,
   Smile,
-  AlertTriangle
+  AlertTriangle,
+  Lock
 } from 'lucide-react';
+import { isContentUnlocked } from '../utils/planConfig';
 
 export const EXAMINER_PERSONAS = [
   {
@@ -83,7 +85,9 @@ export default function ExaminerPersonaModal({
   onClose,
   activePersonaId,
   onSelectPersona,
-  onShowToast
+  onShowToast,
+  user,
+  onOpenPlans,
 }) {
   const [selectedId, setSelectedId] = useState(activePersonaId || 'evelyn');
   const [playingVoiceId, setPlayingVoiceId] = useState(null);
@@ -225,6 +229,7 @@ export default function ExaminerPersonaModal({
             {EXAMINER_PERSONAS.map((p) => {
               const isSelected = p.id === selectedId;
               const isPlaying = playingVoiceId === p.id;
+              const isUnlocked = isContentUnlocked('examiner', p.id, user?.plan || 'free');
 
               return (
                 <div
@@ -258,9 +263,16 @@ export default function ExaminerPersonaModal({
                       <div style={{ flex: 1 }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                           <h3 style={{ fontSize: '1.05rem', fontWeight: 800, color: '#ffffff' }}>{p.name}</h3>
-                          <span className="glass-badge" style={{ fontSize: '0.65rem', borderColor: p.badgeColor, color: p.badgeColor }}>
-                            {p.badge}
-                          </span>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+                            {!isUnlocked && (
+                              <span className="glass-badge" style={{ fontSize: '0.62rem', borderColor: 'rgba(244, 63, 94, 0.4)', color: 'var(--accent-rose)', display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
+                                <Lock size={10} /> Plus / Pro
+                              </span>
+                            )}
+                            <span className="glass-badge" style={{ fontSize: '0.65rem', borderColor: p.badgeColor, color: p.badgeColor }}>
+                              {p.badge}
+                            </span>
+                          </div>
                         </div>
                         <span style={{ fontSize: '0.78rem', color: 'var(--accent-cyan)', fontWeight: 600 }}>
                           {p.title} · {p.accent}
@@ -297,14 +309,31 @@ export default function ExaminerPersonaModal({
                       <span>{isPlaying ? 'Stop Voice' : 'Hear Voice Preview'}</span>
                     </button>
 
-                    <button
-                      onClick={() => handleConfirmSelect(p)}
-                      className={`glass-button ${isSelected ? 'glass-button-primary' : ''}`}
-                      style={{ flex: 1, padding: '0.45rem', fontSize: '0.75rem' }}
-                    >
-                      {isSelected ? <Check size={14} /> : <Target size={14} />}
-                      <span>{isSelected ? 'Active Examiner' : 'Select Examiner'}</span>
-                    </button>
+                    {isUnlocked ? (
+                      <button
+                        onClick={() => handleConfirmSelect(p)}
+                        className={`glass-button ${isSelected ? 'glass-button-primary' : ''}`}
+                        style={{ flex: 1, padding: '0.45rem', fontSize: '0.75rem' }}
+                      >
+                        {isSelected ? <Check size={14} /> : <Target size={14} />}
+                        <span>{isSelected ? 'Active Examiner' : 'Select Examiner'}</span>
+                      </button>
+                    ) : (
+                      <button
+                        onClick={() => {
+                          if (onOpenPlans) {
+                            onOpenPlans('All Available Examiner Personalities');
+                          } else if (onShowToast) {
+                            onShowToast('🔒 All examiner personalities are included in Plus and Pro.');
+                          }
+                        }}
+                        className="glass-button"
+                        style={{ flex: 1, padding: '0.45rem', fontSize: '0.75rem', borderColor: 'rgba(244, 63, 94, 0.4)', color: 'var(--accent-rose)' }}
+                      >
+                        <Lock size={13} />
+                        <span>Unlock with Plus</span>
+                      </button>
+                    )}
                   </div>
                 </div>
               );

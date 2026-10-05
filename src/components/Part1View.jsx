@@ -10,14 +10,18 @@ import {
   Sparkles,
   ChevronRight,
   FolderOpen,
-  ArrowLeft
+  ArrowLeft,
+  Lock
 } from 'lucide-react';
+import { isContentUnlocked } from '../utils/planConfig';
 
 export default function Part1View({ 
   onSaveNote, 
   onLaunchSpeakingStudio, 
   practiceStats, 
-  onIncrementTopicPractice 
+  onIncrementTopicPractice,
+  user,
+  onOpenPlans
 }) {
   const [selectedTopicId, setSelectedTopicId] = useState(null);
   const [isPlayingAudio, setIsPlayingAudio] = useState(null);
@@ -113,11 +117,17 @@ export default function Part1View({
                 const isNew = cat.badgeType === 'new';
                 const isArchive = cat.badgeType === 'old';
                 const subTag = isNew ? '🔥 NEW' : isArchive ? '⏳ ARCHIVE' : null;
+                const planId = user?.plan || 'free';
+                const isUnlocked = isContentUnlocked('part1', cat.id, planId);
 
                 return (
                   <div
                     key={cat.id}
                     onClick={() => {
+                      if (!isUnlocked) {
+                        if (onOpenPlans) onOpenPlans('Full Speaking Part 1 Topic Bank');
+                        return;
+                      }
                       setSelectedTopicId(cat.id);
                       window.scrollTo({ top: 0, behavior: 'smooth' });
                     }}
@@ -261,14 +271,21 @@ export default function Part1View({
                       color: 'var(--accent-cyan)'
                     }}>
                       <span>Open Question Section</span>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                        {drilledCount > 0 && (
-                          <span style={{ fontSize: '0.68rem', color: 'var(--accent-emerald)', fontWeight: 700 }}>
-                            ✓ {drilledCount} Drilled
-                          </span>
-                        )}
-                        <ChevronRight size={15} />
-                      </div>
+                      {!isUnlocked ? (
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: 'var(--accent-rose)' }}>
+                          <Lock size={13} />
+                          <span style={{ fontSize: '0.72rem' }}>Plus / Pro</span>
+                        </div>
+                      ) : (
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                          {drilledCount > 0 && (
+                            <span style={{ fontSize: '0.68rem', color: 'var(--accent-emerald)', fontWeight: 700 }}>
+                              ✓ {drilledCount} Drilled
+                            </span>
+                          )}
+                          <ChevronRight size={15} />
+                        </div>
+                      )}
                     </div>
                   </div>
                 );

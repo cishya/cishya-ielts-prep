@@ -22,7 +22,7 @@ router.post('/', async (req, res) => {
     });
   }
 
-  const prompt = `You are a certified senior IELTS Speaking Examiner and speech coach.
+  const prompt = `You are an experienced IELTS Speaking speech coach.
 The candidate is preparing their custom Part 2 story for the IELTS exam under the archetype: "${archetype || 'Personal Narrative'}" (${category || 'Experience'}).
 
 The candidate has provided the ESSENTIAL facts from their life experience:

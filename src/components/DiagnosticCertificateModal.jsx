@@ -11,7 +11,8 @@ import {
   Calendar,
   User,
   ExternalLink,
-  Copy
+  Copy,
+  Lock
 } from 'lucide-react';
 
 export default function DiagnosticCertificateModal({
@@ -20,7 +21,8 @@ export default function DiagnosticCertificateModal({
   user,
   mockScore = null,
   practiceStats = null,
-  onShowToast
+  onShowToast,
+  onOpenPlans
 }) {
   const [candidateName, setCandidateName] = useState(
     user?.nickname || user?.name || 'Cishya Candidate'
@@ -136,12 +138,29 @@ Report ID: ${trfNumber}`;
             </button>
 
             <button
-              onClick={handlePrint}
+              onClick={() => {
+                const isPdfDownloadAllowed = user?.plan === 'plus' || user?.plan === 'pro';
+                if (!isPdfDownloadAllowed) {
+                  if (onOpenPlans) {
+                    onOpenPlans('Downloadable Individual Feedback Reports');
+                  } else if (onShowToast) {
+                    onShowToast('🔒 Downloadable PDF reports are included in Plus and Pro.');
+                  }
+                  return;
+                }
+                handlePrint();
+              }}
               className="glass-button glass-button-primary"
-              style={{ padding: '0.45rem 1rem', fontSize: '0.75rem', background: 'linear-gradient(135deg, #f59e0b, #d97706)', border: 'none' }}
+              style={{
+                padding: '0.45rem 1rem',
+                fontSize: '0.75rem',
+                background: (user?.plan === 'plus' || user?.plan === 'pro') ? 'linear-gradient(135deg, #f59e0b, #d97706)' : 'rgba(244, 63, 94, 0.2)',
+                border: (user?.plan === 'plus' || user?.plan === 'pro') ? 'none' : '1px solid rgba(244, 63, 94, 0.4)',
+                color: (user?.plan === 'plus' || user?.plan === 'pro') ? '#fff' : 'var(--accent-rose)'
+              }}
             >
-              <Download size={14} />
-              <span>Download Progress Report (PDF)</span>
+              {(user?.plan === 'plus' || user?.plan === 'pro') ? <Download size={14} /> : <Lock size={14} />}
+              <span>{(user?.plan === 'plus' || user?.plan === 'pro') ? 'Download Progress Report (PDF)' : 'Download PDF (Plus & Pro)'}</span>
             </button>
 
             <button

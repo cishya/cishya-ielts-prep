@@ -14,7 +14,13 @@ import {
   Compass,
   ArrowRight,
   History,
-  Gauge
+  Gauge,
+  Lock,
+  FileText,
+  GitCompare,
+  CalendarCheck,
+  Copy,
+  Check
 } from 'lucide-react';
 
 export default function AnalyticsView({ 
@@ -22,7 +28,8 @@ export default function AnalyticsView({
   practiceStats, 
   onLaunchMockExam, 
   onLaunchStudio, 
-  onOpenCertificate 
+  onOpenCertificate,
+  onOpenPlans
 }) {
   const totalPracticed = practiceStats?.totalPracticed || 0;
   const rawBand = practiceStats?.latestBand;
@@ -122,6 +129,38 @@ export default function AnalyticsView({
 
   // Recent practice history
   const historyList = Array.isArray(practiceStats?.history) ? practiceStats.history : [];
+  const planId = user?.plan || 'free';
+  const isPlusOrPro = planId === 'plus' || planId === 'pro';
+  const isPro = planId === 'pro';
+  const [copiedSummary, setCopiedSummary] = React.useState(false);
+
+  // Exam Date calculation for study planning
+  const examDateObj = user?.examDate ? new Date(user.examDate) : null;
+  const daysUntilExam = examDateObj && !isNaN(examDateObj.getTime())
+    ? Math.max(0, Math.ceil((examDateObj.getTime() - Date.now()) / (1000 * 60 * 60 * 24)))
+    : null;
+
+  const handleCopyTeacherSummary = () => {
+    const summaryText = `📊 IELTS Speaking Candidate Progress Summary
+Candidate: ${user?.nickname || user?.name || 'Candidate'}
+Plan: ${planId.toUpperCase()}
+Exam Date: ${user?.examDate || 'Not set'} (${daysUntilExam != null ? `${daysUntilExam} days remaining` : 'TBD'})
+Target Band: ${targetBand} | Current Estimate: ${hasBaseline ? `Band ${rawBand}` : 'Not enough data'}
+Total Drills Completed: ${totalPracticed}
+Criterion Profile:
+• FC: ${fcScore != null ? fcScore.toFixed(1) : '—'}
+• LR: ${lrScore != null ? lrScore.toFixed(1) : '—'}
+• GRA: ${graScore != null ? graScore.toFixed(1) : '—'}
+• PR: ${prScore != null ? prScore.toFixed(1) : '—'}
+Priority Weak Areas: ${(user?.weakPoints || []).join(', ') || 'None recorded'}
+Recent Attempts (last 3):
+${historyList.slice(0, 3).map((h, i) => `  ${i + 1}. ${h.section || 'Drill'}: Band ${h.band || '—'} (${h.date ? new Date(h.date).toLocaleDateString() : 'Recent'})`).join('\n') || '  No attempts recorded'}
+Generated via Cishya IELTS Prep`;
+
+    navigator.clipboard.writeText(summaryText);
+    setCopiedSummary(true);
+    setTimeout(() => setCopiedSummary(false), 2500);
+  };
 
   return (
     <div className="container-max" style={{ paddingTop: '2rem', paddingBottom: '4rem' }}>
@@ -516,11 +555,18 @@ export default function AnalyticsView({
       )}
 
       {/* Weak Points Targeted Action Plan */}
-      <div className="glass-panel" style={{ padding: '1.75rem' }}>
-        <h3 style={{ fontSize: '1.15rem', fontWeight: 800, marginBottom: '0.75rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-          <Compass size={18} color="var(--accent-amber)" />
-          <span>Personalized Action Plan for Your Priority Weak Points</span>
-        </h3>
+      <div className="glass-panel" style={{ padding: '1.75rem', marginBottom: '2rem' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.75rem', flexWrap: 'wrap', gap: '0.5rem' }}>
+          <h3 style={{ fontSize: '1.15rem', fontWeight: 800, margin: 0, display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+            <Compass size={18} color="var(--accent-amber)" />
+            <span>Personalized Action Plan for Your Priority Weak Points</span>
+          </h3>
+          {!isPlusOrPro && (
+            <span className="glass-badge" style={{ fontSize: '0.68rem', borderColor: 'rgba(244, 63, 94, 0.4)', color: 'var(--accent-rose)', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+              <Lock size={10} /> Criterion Trends: Plus & Pro
+            </span>
+          )}
+        </div>
         
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1rem' }}>
           {(user?.weakPoints || ['fluency', 'part2']).map((wpId, idx) => (
@@ -542,6 +588,123 @@ export default function AnalyticsView({
             </div>
           ))}
         </div>
+      </div>
+
+      {/* Pro Feature: Comparisons Across Assessed Attempts */}
+      <div className="glass-panel" style={{ padding: '1.75rem', marginBottom: '2rem' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem', flexWrap: 'wrap', gap: '0.5rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            <GitCompare size={18} color="var(--accent-purple)" />
+            <h3 style={{ fontSize: '1.15rem', fontWeight: 800, margin: 0, color: '#fff' }}>
+              Comparisons Across Assessed Attempts
+            </h3>
+          </div>
+          {!isPro ? (
+            <span className="glass-badge" style={{ fontSize: '0.68rem', borderColor: 'rgba(168, 85, 247, 0.4)', color: 'var(--accent-purple)', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+              <Lock size={11} /> Pro Tier Exclusive
+            </span>
+          ) : (
+            <span className="glass-badge" style={{ fontSize: '0.68rem', borderColor: 'rgba(52, 211, 153, 0.4)', color: 'var(--accent-emerald)' }}>
+              Active Pro Comparison
+            </span>
+          )}
+        </div>
+
+        {!isPro ? (
+          <div style={{ background: 'rgba(255, 255, 255, 0.02)', border: '1px dashed rgba(255, 255, 255, 0.1)', borderRadius: '0.85rem', padding: '1.5rem', textAlign: 'center' }}>
+            <p style={{ fontSize: '0.85rem', color: 'var(--text-sub)', marginBottom: '0.85rem' }}>
+              Side-by-side attempt comparisons track speech rate, vocabulary diversity, and criterion movement across consecutive attempts.
+            </p>
+            <button
+              onClick={() => onOpenPlans?.('Comparisons Across Assessed Attempts')}
+              className="glass-button"
+              style={{ padding: '0.55rem 1.25rem', fontSize: '0.8rem', color: 'var(--accent-purple)', borderColor: 'var(--accent-purple)' }}
+            >
+              <Lock size={13} />
+              <span>Upgrade to Pro to Compare Attempts</span>
+            </button>
+          </div>
+        ) : historyList.length < 2 ? (
+          <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
+            Complete at least two speaking sessions to view side-by-side attempt comparisons.
+          </p>
+        ) : (
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '1rem' }}>
+            <div style={{ background: 'rgba(255, 255, 255, 0.03)', border: '1px solid rgba(255, 255, 255, 0.08)', borderRadius: '0.85rem', padding: '1rem' }}>
+              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: '0.35rem' }}>Previous Attempt</div>
+              <div style={{ fontWeight: 800, fontSize: '1rem', color: '#fff' }}>{historyList[1]?.section || 'Speaking Drill'}</div>
+              <div style={{ fontSize: '0.82rem', color: 'var(--accent-cyan)', marginTop: '0.2rem' }}>Band {historyList[1]?.band || '—'} {historyList[1]?.wpm ? `· ${historyList[1].wpm} WPM` : ''}</div>
+              <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '0.2rem' }}>{historyList[1]?.date ? new Date(historyList[1].date).toLocaleDateString() : 'Earlier'}</div>
+            </div>
+            <div style={{ background: 'rgba(56, 189, 248, 0.08)', border: '1.5px solid var(--accent-cyan)', borderRadius: '0.85rem', padding: '1rem' }}>
+              <div style={{ fontSize: '0.75rem', color: 'var(--accent-cyan)', marginBottom: '0.35rem' }}>Latest Attempt</div>
+              <div style={{ fontWeight: 800, fontSize: '1rem', color: '#fff' }}>{historyList[0]?.section || 'Speaking Drill'}</div>
+              <div style={{ fontSize: '0.82rem', color: 'var(--accent-emerald)', marginTop: '0.2rem' }}>Band {historyList[0]?.band || '—'} {historyList[0]?.wpm ? `· ${historyList[0].wpm} WPM` : ''}</div>
+              <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '0.2rem' }}>{historyList[0]?.date ? new Date(historyList[0].date).toLocaleDateString() : 'Latest'}</div>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Pro Feature: Teacher Progress Summary & Test-Day Study Plan */}
+      <div className="glass-panel" style={{ padding: '1.75rem', marginBottom: '2rem' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem', flexWrap: 'wrap', gap: '0.5rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            <FileText size={18} color="var(--accent-cyan)" />
+            <h3 style={{ fontSize: '1.15rem', fontWeight: 800, margin: 0, color: '#fff' }}>
+              Progress Summaries for Sharing with a Teacher & Study Planning
+            </h3>
+          </div>
+          {!isPro ? (
+            <span className="glass-badge" style={{ fontSize: '0.68rem', borderColor: 'rgba(168, 85, 247, 0.4)', color: 'var(--accent-purple)', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+              <Lock size={11} /> Pro Tier Exclusive
+            </span>
+          ) : (
+            <span className="glass-badge" style={{ fontSize: '0.68rem', borderColor: 'rgba(52, 211, 153, 0.4)', color: 'var(--accent-emerald)' }}>
+              Active Pro Tool
+            </span>
+          )}
+        </div>
+
+        {!isPro ? (
+          <div style={{ background: 'rgba(255, 255, 255, 0.02)', border: '1px dashed rgba(255, 255, 255, 0.1)', borderRadius: '0.85rem', padding: '1.5rem', textAlign: 'center' }}>
+            <p style={{ fontSize: '0.85rem', color: 'var(--text-sub)', marginBottom: '0.85rem' }}>
+              Export one-click structured progress reports ready to share directly with your speaking teacher or IELTS coach, complete with test-day pacing.
+            </p>
+            <button
+              onClick={() => onOpenPlans?.('Teacher Progress Summaries & Study Planning')}
+              className="glass-button"
+              style={{ padding: '0.55rem 1.25rem', fontSize: '0.8rem', color: 'var(--accent-cyan)', borderColor: 'var(--accent-cyan)' }}
+            >
+              <Lock size={13} />
+              <span>Upgrade to Pro for Teacher Summaries</span>
+            </button>
+          </div>
+        ) : (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+            <div style={{ background: 'rgba(255, 255, 255, 0.03)', border: '1px solid rgba(255, 255, 255, 0.08)', borderRadius: '0.85rem', padding: '1.25rem' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem', flexWrap: 'wrap', gap: '0.5rem' }}>
+                <div>
+                  <div style={{ fontWeight: 800, fontSize: '0.95rem', color: '#fff' }}>Exam Date Pacing & Milestones</div>
+                  <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                    {daysUntilExam != null ? `${daysUntilExam} days remaining until exam (${user?.examDate})` : 'Set your test date in profile settings to activate calendar pacing'}
+                  </div>
+                </div>
+                <button
+                  onClick={handleCopyTeacherSummary}
+                  className="glass-button glass-button-primary"
+                  style={{ padding: '0.5rem 1rem', fontSize: '0.78rem' }}
+                >
+                  {copiedSummary ? <Check size={14} /> : <Copy size={14} />}
+                  <span>{copiedSummary ? 'Copied to Clipboard!' : 'Copy Teacher Summary'}</span>
+                </button>
+              </div>
+              <p style={{ fontSize: '0.8rem', color: 'var(--text-sub)', lineHeight: 1.5, margin: 0 }}>
+                Target: Band {targetBand}+ · Readiness: {totalReadiness}% · Focus: {(user?.weakPoints || []).join(', ') || 'General fluency & lexical expansion'}.
+              </p>
+            </div>
+          </div>
+        )}
       </div>
 
       <style>{`

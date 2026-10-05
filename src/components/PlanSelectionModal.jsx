@@ -7,87 +7,56 @@ import {
   Crown, 
   ShieldCheck, 
   ArrowRight, 
-  Flame, 
-  Award,
-  Users,
-  Info,
   AlertCircle
 } from 'lucide-react';
+import { PLANS as PLAN_CONFIG, FEATURE_AVAILABILITY } from '../utils/planConfig';
 
+// Array representation derived directly from single source of truth
 export const PLANS = [
   {
-    id: 'free',
-    name: 'Free Starter',
-    badge: 'Beginner Access',
+    ...PLAN_CONFIG.free,
+    badge: 'Starter',
     badgeColor: 'var(--text-muted)',
-    price: '$0',
+    price: PLAN_CONFIG.free.priceDisplay,
     period: 'forever',
-    description: 'Essential daily drills to build initial speaking confidence.',
+    subPrice: null,
     features: [
-      '5 Speaking Studio drills / day',
-      'Part 1 Forecast topic bank (25 topics)',
-      '1-Minute Part 2 Yellow Scratchpad',
-      'Basic Vocab Transformer (3 upgrades/day)',
-      '15 AI Practice Partner turns / day',
-      'Personal Golden Notes notebook'
+      ...PLAN_CONFIG.free.features,
+      ...(FEATURE_AVAILABILITY.adaptiveConversation
+        ? ['Introductory 3 active minutes of AI conversation']
+        : [])
     ],
-    limitations: [
-      'No Examiner Persona switcher',
-      'No Sudden Death Survival arcade',
-      'No Downloadable Diagnostic PDF Report',
-      'Standard priority queue'
-    ],
-    buttonText: 'Continue with Free',
-    isPopular: false
+    limitations: PLAN_CONFIG.free.limitations,
   },
   {
-    id: 'plus',
-    name: 'Plus Accelerator',
-    badge: 'Most Popular · Band 7.5+',
+    ...PLAN_CONFIG.plus,
+    badge: 'Daily Practice',
     badgeColor: 'var(--accent-cyan)',
-    price: '$4.99',
+    price: PLAN_CONFIG.plus.priceDisplay,
     period: 'per month',
-    subPrice: 'Just $1.25 / week',
-    description: 'Everything you need to master native fluency and Part 2 story flexibility.',
+    subPrice: '$4.99 / month',
     features: [
-      'Generous Speaking Studio drills (30 assessments/day)',
-      'Real-Time Fluency & Filler Velocity Meter (live WPM + crutch alerts)',
-      'Examiner Persona Gauntlet (All 4 Examiners)',
-      '1-Minute Part 2 Spidergram & Universal Master Stories (35+ cue cards)',
-      'Extended Vocab Transformer (20 upgrades/day)',
-      'Connected Speech & British Linking Gym',
-      '60 AI Practice Partner turns / day',
-      'Cloud notebook synchronization across devices'
+      ...PLAN_CONFIG.plus.features,
+      ...(FEATURE_AVAILABILITY.adaptiveConversation
+        ? ['30 active minutes of AI conversation per billing month']
+        : [])
     ],
-    limitations: [
-      'Standard Diagnostic exports',
-      'Capped daily dialogue quotas'
-    ],
-    buttonText: 'Select Plus ($4.99/mo)',
-    isPopular: true
+    limitations: PLAN_CONFIG.plus.limitations,
   },
   {
-    id: 'pro',
-    name: 'Pro Mastery',
-    badge: 'Complete Operating System',
+    ...PLAN_CONFIG.pro,
+    badge: 'Exam Intensive',
     badgeColor: 'var(--accent-purple)',
-    price: '$9.99',
+    price: PLAN_CONFIG.pro.priceDisplay,
     period: 'per month',
-    subPrice: 'Best for urgent exam dates',
-    description: 'The complete psychological, diagnostic, and vocal stamina powerhouse.',
+    subPrice: '$9.99 / month',
     features: [
-      'Everything in Plus Tier',
-      'High-capacity speaking practice (100 assessments/day)',
-      'Downloadable Diagnostic Score Report & Progress PDF File',
-      'Sudden Death: 60-Second Fluency Survival Arcade',
-      '🔥 Gordon Ramsay AI Roast Mode (Brutal examiner honesty)',
-      '200 AI Practice Partner turns / day',
-      'Priority early access to Global Test Leak Radar & Peer Matching',
-      'VIP Band 8.5+ Lexical Resource vault'
+      ...PLAN_CONFIG.pro.features,
+      ...(FEATURE_AVAILABILITY.adaptiveConversation
+        ? ['90 active minutes of AI conversation per billing month']
+        : [])
     ],
-    limitations: [],
-    buttonText: 'Select Pro Mastery ($9.99/mo)',
-    isPopular: false
+    limitations: PLAN_CONFIG.pro.limitations,
   }
 ];
 
@@ -115,13 +84,13 @@ export default function PlanSelectionModal({
         onSelectPlan('free');
       }
       if (onShowToast) {
-        onShowToast('Active plan set to Free Starter.');
+        onShowToast('Active plan set to Free — Starter.');
       }
       onClose();
       return;
     }
 
-    // Paid plan: check backend checkout availability
+    // Paid plan: check backend checkout availability (never grant paid access without backend verification)
     setIsProcessing(true);
     try {
       const res = await fetch('/api/billing/create-checkout-session', {
@@ -141,7 +110,7 @@ export default function PlanSelectionModal({
       // Honest unconfigured state: do NOT activate plan in storage or claim payment success!
       setBillingNotice({
         plan: plan.name,
-        message: data.message || 'Payment gateway configuration is currently pending administrative setup. Paid plans cannot be activated until merchant credentials are live. Your Free Starter drills remain fully functional.'
+        message: data.message || 'Payments are not available yet. Merchant billing configuration is currently pending administrative setup. Your Free Starter drills remain fully accessible.'
       });
     } catch {
       setBillingNotice({
@@ -182,7 +151,7 @@ export default function PlanSelectionModal({
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.2rem' }}>
               <span className="glass-badge" style={{ color: 'var(--accent-cyan)' }}>
-                <Sparkles size={13} /> Transparent & Ultra-Affordable Pricing
+                <Sparkles size={13} /> Transparent Practice Plans
               </span>
               {featureGateTrigger && (
                 <span className="glass-badge" style={{ color: 'var(--accent-amber)' }}>
@@ -191,10 +160,10 @@ export default function PlanSelectionModal({
               )}
             </div>
             <h2 style={{ fontSize: '1.5rem', fontWeight: 900, color: 'var(--text-main)', letterSpacing: '-0.02em' }}>
-              Choose Your IELTS Speaking Accelerator Plan
+              Choose Your IELTS Speaking Practice Plan
             </h2>
             <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
-              Maintain balanced access to AI examiners, real-time fluency meters, and high-scoring vocab tools at a fraction of private coaching costs.
+              Honest AI practice estimates, structured topic banks, and actionable feedback reports. Free Starter is always available.
             </p>
           </div>
 
@@ -233,7 +202,7 @@ export default function PlanSelectionModal({
             <AlertCircle size={18} color="var(--accent-amber)" style={{ flexShrink: 0, marginTop: '2px' }} />
             <div style={{ fontSize: '0.82rem', color: 'var(--text-main)', lineHeight: 1.45 }}>
               <strong style={{ color: 'var(--accent-amber)', display: 'block', marginBottom: '0.2rem' }}>
-                {billingNotice.plan} · Checkout Unavailable
+                {billingNotice.plan} · Payments are not available yet
               </strong>
               {billingNotice.message}
             </div>
@@ -281,7 +250,7 @@ export default function PlanSelectionModal({
                       letterSpacing: '0.05em',
                       boxShadow: '0 4px 15px rgba(2, 132, 199, 0.4)'
                     }}>
-                      Most Popular
+                      Recommended
                     </div>
                   )}
 
@@ -328,7 +297,7 @@ export default function PlanSelectionModal({
                         ))}
                       </ul>
 
-                      {plan.limitations.length > 0 && (
+                      {plan.limitations?.length > 0 && (
                         <div style={{ marginTop: '0.75rem', paddingTop: '0.6rem', borderTop: '1px dashed var(--glass-border)' }}>
                           {plan.limitations.map((lim, j) => (
                             <div key={j} style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '0.25rem' }}>

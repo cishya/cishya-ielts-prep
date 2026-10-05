@@ -117,6 +117,32 @@ export default function App() {
   // Plan Selection Modal State & Gate triggers
   const [planModalOpen, setPlanModalOpen] = useState(false);
   const [planGateTrigger, setPlanGateTrigger] = useState(null);
+  const [entitlements, setEntitlements] = useState(null);
+  const [isEntitlementsLoading, setIsEntitlementsLoading] = useState(false);
+
+  const handleOpenPlans = (trigger = null) => {
+    setPlanGateTrigger(trigger);
+    setPlanModalOpen(true);
+  };
+
+  const fetchEntitlements = async (uid) => {
+    if (!uid || uid.startsWith('guest_')) {
+      setEntitlements(null);
+      return;
+    }
+    setIsEntitlementsLoading(true);
+    try {
+      const ent = await getUserEntitlement(uid);
+      setEntitlements(ent);
+      if (ent?.plan) {
+        setUser(prev => (prev && prev.plan !== ent.plan) ? { ...prev, plan: ent.plan } : prev);
+      }
+    } catch (e) {
+      console.warn('Entitlements fetch error:', e);
+    } finally {
+      setIsEntitlementsLoading(false);
+    }
+  };
 
   const [installPromptEvent, setInstallPromptEvent] = useState(null);
 
@@ -165,6 +191,7 @@ export default function App() {
         try {
           const profile = await syncUserProfileFromFirestore(fbUser);
           const entitlement = await getUserEntitlement(fbUser.uid);
+          setEntitlements(entitlement);
           const verifiedUser = {
             id: fbUser.uid,
             uid: fbUser.uid,
@@ -199,6 +226,7 @@ export default function App() {
           console.warn('Auth state sync notice:', e);
         }
       } else {
+        setEntitlements(null);
         const cached = cleanLegacyStoredProfile();
         if (cached?.isGuest) {
           setUser(cached);
@@ -302,6 +330,7 @@ export default function App() {
 
     // If user has saved progress in Cloud Firestore, retrieve and merge it
     if (authenticatedUser?.uid) {
+      fetchEntitlements(authenticatedUser.uid);
       const remoteProgress = await getUserProgressFromFirestore(authenticatedUser.uid);
       if (remoteProgress && typeof remoteProgress.totalPracticed === 'number' && remoteProgress.totalPracticed > 0) {
         setPracticeStats({
@@ -418,6 +447,7 @@ export default function App() {
       }
       localStorage.removeItem('cishya_auth_user');
       setUser(null);
+      setEntitlements(null);
       setProfileModalOpen(false);
       setViewMode('landing');
       localStorage.setItem('cishya_view_mode', 'landing');
@@ -503,6 +533,9 @@ export default function App() {
       }
       markTaskDone('mock-exam');
       markMockDoneThisWeek();
+    }
+    if (user?.uid) {
+      fetchEntitlements(user.uid);
     }
     setTimeout(() => regeneratePlan(), 150);
   };
@@ -627,6 +660,9 @@ export default function App() {
                 onOpenCertificate={handleOpenCertificate}
                 onOpenPersona={() => handleOpenPersona()}
                 activePersona={activePersona}
+                onOpenPlans={() => handleOpenPlans('Full Mock Exam')}
+                entitlements={entitlements}
+                onRefreshEntitlements={() => fetchEntitlements(user?.uid)}
               />
             )}
 
@@ -652,6 +688,7 @@ export default function App() {
                   onLaunchMockExam={() => setActiveTab('mock-exam')}
                   onLaunchStudio={() => setActiveTab('speaking-studio')}
                   onOpenCertificate={() => handleOpenCertificate()}
+                  onOpenPlans={handleOpenPlans}
                 />
               </div>
             )}
@@ -662,6 +699,8 @@ export default function App() {
                 onLaunchSpeakingStudio={handleLaunchSpeakingStudio}
                 practiceStats={practiceStats}
                 onIncrementTopicPractice={handleIncrementTopicPractice}
+                user={user}
+                onOpenPlans={handleOpenPlans}
               />
             )}
 
@@ -672,6 +711,10 @@ export default function App() {
                 practiceStats={practiceStats}
                 onIncrementTopicPractice={handleIncrementTopicPractice}
                 onOpenScratchpad={handleOpenScratchpad}
+                user={user}
+                entitlements={entitlements}
+                onRefreshEntitlements={() => fetchEntitlements(user?.uid)}
+                onOpenPlans={handleOpenPlans}
               />
             )}
 
@@ -681,6 +724,8 @@ export default function App() {
                 onLaunchSpeakingStudio={handleLaunchSpeakingStudio}
                 practiceStats={practiceStats}
                 onIncrementTopicPractice={handleIncrementTopicPractice}
+                user={user}
+                onOpenPlans={handleOpenPlans}
               />
             )}
 
@@ -696,6 +741,9 @@ export default function App() {
                 onOpenConnectedSpeech={() => handleOpenConnectedSpeech()}
                 onOpenPersona={() => handleOpenPersona()}
                 activePersona={activePersona}
+                onOpenPlans={handleOpenPlans}
+                entitlements={entitlements}
+                onRefreshEntitlements={() => fetchEntitlements(user?.uid)}
               />
             )}
 
@@ -703,6 +751,8 @@ export default function App() {
               <ShadowingLab 
                 onSaveNote={handleSaveNote}
                 onIncrementShadowing={() => handleIncrementTopicPractice('shadowing')}
+                user={user}
+                onOpenPlans={handleOpenPlans}
               />
             )}
 
@@ -814,6 +864,7 @@ export default function App() {
         mockScore={certificateMockScore}
         practiceStats={practiceStats}
         onShowToast={showToast}
+        onOpenPlans={handleOpenPlans}
       />
 
       {/* Examiner Persona Gauntlet Modal */}
@@ -823,6 +874,8 @@ export default function App() {
         activePersonaId={activePersona?.id || 'evelyn'}
         onSelectPersona={(p) => setActivePersona(p)}
         onShowToast={showToast}
+        user={user}
+        onOpenPlans={handleOpenPlans}
       />
 
       {/* Sudden Death: 60-Second Fluency Survival Arcade Modal */}

@@ -36,6 +36,7 @@ import FeedbackReport from './FeedbackReport';
 import AudioAssessmentPanel, { AudioAssessmentLoading } from './AudioAssessmentPanel';
 import { runFullAudioPipeline, BACKEND_SETUP_INSTRUCTIONS } from '../utils/audioAssessmentClient';
 import { createUnifiedAssessment } from '../utils/assessmentContract';
+import { STARTER_CONTENT, isContentUnlocked } from '../utils/planConfig';
 
 
 const COMMON_FILLERS = [
@@ -59,8 +60,19 @@ export default function SpeakingStudio({
   onOpenSurvival,
   onOpenConnectedSpeech,
   onOpenPersona,
-  activePersona
+  activePersona,
+  onOpenPlans,
+  entitlements,
+  onRefreshEntitlements,
 }) {
+  const planId = user?.plan || 'free';
+  const remainingAnswers = entitlements?.remaining?.answers !== undefined
+    ? entitlements.remaining.answers
+    : (planId === 'pro' ? 150 : planId === 'plus' ? 60 : 5);
+  const resetDateFormatted = entitlements?.resetDate
+    ? new Date(entitlements.resetDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+    : 'the 1st of next month';
+
   // activePrompt starts as initialPrompt, or null so the user is greeted with "Choose Random Topic"
   const [activePrompt, setActivePrompt] = useState(initialPrompt || null);
   const [isRecording, setIsRecording] = useState(false);
@@ -155,7 +167,10 @@ export default function SpeakingStudio({
       let chosen = null;
 
       if (sectionType === 0) {
-        const cat = PART1_TOPICS[Math.floor(Math.random() * PART1_TOPICS.length)];
+        const p1Pool = planId === 'free'
+          ? PART1_TOPICS.filter(c => STARTER_CONTENT.part1Topics.includes(c.id))
+          : PART1_TOPICS;
+        const cat = p1Pool[Math.floor(Math.random() * p1Pool.length)] || PART1_TOPICS[0];
         const q = cat.questions[Math.floor(Math.random() * cat.questions.length)];
         chosen = {
           topicId: cat.id,
@@ -170,7 +185,10 @@ export default function SpeakingStudio({
           masterScript: q.model
         };
       } else if (sectionType === 1) {
-        const story = MASTER_STORIES[Math.floor(Math.random() * MASTER_STORIES.length)];
+        const p2Pool = planId === 'free'
+          ? MASTER_STORIES.filter(s => STARTER_CONTENT.part2Stories.includes(s.id))
+          : MASTER_STORIES;
+        const story = p2Pool[Math.floor(Math.random() * p2Pool.length)] || MASTER_STORIES[0];
         const cue = story.targetCueCards[Math.floor(Math.random() * story.targetCueCards.length)];
         chosen = {
           topicId: cue.id,
@@ -181,7 +199,10 @@ export default function SpeakingStudio({
           masterScript: story.masterScript
         };
       } else {
-        const theme = PART3_TOPICS[Math.floor(Math.random() * PART3_TOPICS.length)];
+        const p3Pool = planId === 'free'
+          ? PART3_TOPICS.filter(t => STARTER_CONTENT.part3Topics.includes(t.id))
+          : PART3_TOPICS;
+        const theme = p3Pool[Math.floor(Math.random() * p3Pool.length)] || PART3_TOPICS[0];
         const q = theme.questions[Math.floor(Math.random() * theme.questions.length)];
         chosen = {
           topicId: theme.id,
@@ -449,6 +470,11 @@ export default function SpeakingStudio({
       return;
     }
 
+    if (remainingAnswers <= 0) {
+      alert(`You’ve used your ${planId === 'free' ? '5 monthly' : 'billing month'} AI assessments. You can still record and replay answers. Your next assessment allowance starts on ${resetDateFormatted}.`);
+      return;
+    }
+
     setIsEvaluating(true);
     setEvaluation(null);
     setAudioAssessmentResult(null);
@@ -557,6 +583,9 @@ export default function SpeakingStudio({
 
     if (onSessionComplete) {
       onSessionComplete(finalEvaluation);
+    }
+    if (onRefreshEntitlements) {
+      onRefreshEntitlements();
     }
   };
 
@@ -1213,29 +1242,64 @@ export default function SpeakingStudio({
 
           {/* STATE B: RECORDING FINISHED -> Ready to Evaluate */}
           {(audioUrl || recordingSeconds >= 3) && !evaluation && !isEvaluating && (
-            <div style={{ textAlign: 'center', padding: '3rem 1.5rem', background: 'rgba(0,0,0,0.2)', borderRadius: '1rem', border: '1.5px solid var(--accent-cyan)' }}>
-              <Zap size={40} color="var(--accent-cyan)" style={{ margin: '0 auto 1rem', opacity: 0.9 }} />
-              <h4 style={{ fontSize: '1.25rem', fontWeight: 800, marginBottom: '0.4rem', color: '#fff' }}>
-                Voice Recorded — Ready for Analysis
-              </h4>
-              <p style={{ color: 'var(--text-sub)', fontSize: '0.875rem', maxWidth: '380px', margin: '0 auto 1.25rem', lineHeight: 1.5 }}>
-                {recordingSeconds}s captured · {capturedTranscript.split(/\s+/).filter(Boolean).length} words transcribed.
-                The engine will evaluate your performance against all 4 official IELTS criteria.
-              </p>
+            <div style={{
+              textAlign: 'center',
+              padding: '2.5rem 1.5rem',
+              background: 'rgba(0,0,0,0.2)',
+              borderRadius: '1rem',
+              border: remainingAnswers > 0 ? '1.5px solid var(--accent-cyan)' : '1.5px solid rgba(245, 158, 11, 0.4)'
+            }}>
+              {remainingAnswers > 0 ? (
+                <>
+                  <Zap size={40} color="var(--accent-cyan)" style={{ margin: '0 auto 1rem', opacity: 0.9 }} />
+                  <h4 style={{ fontSize: '1.25rem', fontWeight: 800, marginBottom: '0.4rem', color: '#fff' }}>
+                    Voice Recorded — Ready for Analysis
+                  </h4>
+                  <p style={{ color: 'var(--text-sub)', fontSize: '0.875rem', maxWidth: '380px', margin: '0 auto 0.75rem', lineHeight: 1.5 }}>
+                    {recordingSeconds}s captured · {capturedTranscript.split(/\s+/).filter(Boolean).length} words transcribed.
+                    The engine will evaluate your performance against all 4 official IELTS criteria.
+                  </p>
+                  <div style={{ marginBottom: '1.25rem' }}>
+                    <span className="glass-badge" style={{ color: 'var(--accent-cyan)' }}>
+                      <Sparkles size={12} /> {remainingAnswers} AI assessment{remainingAnswers === 1 ? '' : 's'} remaining this {planId === 'free' ? 'month' : 'billing period'}
+                    </span>
+                  </div>
 
-              <button
-                onClick={analyzePerformance}
-                className="glass-button glass-button-primary"
-                style={{
-                  padding: '0.95rem 2rem',
-                  fontSize: '0.95rem',
-                  fontWeight: 800,
-                  boxShadow: '0 8px 30px rgba(56, 189, 248, 0.4)'
-                }}
-              >
-                <Award size={18} />
-                <span>Analyze & Get Band Score</span>
-              </button>
+                  <button
+                    onClick={analyzePerformance}
+                    className="glass-button glass-button-primary"
+                    style={{
+                      padding: '0.95rem 2rem',
+                      fontSize: '0.95rem',
+                      fontWeight: 800,
+                      boxShadow: '0 8px 30px rgba(56, 189, 248, 0.4)'
+                    }}
+                  >
+                    <Award size={18} />
+                    <span>Analyze & Get Band Score</span>
+                  </button>
+                </>
+              ) : (
+                <>
+                  <AlertTriangle size={38} color="var(--accent-amber)" style={{ margin: '0 auto 0.75rem' }} />
+                  <h4 style={{ fontSize: '1.2rem', fontWeight: 800, marginBottom: '0.4rem', color: '#fff' }}>
+                    Monthly AI Assessments Used
+                  </h4>
+                  <p style={{ color: 'var(--text-sub)', fontSize: '0.85rem', maxWidth: '420px', margin: '0 auto 1.25rem', lineHeight: 1.5 }}>
+                    You’ve used your {planId === 'free' ? '5 monthly' : 'billing month'} AI assessments. You can still record and replay answers. Your next assessment allowance starts on {resetDateFormatted}.
+                  </p>
+                  <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'center', flexWrap: 'wrap' }}>
+                    <button
+                      onClick={() => onOpenPlans?.()}
+                      className="glass-button glass-button-primary"
+                      style={{ padding: '0.85rem 1.6rem', fontSize: '0.85rem', fontWeight: 700 }}
+                    >
+                      <Sparkles size={15} />
+                      <span>Upgrade for 60 Assessments/Mo</span>
+                    </button>
+                  </div>
+                </>
+              )}
             </div>
           )}
 
@@ -1246,6 +1310,8 @@ export default function SpeakingStudio({
                 result={evaluation}
                 activePrompt={activePrompt}
                 capturedTranscript={capturedTranscript}
+                user={user}
+                onOpenPlans={onOpenPlans}
                 onRetry={() => { setEvaluation(null); setAudioAssessmentResult(null); }}
                 onSaveAction={(action, i) => {
                   if (onSaveNote) {
