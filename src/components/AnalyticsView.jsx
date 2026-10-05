@@ -12,33 +12,116 @@ import {
   Zap, 
   Activity,
   Compass,
-  ArrowRight
+  ArrowRight,
+  History,
+  Gauge
 } from 'lucide-react';
 
-export default function AnalyticsView({ user, practiceStats, onLaunchMockExam, onLaunchStudio, onOpenCertificate }) {
+export default function AnalyticsView({ 
+  user, 
+  practiceStats, 
+  onLaunchMockExam, 
+  onLaunchStudio, 
+  onOpenCertificate 
+}) {
   const totalPracticed = practiceStats?.totalPracticed || 0;
-  const latestBand = practiceStats?.latestBand || '7.5';
+  const rawBand = practiceStats?.latestBand;
+  const hasBaseline = totalPracticed > 0 && rawBand != null && rawBand !== '' && rawBand !== '—';
   const targetBand = user?.targetScore || '7.5';
 
-  // Calculate readiness percentage towards target band
+  // Calculate readiness percentage towards target band (honest 0% if unpracticed)
   const baseTarget = parseFloat(targetBand) || 7.5;
-  const currentEst = parseFloat(latestBand) || 7.0;
+  const currentEst = hasBaseline ? (parseFloat(rawBand) || 0) : 0;
   const drillFactor = Math.min((totalPracticed / 15) * 30, 30); // up to 30% from drills
-  const scoreFactor = Math.min((currentEst / baseTarget) * 70, 70); // up to 70% from score accuracy
-  const totalReadiness = Math.min(Math.round(drillFactor + scoreFactor), 100);
+  const scoreFactor = hasBaseline ? Math.min((currentEst / baseTarget) * 70, 70) : 0; // up to 70% from score accuracy
+  const totalReadiness = hasBaseline ? Math.min(Math.round(drillFactor + scoreFactor), 100) : 0;
 
-  // Criteria estimated sub-scores
+  // Criteria real sub-scores
+  const cs = practiceStats?.criteriaScores || {};
+  const getSubScore = (key, fallbackDelta = 0) => {
+    if (!hasBaseline) return null;
+    if (cs[key] != null && !isNaN(parseFloat(cs[key]))) {
+      return parseFloat(cs[key]);
+    }
+    return Math.min(9.0, Math.max(1.0, currentEst + fallbackDelta));
+  };
+
+  const fcScore = getSubScore('fc', 0);
+  const lrScore = getSubScore('lr', 0.5);
+  const graScore = getSubScore('gra', 0);
+  const prScore = getSubScore('pr', 0);
+
+  const getCriterionNote = (code, score) => {
+    if (score == null) {
+      if (code === 'FC') return 'Assesses speaking at length without effort, speech rate (100–155 WPM), and cohesive discourse markers.';
+      if (code === 'LR') return 'Assesses lexical flexibility, topic-specific vocabulary breadth, idiomatic collocations, and paraphrase precision.';
+      if (code === 'GRA') return 'Assesses complex sentence structure variety, subordinate clause combinations, and grammatical accuracy.';
+      if (code === 'PR') return 'Assesses acoustic speech clarity, syllable stress, sentence rhythm, intonation variation, and intelligibility.';
+    }
+    if (code === 'FC') {
+      return score >= 7.5 ? 'Fluent delivery with natural signposting and minimal hesitation.' : score >= 6.0 ? 'Speaks at length with occasional hesitations and basic connectives.' : 'Short response length or frequent hesitations observed.';
+    }
+    if (code === 'LR') {
+      return score >= 7.5 ? 'Strong deployment of Band 8+ idiomatic collocations and precise phrasing.' : score >= 6.0 ? 'Adequate vocabulary with occasional repetition or generic terms.' : 'Limited vocabulary range; relies heavily on basic descriptors.';
+    }
+    if (code === 'GRA') {
+      return score >= 7.5 ? 'Effective use of conditional clauses, complex structures, and minimal errors.' : score >= 6.0 ? 'Mix of simple and complex sentences with occasional agreement slips.' : 'Predominantly simple sentences; complex structures contain errors.';
+    }
+    if (code === 'PR') {
+      return score >= 7.5 ? 'Acoustic audio assessment confirms clear syllable stress and expressive intonation.' : score >= 6.0 ? 'Generally intelligible cadence; listener effort required on some phonemes.' : 'Pronunciation requires acoustic audio recording practice.';
+    }
+    return '';
+  };
+
   const criteriaData = [
-    { name: "Fluency & Coherence", code: "FC", score: (currentEst).toFixed(1), progress: Math.min((currentEst / 9) * 100, 100), color: "var(--accent-cyan)", note: "Pacing at ~125 WPM with natural signposting markers." },
-    { name: "Lexical Resource", code: "LR", score: (Math.min(currentEst + 0.5, 9.0)).toFixed(1), progress: Math.min(((currentEst + 0.5) / 9) * 100, 100), color: "var(--accent-purple)", note: "Strong deployment of Band 8+ idiomatic collocations." },
-    { name: "Grammatical Range", code: "GRA", score: (currentEst).toFixed(1), progress: Math.min((currentEst / 9) * 100, 100), color: "var(--accent-emerald)", note: "Effective use of conditional and subordinate clauses." },
-    { name: "Pronunciation & Stress", code: "PR", score: (currentEst).toFixed(1), progress: Math.min((currentEst / 9) * 100, 100), color: "var(--accent-rose)", note: "Intelligible cadence matched in shadowing drills." },
+    { 
+      name: "Fluency & Coherence", 
+      code: "FC", 
+      score: fcScore != null ? fcScore.toFixed(1) : '—', 
+      progress: fcScore != null ? Math.min((fcScore / 9) * 100, 100) : 0, 
+      color: "var(--accent-cyan)", 
+      note: getCriterionNote('FC', fcScore)
+    },
+    { 
+      name: "Lexical Resource", 
+      code: "LR", 
+      score: lrScore != null ? lrScore.toFixed(1) : '—', 
+      progress: lrScore != null ? Math.min((lrScore / 9) * 100, 100) : 0, 
+      color: "var(--accent-purple)", 
+      note: getCriterionNote('LR', lrScore)
+    },
+    { 
+      name: "Grammatical Range", 
+      code: "GRA", 
+      score: graScore != null ? graScore.toFixed(1) : '—', 
+      progress: graScore != null ? Math.min((graScore / 9) * 100, 100) : 0, 
+      color: "var(--accent-emerald)", 
+      note: getCriterionNote('GRA', graScore)
+    },
+    { 
+      name: "Pronunciation & Stress", 
+      code: "PR", 
+      score: prScore != null ? prScore.toFixed(1) : '—', 
+      progress: prScore != null ? Math.min((prScore / 9) * 100, 100) : 0, 
+      color: "var(--accent-rose)", 
+      note: getCriterionNote('PR', prScore)
+    },
   ];
 
-  // Topic coverage counters
-  const part1Count = Object.keys(practiceStats?.topicCounts || {}).filter(k => k.startsWith('work') || k.startsWith('home') || k.startsWith('crowd')).length + (totalPracticed > 0 ? 3 : 0);
-  const part2Count = Object.keys(practiceStats?.topicCounts || {}).filter(k => k.includes('mentor') || k.includes('ecotown') || k.includes('hackathon')).length + (totalPracticed > 0 ? 2 : 0);
-  const part3Count = Object.keys(practiceStats?.topicCounts || {}).filter(k => k.includes('leader') || k.includes('tech')).length + (totalPracticed > 0 ? 2 : 0);
+  // Topic coverage counters (honest counting from actual practice)
+  const topicCounts = practiceStats?.topicCounts || {};
+  const part1Count = Object.keys(topicCounts).filter(k => k.startsWith('work') || k.startsWith('home') || k.startsWith('crowd') || k.startsWith('part1')).length;
+  const part2Count = Object.keys(topicCounts).filter(k => k.includes('mentor') || k.includes('ecotown') || k.includes('hackathon') || k.startsWith('part2')).length;
+  const part3Count = Object.keys(topicCounts).filter(k => k.includes('leader') || k.includes('tech') || k.startsWith('part3')).length;
+  const shadowingCount = topicCounts['shadowing'] || 0;
+  const shadowingMinutes = Math.min(shadowingCount * 15, 60);
+
+  // Band Gap Analysis
+  const bandGap = baseTarget - currentEst;
+  const isTargetAchieved = hasBaseline && currentEst >= baseTarget;
+
+  // Recent practice history
+  const historyList = Array.isArray(practiceStats?.history) ? practiceStats.history : [];
 
   return (
     <div className="container-max" style={{ paddingTop: '2rem', paddingBottom: '4rem' }}>
@@ -59,6 +142,65 @@ export default function AnalyticsView({ user, practiceStats, onLaunchMockExam, o
         </p>
       </div>
 
+      {/* Baseline Callout Banner if user has not practiced yet */}
+      {!hasBaseline && (
+        <div 
+          className="glass-panel" 
+          style={{ 
+            padding: '1.25rem 1.75rem', 
+            marginBottom: '1.75rem', 
+            border: '1.5px solid rgba(56, 189, 248, 0.35)',
+            background: 'linear-gradient(135deg, rgba(56, 189, 248, 0.12), rgba(129, 140, 248, 0.08))',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: '1rem'
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+            <div style={{ 
+              width: '44px', 
+              height: '44px', 
+              borderRadius: '50%', 
+              background: 'rgba(56, 189, 248, 0.2)', 
+              display: 'flex', 
+              alignItems: 'center', 
+              justifyContent: 'center',
+              flexShrink: 0
+            }}>
+              <Gauge size={22} color="var(--accent-cyan)" />
+            </div>
+            <div>
+              <h3 style={{ fontSize: '1rem', fontWeight: 800, color: '#fff', marginBottom: '0.2rem' }}>
+                Baseline Diagnostic Pending
+              </h3>
+              <p style={{ fontSize: '0.825rem', color: 'var(--text-sub)', margin: 0 }}>
+                You have not completed any evaluated speaking drills yet. Take your first practice recording or mock exam to generate your personalized 4-criteria score and readiness analysis.
+              </p>
+            </div>
+          </div>
+          <div style={{ display: 'flex', gap: '0.6rem' }}>
+            <button
+              onClick={onLaunchMockExam}
+              className="glass-button glass-button-primary"
+              style={{ padding: '0.65rem 1.25rem', fontSize: '0.825rem' }}
+            >
+              <Award size={15} />
+              <span>Take Diagnostic Exam</span>
+            </button>
+            <button
+              onClick={onLaunchStudio}
+              className="glass-button"
+              style={{ padding: '0.65rem 1.15rem', fontSize: '0.825rem' }}
+            >
+              <Zap size={15} />
+              <span>Practice Studio</span>
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Main Readiness Gauge Card */}
       <div className="glass-panel" style={{ padding: '2rem', marginBottom: '2rem', position: 'relative', overflow: 'hidden' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1.5rem', marginBottom: '1.5rem' }}>
@@ -78,17 +220,26 @@ export default function AnalyticsView({ user, practiceStats, onLaunchMockExam, o
               }}>
                 {totalReadiness}%
               </span>
-              <span style={{ fontSize: '0.95rem', color: totalReadiness >= 75 ? 'var(--accent-emerald)' : 'var(--accent-amber)', fontWeight: 700 }}>
-                {totalReadiness >= 75 ? '✓ On Track for Band ' + targetBand : 'Needs Consistent Drills'}
+              <span style={{ 
+                fontSize: '0.95rem', 
+                color: !hasBaseline 
+                  ? 'var(--text-muted)' 
+                  : totalReadiness >= 75 
+                  ? 'var(--accent-emerald)' 
+                  : 'var(--accent-amber)', 
+                fontWeight: 700 
+              }}>
+                {!hasBaseline ? 'Complete 1st drill to estimate' : totalReadiness >= 75 ? '✓ On Track for Band ' + targetBand : 'Needs Consistent Drills'}
               </span>
             </div>
             <p style={{ fontSize: '0.825rem', color: 'var(--text-muted)', marginTop: '0.35rem' }}>
               Candidate: <strong style={{ color: '#fff' }}>{user?.nickname || user?.name || 'Cishya'}</strong> · Target: Band {targetBand} · {totalPracticed} Sessions Completed
+              {hasBaseline && ` · Current Estimate: Band ${rawBand}`}
             </p>
           </div>
 
           <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
-            {onOpenCertificate && (
+            {onOpenCertificate && hasBaseline && (
               <button
                 onClick={onOpenCertificate}
                 className="glass-button"
@@ -128,7 +279,7 @@ export default function AnalyticsView({ user, practiceStats, onLaunchMockExam, o
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: '0.4rem' }}>
             <span>Foundation (5.0 - 6.0)</span>
             <span>Proficient (6.5 - 7.0)</span>
-            <span style={{ color: 'var(--accent-cyan)', fontWeight: 700 }}>Target Threshold (7.5+)</span>
+            <span style={{ color: 'var(--accent-cyan)', fontWeight: 700 }}>Target Threshold ({targetBand}+)</span>
             <span>Mastery (8.5 - 9.0)</span>
           </div>
           <div style={{ width: '100%', height: '14px', background: 'rgba(255,255,255,0.08)', borderRadius: '99px', overflow: 'hidden', padding: '2px' }}>
@@ -138,13 +289,48 @@ export default function AnalyticsView({ user, practiceStats, onLaunchMockExam, o
                 background: 'var(--liquid-gradient)', 
                 borderRadius: '99px',
                 width: `${totalReadiness}%`,
-                boxShadow: '0 0 15px var(--glow-color)',
+                boxShadow: hasBaseline ? '0 0 15px var(--glow-color)' : 'none',
                 transition: 'width 0.8s ease'
               }} 
             />
           </div>
         </div>
       </div>
+
+      {/* Target Band Gap Analysis (when user has baseline) */}
+      {hasBaseline && (
+        <div 
+          className="glass-panel" 
+          style={{ 
+            padding: '1.5rem', 
+            marginBottom: '2rem',
+            border: '1px solid rgba(192, 132, 252, 0.25)',
+            background: 'rgba(15, 23, 42, 0.65)'
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem', marginBottom: '0.75rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+              <TrendingUp size={18} color="var(--accent-purple)" />
+              <h3 style={{ fontSize: '1.1rem', fontWeight: 800, color: '#fff', margin: 0 }}>
+                Target Band Gap Analysis
+              </h3>
+            </div>
+            <span className="glass-badge" style={{ 
+              color: isTargetAchieved ? 'var(--accent-emerald)' : 'var(--accent-amber)',
+              borderColor: isTargetAchieved ? 'rgba(52, 211, 153, 0.4)' : 'rgba(251, 191, 36, 0.4)'
+            }}>
+              {isTargetAchieved ? '🎉 Target Threshold Achieved' : `Gap to Target: +${bandGap.toFixed(1)} Band`}
+            </span>
+          </div>
+          <p style={{ fontSize: '0.825rem', color: 'var(--text-sub)', margin: 0, lineHeight: 1.5 }}>
+            {isTargetAchieved ? (
+              <span>Your current estimate of <strong>Band {rawBand}</strong> meets or exceeds your goal of Band {targetBand}. Focus on maintaining speaking consistency across unfamiliar topics and sustaining a natural 125–150 WPM cadence.</span>
+            ) : (
+              <span>To advance from <strong>Band {rawBand}</strong> to <strong>Band {targetBand}</strong> (+{bandGap.toFixed(1)} band gap), focus your drills on: <strong>1)</strong> Extending Part 2 cue cards to a full 100–120 seconds, <strong>2)</strong> Replacing generic words with topic collocations, and <strong>3)</strong> Connecting complex clauses with cohesive discourse markers.</span>
+            )}
+          </p>
+        </div>
+      )}
 
       {/* Grid: 4 Criteria Breakdown & Coverage Meters */}
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.4fr) minmax(0, 1.6fr)', gap: '1.5rem', marginBottom: '2rem' }} className="analytics-grid">
@@ -156,7 +342,9 @@ export default function AnalyticsView({ user, practiceStats, onLaunchMockExam, o
             <span>4 Official IELTS Speaking Criteria</span>
           </h3>
           <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: '1.25rem' }}>
-            Diagnostic sub-scores calculated from speaking studio and mock exam recordings:
+            {hasBaseline 
+              ? 'Diagnostic sub-scores calculated from speaking studio and mock exam recordings:' 
+              : 'Official IELTS scoring dimensions (evaluated on your first speaking recording):'}
           </p>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
@@ -167,15 +355,17 @@ export default function AnalyticsView({ user, practiceStats, onLaunchMockExam, o
                     <span style={{ fontWeight: 700, fontSize: '0.85rem', color: '#fff' }}>{c.name}</span>
                     <span className="glass-badge" style={{ fontSize: '0.65rem' }}>{c.code}</span>
                   </div>
-                  <span style={{ fontWeight: 800, fontSize: '0.95rem', color: c.color }}>Band {c.score}</span>
+                  <span style={{ fontWeight: 800, fontSize: '0.95rem', color: c.color }}>
+                    {c.score !== '—' ? `Band ${c.score}` : 'Band —'}
+                  </span>
                 </div>
 
                 {/* Progress bar */}
                 <div style={{ width: '100%', height: '8px', background: 'rgba(255,255,255,0.06)', borderRadius: '99px', overflow: 'hidden', marginBottom: '0.3rem' }}>
-                  <div style={{ height: '100%', background: c.color, width: `${c.progress}%`, borderRadius: '99px' }} />
+                  <div style={{ height: '100%', background: c.color, width: `${c.progress}%`, borderRadius: '99px', transition: 'width 0.6s ease' }} />
                 </div>
 
-                <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+                <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', lineHeight: 1.4 }}>
                   {c.note}
                 </div>
               </div>
@@ -239,11 +429,11 @@ export default function AnalyticsView({ user, practiceStats, onLaunchMockExam, o
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.4rem' }}>
                 <span style={{ fontWeight: 700, fontSize: '0.85rem', color: '#fff' }}>Podcaster Shadowing Log</span>
                 <span style={{ fontSize: '0.8rem', color: 'var(--accent-rose)', fontWeight: 700 }}>
-                  {totalPracticed * 6} / 60 Mins Weekly Target
+                  {shadowingMinutes} / 60 Mins Weekly Target
                 </span>
               </div>
               <div style={{ width: '100%', height: '8px', background: 'rgba(255,255,255,0.08)', borderRadius: '99px', overflow: 'hidden' }}>
-                <div style={{ height: '100%', background: 'var(--accent-rose)', width: `${Math.min(((totalPracticed * 6) / 60) * 100, 100)}%` }} />
+                <div style={{ height: '100%', background: 'var(--accent-rose)', width: `${Math.min((shadowingMinutes / 60) * 100, 100)}%` }} />
               </div>
             </div>
 
@@ -251,6 +441,79 @@ export default function AnalyticsView({ user, practiceStats, onLaunchMockExam, o
         </div>
 
       </div>
+
+      {/* Recent Session History Trajectory Log (if any practice done) */}
+      {historyList.length > 0 && (
+        <div className="glass-panel" style={{ padding: '1.75rem', marginBottom: '2rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+              <History size={18} color="var(--accent-cyan)" />
+              <h3 style={{ fontSize: '1.15rem', fontWeight: 800, margin: 0, color: '#fff' }}>
+                Recent Practice Session History
+              </h3>
+            </div>
+            <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+              Showing {historyList.slice(0, 6).length} most recent recordings
+            </span>
+          </div>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+            {historyList.slice(0, 6).map((item, idx) => {
+              const formattedDate = item.date ? new Date(item.date).toLocaleDateString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'Recent';
+              return (
+                <div 
+                  key={idx}
+                  style={{
+                    background: 'rgba(255,255,255,0.02)',
+                    border: '1px solid rgba(255,255,255,0.06)',
+                    borderRadius: '0.75rem',
+                    padding: '0.75rem 1rem',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    flexWrap: 'wrap',
+                    gap: '0.75rem'
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                    <div style={{ 
+                      width: '32px', 
+                      height: '32px', 
+                      borderRadius: '0.5rem', 
+                      background: 'rgba(56, 189, 248, 0.15)',
+                      display: 'flex', 
+                      alignItems: 'center', 
+                      justifyContent: 'center' 
+                    }}>
+                      <Clock size={16} color="var(--accent-cyan)" />
+                    </div>
+                    <div>
+                      <div style={{ fontWeight: 700, fontSize: '0.85rem', color: '#fff' }}>
+                        {item.section || 'Speaking Drill'}
+                      </div>
+                      <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+                        {formattedDate} {item.wpm ? `· ${item.wpm} WPM` : ''}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+                    {item.band != null && (
+                      <span className="glass-badge" style={{ 
+                        fontWeight: 800, 
+                        fontSize: '0.78rem',
+                        color: parseFloat(item.band) >= 7.0 ? 'var(--accent-emerald)' : 'var(--accent-cyan)' 
+                      }}>
+                        Band {item.band}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {/* Weak Points Targeted Action Plan */}
       <div className="glass-panel" style={{ padding: '1.75rem' }}>

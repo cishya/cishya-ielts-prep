@@ -230,20 +230,21 @@ export function createUnifiedAssessment({
   // 3. Extract and Validate Criterion Bands
   // Audio evaluation from Gemini (or acoustic worker)
   const geminiCriteria = rawResult?.criteria || rawResult?.geminiAssessment?.criteria;
+  const rawPRVal = geminiCriteria?.pr?.band ?? rawResult?.scores?.pr;
+  const validPRNumber = rawPRVal != null && rawPRVal !== '—' && !isNaN(parseFloat(rawPRVal)) && parseFloat(rawPRVal) >= 1.0;
+
   const hasAudioPR = Boolean(
     !isTyped &&
-    audioBlob &&
-    audioBlob.size > 1000 &&
     (
-      (typeof geminiCriteria?.pr?.band === 'number' && geminiCriteria.pr.band > 0) ||
-      rawResult?.hasAcousticPronunciation === true
+      (audioBlob && audioBlob.size > 1000 && validPRNumber) ||
+      (validPRNumber && (rawResult?.hasAcousticPronunciation === true || rawResult?.source === 'ai_audio_acoustic'))
     )
   );
 
   let fcBand = validateAndSnapBand(geminiCriteria?.fc?.band ?? rawResult?.scores?.fc);
   let lrBand = validateAndSnapBand(geminiCriteria?.lr?.band ?? rawResult?.scores?.lr);
   let graBand = validateAndSnapBand(geminiCriteria?.gra?.band ?? rawResult?.scores?.gra);
-  let prBand = hasAudioPR ? validateAndSnapBand(geminiCriteria?.pr?.band ?? rawResult?.scores?.pr) : null;
+  let prBand = hasAudioPR ? validateAndSnapBand(rawPRVal) : null;
 
   // If text-only mode or typed, PR is ALWAYS null internally
   if (isTyped || !hasAudioPR) {
@@ -311,9 +312,11 @@ export function createUnifiedAssessment({
       acousticAssessed: true,
       rubricMatch: geminiCriteria?.pr?.rubricMatch || 'Acoustic audio pronunciation analysis',
       intelligibility: geminiCriteria?.pr?.intelligibility || 'Assessed from audio recording',
-      strengths: geminiCriteria?.pr?.strengths || rawResult?.criterionFeedback?.pr?.positives || [],
-      limitations: geminiCriteria?.pr?.limitations || rawResult?.criterionFeedback?.pr?.negatives || [],
+      strengths: (geminiCriteria?.pr?.strengths?.length ? geminiCriteria.pr.strengths : (geminiCriteria?.pr?.strengthsAndLimitations || rawResult?.criterionFeedback?.pr?.positives || [])),
+      limitations: (geminiCriteria?.pr?.limitations?.length ? geminiCriteria.pr.limitations : (rawResult?.criterionFeedback?.pr?.negatives || [])),
       whatPreventsHigher: geminiCriteria?.pr?.whatPreventsHigher || null,
+      stressAndRhythm: geminiCriteria?.pr?.stressAndRhythm || null,
+      intonation: geminiCriteria?.pr?.intonation || null,
     } : {
       band: null,
       score: '—',
@@ -353,11 +356,26 @@ export function createUnifiedAssessment({
       pr: prBand ? prBand.toFixed(1) : '—',
     },
     criteria,
-    criterionFeedback: rawResult?.criterionFeedback || {
-      fc: criteria.fc ? { score: criteria.fc.score, label: 'Fluency & Coherence', summary: criteria.fc.rubricMatch, positives: criteria.fc.strengths, negatives: criteria.fc.limitations } : null,
-      lr: criteria.lr ? { score: criteria.lr.score, label: 'Lexical Resource', summary: criteria.lr.rubricMatch, positives: criteria.lr.strengths, negatives: criteria.lr.limitations } : null,
-      gra: criteria.gra ? { score: criteria.gra.score, label: 'Grammatical Range & Accuracy', summary: criteria.gra.rubricMatch, positives: criteria.gra.strengths, negatives: criteria.gra.limitations } : null,
-      pr: criteria.pr ? { score: criteria.pr.score, label: 'Pronunciation', summary: criteria.pr.rubricMatch, positives: criteria.pr.strengths, negatives: criteria.pr.limitations } : null,
+    criterionFeedback: {
+      fc: criteria.fc ? { score: criteria.fc.score, label: 'Fluency & Coherence', summary: criteria.fc.rubricMatch, positives: criteria.fc.strengths, negatives: criteria.fc.limitations } : (rawResult?.criterionFeedback?.fc || null),
+      lr: criteria.lr ? { score: criteria.lr.score, label: 'Lexical Resource', summary: criteria.lr.rubricMatch, positives: criteria.lr.strengths, negatives: criteria.lr.limitations } : (rawResult?.criterionFeedback?.lr || null),
+      gra: criteria.gra ? { score: criteria.gra.score, label: 'Grammatical Range & Accuracy', summary: criteria.gra.rubricMatch, positives: criteria.gra.strengths, negatives: criteria.gra.limitations } : (rawResult?.criterionFeedback?.gra || null),
+      pr: hasAudioPR && criteria.pr ? { 
+        score: criteria.pr.score, 
+        label: 'Pronunciation', 
+        summary: criteria.pr.rubricMatch, 
+        positives: criteria.pr.strengths, 
+        negatives: criteria.pr.limitations,
+        intelligibility: criteria.pr.intelligibility,
+        stressAndRhythm: criteria.pr.stressAndRhythm,
+        intonation: criteria.pr.intonation,
+      } : { 
+        score: '—', 
+        label: 'Pronunciation', 
+        summary: 'Pronunciation cannot be assessed from transcript text. Audio analysis is required.', 
+        positives: [], 
+        negatives: ['Pronunciation assessment requires audio analysis.'] 
+      },
     },
     evidenceLimitations,
     confirmedCorrections: groundedCorrections,

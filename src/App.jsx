@@ -39,6 +39,7 @@ import {
   getUserEntitlement,
   logoutUser
 } from './firebase';
+import { EMPTY_PRACTICE_STATS, getStoredPracticeStats } from './utils/practiceStatsConstants';
 
 const INITIAL_NOTES = [
   {
@@ -69,6 +70,8 @@ const INITIAL_NOTES = [
     savedAt: '10/01/2026'
   }
 ];
+
+export { EMPTY_PRACTICE_STATS, getStoredPracticeStats };
 
 export default function App() {
   // Authentication & Persistent User State (untrusted cached preferences; identity source is Firebase)
@@ -181,12 +184,16 @@ export default function App() {
           localStorage.setItem('cishya_auth_user', JSON.stringify(verifiedUser));
 
           const remoteProgress = await getUserProgressFromFirestore(fbUser.uid);
-          if (remoteProgress) {
-            setPracticeStats(prev => ({
-              totalPracticed: remoteProgress.totalPracticed || prev.totalPracticed,
-              latestBand: remoteProgress.latestBand || prev.latestBand,
-              topicCounts: { ...prev.topicCounts, ...(remoteProgress.topicCounts || {}) }
-            }));
+          if (remoteProgress && typeof remoteProgress.totalPracticed === 'number' && remoteProgress.totalPracticed > 0) {
+            setPracticeStats({
+              totalPracticed: remoteProgress.totalPracticed,
+              latestBand: remoteProgress.latestBand ?? null,
+              topicCounts: remoteProgress.topicCounts || {},
+              history: Array.isArray(remoteProgress.history) ? remoteProgress.history : [],
+              criteriaScores: remoteProgress.criteriaScores || { fc: null, lr: null, gra: null, pr: null }
+            });
+          } else {
+            setPracticeStats(getStoredPracticeStats(fbUser.uid));
           }
         } catch (e) {
           console.warn('Auth state sync notice:', e);
@@ -248,26 +255,16 @@ export default function App() {
   // Speaking Studio Prompt State (null by default so user starts at Random Topic selector)
   const [currentPrompt, setCurrentPrompt] = useState(null);
 
-  // Practice Statistics & Counters (persisted)
+  // Practice Statistics & Counters (persisted per authenticated user or guest)
   const [practiceStats, setPracticeStats] = useState(() => {
-    try {
-      const saved = localStorage.getItem('cishya_practice_stats');
-      return saved ? JSON.parse(saved) : {
-        totalPracticed: 3,
-        latestBand: '7.5',
-        topicCounts: {
-          'person-mentor': 2,
-          'work-study': 1
-        }
-      };
-    } catch (e) {
-      return { totalPracticed: 0, latestBand: '7.5', topicCounts: {} };
-    }
+    const cachedUser = cleanLegacyStoredProfile();
+    return getStoredPracticeStats(cachedUser?.uid);
   });
 
   useEffect(() => {
-    localStorage.setItem('cishya_practice_stats', JSON.stringify(practiceStats));
-  }, [practiceStats]);
+    const key = `cishya_practice_stats_${user?.uid || 'guest'}`;
+    localStorage.setItem(key, JSON.stringify(practiceStats));
+  }, [practiceStats, user?.uid]);
 
   // Notes Management (persisted)
   const [notes, setNotes] = useState(() => {
@@ -306,12 +303,16 @@ export default function App() {
     // If user has saved progress in Cloud Firestore, retrieve and merge it
     if (authenticatedUser?.uid) {
       const remoteProgress = await getUserProgressFromFirestore(authenticatedUser.uid);
-      if (remoteProgress) {
-        setPracticeStats(prev => ({
-          totalPracticed: remoteProgress.totalPracticed || prev.totalPracticed,
-          latestBand: remoteProgress.latestBand || prev.latestBand,
-          topicCounts: { ...prev.topicCounts, ...(remoteProgress.topicCounts || {}) }
-        }));
+      if (remoteProgress && typeof remoteProgress.totalPracticed === 'number' && remoteProgress.totalPracticed > 0) {
+        setPracticeStats({
+          totalPracticed: remoteProgress.totalPracticed,
+          latestBand: remoteProgress.latestBand ?? null,
+          topicCounts: remoteProgress.topicCounts || {},
+          history: Array.isArray(remoteProgress.history) ? remoteProgress.history : [],
+          criteriaScores: remoteProgress.criteriaScores || { fc: null, lr: null, gra: null, pr: null }
+        });
+      } else {
+        setPracticeStats(getStoredPracticeStats(authenticatedUser.uid));
       }
     }
 
@@ -422,7 +423,7 @@ export default function App() {
       localStorage.setItem('cishya_view_mode', 'landing');
 
       // Clear previous user's private notes and practice stats so they are never exposed across sessions
-      setPracticeStats({ totalPracticed: 0, latestBand: '7.5', topicCounts: {} });
+      setPracticeStats(EMPTY_PRACTICE_STATS);
       setNotes(INITIAL_NOTES);
       showToast('Logged out successfully.');
     }
@@ -458,12 +459,39 @@ export default function App() {
   };
 
   const handleSessionComplete = (evalResult) => {
-    setPracticeStats(prev => ({
-      ...prev,
-      totalPracticed: (prev.totalPracticed || 0) + 1,
-      latestBand: evalResult.overallBand
-    }));
-    showToast(`Speaking evaluated! Estimated Score: Band ${evalResult.overallBand}`);
+    const rawBand = evalResult.overallBand ?? evalResult.provisionalBand ?? evalResult.band ?? null;
+    const bandStr = rawBand != null ? String(rawBand) : null;
+    const sessionHistoryEntry = {
+      date: new Date().toISOString(),
+      section: evalResult.section || evalResult.part || 'Speaking Practice',
+      band: bandStr,
+      wpm: evalResult.stats?.wpm || evalResult.stats?.speechRate || evalResult.wpm || null,
+      criteria: evalResult.criteria ? {
+        fc: evalResult.criteria.fc?.band ?? evalResult.criteria.fc ?? null,
+        lr: evalResult.criteria.lr?.band ?? evalResult.criteria.lr ?? null,
+        gra: evalResult.criteria.gra?.band ?? evalResult.criteria.gra ?? null,
+        pr: evalResult.criteria.pr?.band ?? evalResult.criteria.pr ?? null,
+      } : null
+    };
+
+    setPracticeStats(prev => {
+      const nextHistory = [sessionHistoryEntry, ...(prev.history || [])].slice(0, 30);
+      const nextCriteria = evalResult.criteria ? {
+        fc: evalResult.criteria.fc?.band ?? evalResult.criteria.fc ?? prev.criteriaScores?.fc ?? null,
+        lr: evalResult.criteria.lr?.band ?? evalResult.criteria.lr ?? prev.criteriaScores?.lr ?? null,
+        gra: evalResult.criteria.gra?.band ?? evalResult.criteria.gra ?? prev.criteriaScores?.gra ?? null,
+        pr: evalResult.criteria.pr?.band ?? evalResult.criteria.pr ?? prev.criteriaScores?.pr ?? null,
+      } : (prev.criteriaScores || { fc: null, lr: null, gra: null, pr: null });
+
+      return {
+        ...prev,
+        totalPracticed: (prev.totalPracticed || 0) + 1,
+        latestBand: bandStr || prev.latestBand,
+        criteriaScores: nextCriteria,
+        history: nextHistory
+      };
+    });
+    showToast(`Speaking evaluated! Estimated Score: Band ${bandStr != null ? bandStr : '—'}`);
 
     // AI Diagnostics — detect weak points and update plan
     if (evalResult?.criteria) {

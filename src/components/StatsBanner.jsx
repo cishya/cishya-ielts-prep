@@ -30,16 +30,18 @@ export default function StatsBanner({
   };
 
   const daysLeft = calculateDaysLeft();
-  const latestScore = practiceStats?.latestBand || '7.5';
   const totalSessions = practiceStats?.totalPracticed || 0;
+  const rawBand = practiceStats?.latestBand;
+  const hasBaseline = totalSessions > 0 && rawBand != null && rawBand !== '' && rawBand !== '—';
+  const latestScore = hasBaseline ? String(rawBand) : null;
   const targetBand = user?.targetScore || '7.5';
 
-  // Calculate readiness percentage
+  // Calculate readiness percentage (honest 0% baseline until user conducts practice)
   const baseTarget = parseFloat(targetBand) || 7.5;
-  const currentEst = parseFloat(latestScore) || 7.0;
+  const currentEst = hasBaseline ? (parseFloat(latestScore) || 0) : 0;
   const drillFactor = Math.min((totalSessions / 15) * 30, 30);
-  const scoreFactor = Math.min((currentEst / baseTarget) * 70, 70);
-  const readinessPercent = Math.min(Math.round(drillFactor + scoreFactor), 100);
+  const scoreFactor = hasBaseline ? Math.min((currentEst / baseTarget) * 70, 70) : 0;
+  const readinessPercent = hasBaseline ? Math.min(Math.round(drillFactor + scoreFactor), 100) : 0;
 
   const candidateName = user?.nickname || user?.name || 'Cishya';
 
@@ -366,11 +368,11 @@ export default function StatsBanner({
               </div>
 
               <div>
-                <div style={{ fontSize: '1.3rem', fontWeight: 900, color: '#ffffff', lineHeight: 1.15, fontFamily: "'Outfit', sans-serif", textShadow: '0 1px 3px rgba(0, 0, 0, 0.7), 0 0 14px rgba(192, 132, 252, 0.6)' }}>
-                  Band {latestScore}
+                <div style={{ fontSize: '1.3rem', fontWeight: 900, color: '#ffffff', lineHeight: 1.15, fontFamily: "'Outfit', sans-serif", textShadow: hasBaseline ? '0 1px 3px rgba(0, 0, 0, 0.7), 0 0 14px rgba(192, 132, 252, 0.6)' : '0 1px 3px rgba(0, 0, 0, 0.7)' }}>
+                  {hasBaseline ? `Band ${latestScore}` : 'Band —'}
                 </div>
                 <div style={{ fontSize: '0.74rem', color: '#ffffff', opacity: 0.9, marginTop: '0.25rem', fontWeight: 600, textShadow: '0 1px 2px rgba(0, 0, 0, 0.5)' }}>
-                  Official 4-Criteria Standard
+                  {hasBaseline ? 'Official 4-Criteria Standard' : 'Baseline Pending · Complete 1st Drill'}
                 </div>
               </div>
             </div>
@@ -417,11 +419,11 @@ export default function StatsBanner({
 
               <div>
                 <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}>
-                  <span style={{ fontSize: '1.3rem', fontWeight: 900, color: '#ffffff', lineHeight: 1.15, fontFamily: "'Outfit', sans-serif", textShadow: '0 1px 3px rgba(0, 0, 0, 0.7), 0 0 14px rgba(56, 189, 248, 0.6)' }}>
+                  <span style={{ fontSize: '1.3rem', fontWeight: 900, color: '#ffffff', lineHeight: 1.15, fontFamily: "'Outfit', sans-serif", textShadow: hasBaseline ? '0 1px 3px rgba(0, 0, 0, 0.7), 0 0 14px rgba(56, 189, 248, 0.6)' : '0 1px 3px rgba(0, 0, 0, 0.7)' }}>
                     {readinessPercent}%
                   </span>
                   <span style={{ fontSize: '0.74rem', color: '#ffffff', opacity: 0.95, fontWeight: 600, textShadow: '0 1px 2px rgba(0, 0, 0, 0.5)' }}>
-                    Band {targetBand}+ Target
+                    {hasBaseline ? `Band ${targetBand}+ Target` : 'Take Diagnostic to Calculate'}
                   </span>
                 </div>
                 {/* Visual Progress Bar */}
@@ -438,7 +440,7 @@ export default function StatsBanner({
                     height: '100%',
                     background: 'var(--liquid-gradient)',
                     borderRadius: '9999px',
-                    boxShadow: '0 0 10px rgba(56, 189, 248, 0.5)',
+                    boxShadow: hasBaseline ? '0 0 10px rgba(56, 189, 248, 0.5)' : 'none',
                     transition: 'width 0.5s ease-out'
                   }} />
                 </div>

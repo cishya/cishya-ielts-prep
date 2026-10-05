@@ -1253,7 +1253,11 @@ export default function MockExamView({
         confetti({ particleCount: 120, spread: 75, origin: { y: 0.6 } });
       }
 
-      if (onSessionComplete) onSessionComplete({ overallBand: finalBand });
+      if (onSessionComplete) onSessionComplete({ 
+        overallBand: finalBand, 
+        criteria: result.criteria, 
+        section: 'Full Mock Exam' 
+      });
     }, 2200);
   };
 

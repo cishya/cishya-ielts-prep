@@ -469,6 +469,28 @@ function CriterionCard({ keyName, data, isUnavailable, unavailableReason }) {
       {/* Expanded details */}
       {expanded && (
         <div style={{ borderTop: '1px solid rgba(255,255,255,0.06)', padding: '0.75rem 1rem' }}>
+          {keyName === 'pr' && (data.intelligibility || data.stressAndRhythm || data.intonation) && (
+            <div style={{ marginBottom: '0.75rem', background: 'rgba(56, 189, 248, 0.05)', padding: '0.55rem 0.75rem', borderRadius: '0.5rem', border: '1px solid rgba(56, 189, 248, 0.2)' }}>
+              <div style={{ fontSize: '0.65rem', fontWeight: 800, color: 'var(--accent-cyan)', textTransform: 'uppercase', marginBottom: '0.35rem' }}>
+                🎙️ Acoustic Audio Diagnostics
+              </div>
+              {data.intelligibility && (
+                <div style={{ fontSize: '0.75rem', color: 'var(--text-sub)', marginBottom: '0.25rem' }}>
+                  <strong style={{ color: '#fff' }}>Intelligibility: </strong>{data.intelligibility}
+                </div>
+              )}
+              {data.stressAndRhythm && (
+                <div style={{ fontSize: '0.75rem', color: 'var(--text-sub)', marginBottom: '0.25rem' }}>
+                  <strong style={{ color: '#fff' }}>Stress & Rhythm: </strong>{data.stressAndRhythm}
+                </div>
+              )}
+              {data.intonation && (
+                <div style={{ fontSize: '0.75rem', color: 'var(--text-sub)' }}>
+                  <strong style={{ color: '#fff' }}>Intonation: </strong>{data.intonation}
+                </div>
+              )}
+            </div>
+          )}
           {positives.length > 0 && (
             <div style={{ marginBottom: '0.5rem' }}>
               <div style={{ fontSize: '0.65rem', fontWeight: 800, color: 'var(--accent-emerald)', textTransform: 'uppercase', marginBottom: '0.3rem' }}>
@@ -676,18 +698,40 @@ export default function FeedbackReport({
     avgSentenceLength: stats.avgSentenceLength ?? null,
   };
 
-  // Criterion feedback — new shape or legacy
+  // Criterion feedback — unified contract, new shape or legacy
   const cf = data.criterionFeedback;
   const ca = data.criterionAssessments;
+  const cr = data.criteria;
+
+  const hasPR = Boolean(
+    data.hasAcousticPronunciation ||
+    (data.criteria?.pr?.band != null && !isNaN(parseFloat(data.criteria.pr.band))) ||
+    (cf?.pr?.score && cf.pr.score !== '—' && cf.pr.score !== null)
+  );
 
   const getCrit = (key) => {
+    // Check normalized criteria from assessment contract first
+    const c = cr?.[key];
+    if (c && (c.band != null || (key === 'pr' && hasPR))) {
+      return {
+        score: c.score || (c.band != null ? (typeof c.band === 'number' ? c.band.toFixed(1) : String(c.band)) : '—'),
+        band: c.band,
+        label: CRIT_META[key]?.label || key.toUpperCase(),
+        summary: c.rubricMatch || c.summary || '',
+        positives: c.strengths || [],
+        negatives: c.limitations || [],
+        whatPreventsHigher: c.whatPreventsHigher,
+        intelligibility: c.intelligibility,
+        stressAndRhythm: c.stressAndRhythm,
+        intonation: c.intonation,
+      };
+    }
     if (cf?.[key]) return cf[key];
     if (ca?.[key]) return ca[key];
     return null;
   };
 
   const prCrit = getCrit('pr');
-  const hasPR = prCrit && prCrit.score && prCrit.score !== '—' && prCrit.score !== null;
 
   const corrections = data.confirmedCorrections || [];
   const priorityActions = data.priorityActions || data.mistakesAndUpgrades?.map(m => ({

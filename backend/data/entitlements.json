@@ -28,5 +28,47 @@
     "status": "cancelled",
     "customerId": null,
     "updatedAt": "2026-10-05T12:51:48.010Z"
+  },
+  "webhook_test_user_1791204792438": {
+    "plan": "free",
+    "status": "cancelled",
+    "customerId": null,
+    "updatedAt": "2026-10-05T12:53:12.441Z"
+  },
+  "webhook_test_user_1791215172474": {
+    "plan": "free",
+    "status": "cancelled",
+    "customerId": null,
+    "updatedAt": "2026-10-05T15:46:12.475Z"
+  },
+  "webhook_test_user_1791216385543": {
+    "plan": "free",
+    "status": "cancelled",
+    "customerId": null,
+    "updatedAt": "2026-10-05T16:06:25.544Z"
+  },
+  "webhook_test_user_1791216514353": {
+    "plan": "free",
+    "status": "cancelled",
+    "customerId": null,
+    "updatedAt": "2026-10-05T16:08:34.354Z"
+  },
+  "webhook_test_user_1791216701227": {
+    "plan": "free",
+    "status": "cancelled",
+    "customerId": null,
+    "updatedAt": "2026-10-05T16:11:41.229Z"
+  },
+  "webhook_test_user_1791216843242": {
+    "plan": "free",
+    "status": "cancelled",
+    "customerId": null,
+    "updatedAt": "2026-10-05T16:14:03.243Z"
+  },
+  "webhook_test_user_1791216880767": {
+    "plan": "free",
+    "status": "cancelled",
+    "customerId": null,
+    "updatedAt": "2026-10-05T16:14:40.768Z"
   }
 }

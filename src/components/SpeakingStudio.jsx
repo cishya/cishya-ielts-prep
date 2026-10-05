@@ -487,6 +487,7 @@ export default function SpeakingStudio({
             rawResult: {
               ...(baseResult || {}),
               ...gemini,
+              hasAcousticPronunciation: Boolean(gemini?.criteria?.pr?.band != null && !isNaN(parseFloat(gemini.criteria.pr.band))),
               criteria: gemini?.criteria || baseResult?.criteria,
               stats: {
                 ...(baseResult?.stats || {}),

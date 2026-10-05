@@ -105,6 +105,24 @@ export default function VocabularyTransformerModal({
   const [copiedItem, setCopiedItem] = useState('');
   const [savedChips, setSavedChips] = useState({});
   const [speakingText, setSpeakingText] = useState(null);
+  const [accent, setAccent] = useState('en-GB'); // 'en-GB' | 'en-US'
+  const [availableVoices, setAvailableVoices] = useState([]);
+
+  // Reliable voice loading for British / US pronunciation
+  useEffect(() => {
+    if (!('speechSynthesis' in window)) return;
+    const loadVoices = () => {
+      const v = window.speechSynthesis.getVoices();
+      if (v && v.length > 0) setAvailableVoices(v);
+    };
+    loadVoices();
+    window.speechSynthesis.onvoiceschanged = loadVoices;
+    return () => {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    };
+  }, []);
 
   // If initial text is passed from outside (e.g. SpeakingStudio transcript)
   useEffect(() => {
@@ -187,10 +205,24 @@ export default function VocabularyTransformerModal({
     }
 
     const utterance = new SpeechSynthesisUtterance(text);
-    utterance.rate = 0.95;
-    const voices = window.speechSynthesis.getVoices();
-    const native = voices.find(v => v.lang.includes('en-GB') || v.lang.includes('en-US'));
-    if (native) utterance.voice = native;
+    utterance.rate = 0.92;
+    
+    const pool = availableVoices.length > 0 ? availableVoices : window.speechSynthesis.getVoices();
+    let chosen = pool.find(v => {
+      const lang = v.lang.replace('_', '-').toLowerCase();
+      return lang.includes(accent.toLowerCase());
+    });
+    if (!chosen) {
+      const query = accent === 'en-GB' ? 'british' : 'united states';
+      chosen = pool.find(v => v.name.toLowerCase().includes(query) || v.lang.toLowerCase().includes(accent === 'en-GB' ? 'gb' : 'us'));
+    }
+    if (!chosen) {
+      chosen = pool.find(v => v.lang.toLowerCase().startsWith('en'));
+    }
+    if (chosen) {
+      utterance.voice = chosen;
+      utterance.lang = chosen.lang;
+    }
 
     utterance.onstart = () => setSpeakingText(text);
     utterance.onend = () => setSpeakingText(null);
@@ -397,6 +429,76 @@ export default function VocabularyTransformerModal({
             )}
           </div>
 
+          {/* Pronunciation Accent Selection Strip */}
+          <div style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: '0.75rem',
+            padding: '0.65rem 1rem',
+            background: 'rgba(255, 255, 255, 0.02)',
+            border: '1px solid rgba(255, 255, 255, 0.06)',
+            borderRadius: '0.75rem',
+            marginBottom: '1rem'
+          }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+              <Volume2 size={15} color="var(--accent-cyan)" />
+              <span style={{ fontSize: '0.78rem', color: '#fff', fontWeight: 700 }}>
+                Acoustic Pronunciation Cadence
+              </span>
+              <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+                · Tap any card or collocation to listen
+              </span>
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+              <button
+                type="button"
+                onClick={() => setAccent('en-GB')}
+                style={{
+                  background: accent === 'en-GB' ? 'rgba(56, 189, 248, 0.22)' : 'rgba(255, 255, 255, 0.04)',
+                  color: accent === 'en-GB' ? 'var(--accent-cyan)' : 'var(--text-muted)',
+                  border: accent === 'en-GB' ? '1px solid var(--accent-cyan)' : '1px solid rgba(255, 255, 255, 0.08)',
+                  borderRadius: '99px',
+                  padding: '0.25rem 0.65rem',
+                  fontSize: '0.74rem',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.3rem',
+                  transition: 'all 0.15s'
+                }}
+              >
+                <span>🇬🇧</span>
+                <span>British (UK)</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setAccent('en-US')}
+                style={{
+                  background: accent === 'en-US' ? 'rgba(56, 189, 248, 0.22)' : 'rgba(255, 255, 255, 0.04)',
+                  color: accent === 'en-US' ? 'var(--accent-cyan)' : 'var(--text-muted)',
+                  border: accent === 'en-US' ? '1px solid var(--accent-cyan)' : '1px solid rgba(255, 255, 255, 0.08)',
+                  borderRadius: '99px',
+                  padding: '0.25rem 0.65rem',
+                  fontSize: '0.74rem',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.3rem',
+                  transition: 'all 0.15s'
+                }}
+              >
+                <span>🇺🇸</span>
+                <span>American (US)</span>
+              </button>
+            </div>
+          </div>
+
           {/* 3-Tier Comparative Matrix */}
           <div style={{
             display: 'grid',
@@ -575,11 +677,32 @@ export default function VocabularyTransformerModal({
                         </span>
                       </div>
                       
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', marginBottom: '0.3rem' }}>
-                        <ArrowRight size={13} color="var(--accent-emerald)" />
-                        <span style={{ fontWeight: 800, fontSize: '0.88rem', color: 'var(--accent-cyan)' }}>
-                          {u.to}
-                        </span>
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.35rem', marginBottom: '0.3rem' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+                          <ArrowRight size={13} color="var(--accent-emerald)" />
+                          <span style={{ fontWeight: 800, fontSize: '0.88rem', color: 'var(--accent-cyan)' }}>
+                            {u.to}
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => handleSpeak(u.to)}
+                          className="glass-button"
+                          style={{
+                            padding: '0.2rem 0.45rem',
+                            borderRadius: '99px',
+                            fontSize: '0.68rem',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '0.25rem',
+                            background: speakingText === u.to ? 'rgba(244, 63, 94, 0.2)' : 'rgba(255, 255, 255, 0.05)',
+                            borderColor: speakingText === u.to ? 'var(--accent-rose)' : 'rgba(255, 255, 255, 0.1)'
+                          }}
+                          title={`Listen native pronunciation (${accent === 'en-GB' ? 'UK' : 'US'})`}
+                        >
+                          <Volume2 size={12} color={speakingText === u.to ? 'var(--accent-rose)' : 'var(--accent-cyan)'} />
+                          <span>{speakingText === u.to ? 'Stop' : 'Pronounce'}</span>
+                        </button>
                       </div>
 
                       <p style={{ fontSize: '0.73rem', color: 'var(--text-sub)', lineHeight: 1.4, margin: '0.2rem 0 0.5rem' }}>
