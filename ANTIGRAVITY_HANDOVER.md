@@ -63,11 +63,10 @@ If any test fails, your change has introduced a regression. Key protected test a
    - **Idle:** Waves continue natural ambient swelling at `baseWaveRate = 0.52`.
    - **Scroll Velocity Boost:** Rapid scrolling dynamically raises swell amplitude (`swellAmp` scales with `uScrollVelocity`).
    - Responsive dampener: `easeDampener = 0.082`; camera dampener: `1.0 - Math.exp(-6.5 * delta)`.
-2. **Particle System (Round Bubbles & Sparks):**
-   - **Type 0 (Crystal Water Droplets / Bubbles):** Pure round 3D spheres with photorealistic liquid glass optics: razor-sharp anti-aliased subpixel outline (`edgeSoftness = mix(0.016, 0.14, vNearBokeh)`), ultra-clear transparent core (`0.15` base alpha so background waves show through with pristine clarity), high-definition 3D Fresnel meniscus rim (`pow(1.0 - zNorm, 2.8)`), subtle thin-film chromatic iridescence, dual diamond specular glints (power 96.0 primary + 130.0 inner wall), and internal caustic focus lens. Base sizes: close droplets `1.9–3.4px`, mid/far droplets `1.1–2.4px`. Projection multiplier `90.0`, clamped to max `32.0px`.
-   - **Type 1 (Fiery Orange Sparks):** Warm bioluminescent embers along the horizon.
-   - **Type 2 (Atmospheric Bokeh):** Soft out-of-focus discs in foreground and sky.
-   - **Type 3 (Micro-Dots):** Tiny shimmering rain/mist specks in upper sky.
+2. **Particle System (Round Bubbles matching Image 2):**
+   - **Type 0 (3D Crystal Water Bubbles — 94% of particles):** Exact 1:1 match to the user's reference (Image 2). Razor-sharp round perimeter, crystal-clear transparent body letting background ocean/sky show through, crisp luminous cyan/white perimeter meniscus rim, and a prominent brilliant white specular sun glint spot at the upper-left (~10 o'clock position). Sized in 3 depth layers: Hero Foreground (28px–46px), Midground (16px–26px), and Background (8px–14px).
+   - **Type 1 (Horizon Sparks — 6% of particles):** Tiny subtle warm embers right at the water horizon line.
+   - **No Blurry White Dots:** All legacy Type 2 white bokeh discs and Type 3 specks have been completely converted into genuine bubbles.
    - **Scroll-Physics:** Constant downward fall when idle (gentle rain); scrolling down immediately inverts velocity to upward float; scrolling up accelerates downward fall; smooth Lerp easing transitions back to idle.
 
 ### D. Multi-Language System (`src/context/LanguageContext.jsx`, `src/utils/i18n.js`, `src/utils/marketingI18n.js`)

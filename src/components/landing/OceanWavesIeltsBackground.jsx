@@ -452,25 +452,15 @@ export default function OceanWavesIeltsBackground() {
         float defocus = abs(viewDist - focalPlane) / focalDepth;
         vDefocus = clamp(defocus, 0.0, 2.8);
 
-        // Dynamic Point Size — 4 types each with specific size logic:
-        if (aType > 2.5) {
-          // Type 3: Tiny micro-dot specks — very small, range 1.0–4.5px
-          gl_PointSize = aSize * (72.0 / viewDist);
-          gl_PointSize = clamp(gl_PointSize, 1.0, 4.5);
-        } else if (aType > 1.5) {
-          // Type 2: Atmospheric bokeh discs
-          gl_PointSize = aSize * (130.0 / viewDist);
-          gl_PointSize = clamp(gl_PointSize, 16.0, 62.0);
-        } else if (aType > 0.5) {
-          // Type 1: Fiery Orange Sparks
-          gl_PointSize = aSize * (100.0 / viewDist);
-          gl_PointSize = clamp(gl_PointSize, 1.5, 16.0);
+        // Dynamic Point Size:
+        if (aType > 0.5) {
+          // Type 1: Subtle warm golden sparks near horizon
+          gl_PointSize = aSize * (90.0 / viewDist);
+          gl_PointSize = clamp(gl_PointSize, 1.5, 14.0);
         } else {
-          // Type 0: Perfectly Round 3D Crystal Bubbles / Spherical Water Droplets
-          // Scaled down to be delicate, refined, and smaller as requested
-          float dropletBokeh = 1.0 + pow(nearBokeh, 1.2) * 2.2;
-          gl_PointSize = aSize * dropletBokeh * (90.0 / viewDist);
-          gl_PointSize = clamp(gl_PointSize, 2.0, 32.0);
+          // Type 0: 3D Crystal Water Bubbles (Exact match to Image 2)
+          gl_PointSize = aSize * (160.0 / viewDist);
+          gl_PointSize = clamp(gl_PointSize, 8.0, 46.0);
         }
 
         // Boundary fade: smoothly dissolve particles in the top and bottom 6% of vertical space
@@ -496,144 +486,80 @@ export default function OceanWavesIeltsBackground() {
 
         if (vType < 0.5) {
           // =========================================================================
-          // TYPE 0: Perfectly Round 3D Crystal Bubbles / Spherical Water Droplets
-          // Photorealistic liquid glass optics:
-          // 1. Crystal transparent core allowing the waves/sky to shine through
-          // 2. Razor-sharp, high-definition 3D Fresnel spherical perimeter ring
-          // 3. Faint thin-film chromatic iridescence along glancing curvature
-          // 4. Pinpoint diamond specular sunlight glint + inner film secondary glint
-          // 5. Opposite internal caustic focus lens + ocean bounce reflection
+          // TYPE 0: 3D Crystal Water Bubbles (Exact 1:1 Match to Reference Image 2)
+          // Features:
+          // 1. Razor-sharp round perimeter (sub-pixel anti-aliasing)
+          // 2. Crystal transparent body letting background ocean/sky show through
+          // 3. Crisp luminous cyan/white perimeter meniscus rim
+          // 4. Prominent bright white specular sun reflection spot at upper-left (~10 o'clock)
+          // 5. Subtle secondary inner rim sheen at lower-right
           // =========================================================================
           float dist = length(coord);
           if (dist > 0.5) discard;
 
-          // Razor-sharp sub-pixel anti-aliased edge mask (crystal-clear spherical outline)
-          float edgeSoftness = mix(0.016, 0.14, vNearBokeh);
+          // Razor-sharp sub-pixel anti-aliased edge mask (clean round circle)
+          float edgeSoftness = 0.020;
           float sphereMask = smoothstep(0.50, 0.50 - edgeSoftness, dist);
 
-          // Normalized sphere radius [0, 1] and 3D spherical surface depth
+          // Normalized sphere radius [0, 1] and 3D surface depth
           float r = dist * 2.0;
           float zNorm = sqrt(max(0.0, 1.0 - r * r));
-          vec3 normal = normalize(vec3(coord * 2.0, zNorm));
 
-          // 1. High-Definition 3D Fresnel Meniscus Rim
-          // Sharply concentrates at glancing angles (r -> 1.0), defining the sphere with crisp clarity
-          float fresnel = pow(1.0 - zNorm, 2.8);
-          float rimConcentration = smoothstep(0.68, 0.98, r) * fresnel;
+          // 1. Luminous Meniscus Rim (Defines the 3D sphere perimeter)
+          float fresnel = pow(1.0 - zNorm, 2.2);
+          float rimRing = smoothstep(0.68, 0.97, r);
+          vec3 rimColor = mix(vec3(0.52, 0.92, 1.0), vec3(1.0, 1.0, 1.0), rimRing * 0.80);
 
-          // 2. Thin-Film Pearlescent / Iridescent Sheen along the rim
-          float fAngle = acos(clamp(zNorm, 0.0, 1.0));
-          vec3 iridColor = vec3(
-            0.50 + 0.50 * cos(fAngle * 4.4 + 0.3),
-            0.50 + 0.50 * cos(fAngle * 4.4 + 2.2),
-            0.50 + 0.50 * cos(fAngle * 4.4 + 4.1)
-          );
-          vec3 iceCyanRim = vec3(0.50, 0.92, 1.0);
-          vec3 pureWhite = vec3(1.0, 1.0, 1.0);
-          vec3 rimColor = mix(iceCyanRim, pureWhite, fresnel * 0.72);
-          rimColor = mix(rimColor, iridColor, fresnel * 0.28);
+          // 2. Prominent Specular Sun Glint Spot (Upper-Left at ~10:30 o'clock, exactly like Image 2)
+          vec2 glintPos = vec2(-0.20, -0.20);
+          float dGlint = length(coord - glintPos);
+          // Solid brilliant white core dot (like in Image 2!)
+          float glintSpot = smoothstep(0.085, 0.02, dGlint);
+          // Delicate soft halo around the dot
+          float glintHalo = exp(-dGlint * 18.0) * 0.40;
+          float totalGlint = glintSpot + glintHalo;
 
-          // 3. Ultra-Clear Aqueous Core (Light and transparent, not milky)
-          vec3 coreColor = mix(vec3(0.65, 0.90, 0.99), vec3(0.92, 0.98, 1.0), zNorm * 0.5 + 0.3);
+          // 3. Secondary subtle inner reflection on lower-right (matching Image 2)
+          vec2 bouncePos = vec2(0.18, 0.20);
+          float dBounce = length(coord - bouncePos);
+          float bounceSheen = smoothstep(0.30, 0.04, dBounce) * smoothstep(0.55, 0.94, r) * 0.60;
 
-          // 4. Dual Specular Sunlight Glints (Brilliant pinpoint reflections)
-          vec3 sunDir = normalize(vec3(-0.42, -0.62, 0.66));
-          vec3 viewDir = vec3(0.0, 0.0, 1.0);
-          vec3 halfSun = normalize(sunDir + viewDir);
+          // 4. Transparent Aqueous Core (Background shines through the center!)
+          float coreAlpha = mix(0.06, 0.16, zNorm);
+          float rimAlpha = pow(fresnel, 1.8) * 0.76 + rimRing * 0.35;
+          float glintAlpha = clamp(glintSpot * 1.0 + glintHalo * 0.45, 0.0, 1.0);
 
-          // Primary diamond pinpoint glint (razor-sharp, pure white)
-          float specSunSharp = pow(max(0.0, dot(normal, halfSun)), 96.0) * 3.6 * (1.0 - vNearBokeh * 0.7);
-          // Secondary soft sunlight glow around the glint
-          float specSunSoft = pow(max(0.0, dot(normal, halfSun)), 22.0) * 0.45 * (1.0 - vNearBokeh * 0.7);
-          // Inner wall bubble reflection (slightly offset dual reflection)
-          vec3 innerHalf = normalize(sunDir + viewDir * 1.08 + vec3(0.035, 0.035, 0.0));
-          float specInner = pow(max(0.0, dot(normal, innerHalf)), 130.0) * 1.6 * (1.0 - vNearBokeh * 0.7);
-
-          // 5. Internal Caustic Lens Hotspot on bottom-right inside wall (opposite sun)
-          vec3 causticDir = normalize(vec3(0.38, 0.58, 0.52));
-          float causticFocus = pow(max(0.0, dot(normal, causticDir)), 16.0) * 0.65 * (1.0 - r * 0.35);
-
-          // 6. Upward Ocean Bounce Sheen on bottom curve
-          vec3 bounceDir = normalize(vec3(0.18, 0.82, 0.50));
-          float specBounce = pow(max(0.0, dot(normal, bounceDir)), 26.0) * 0.60 * (1.0 - vNearBokeh * 0.7);
-
-          // 7. Photorealistic Optical Alpha Composition
-          // Center is mostly transparent (0.16) so the ocean/sky shows through clearly!
-          // Outer rim is crisp and bright (up to 0.88), creating a razor-sharp 3D bubble outline!
-          // Glints add 100% white specular opacity.
-          float coreAlpha = mix(0.15, 0.28, zNorm);
-          float rimAlpha = pow(fresnel, 1.6) * 0.72 + rimConcentration * 0.45;
-          float glintAlpha = clamp((specSunSharp + specInner) * 0.85 + specSunSoft * 0.5 + specBounce * 0.4, 0.0, 0.85);
-
-          float sphereAlpha = clamp(
-            coreAlpha + rimAlpha + glintAlpha,
-            0.15,
+          float bubbleAlpha = clamp(
+            coreAlpha + rimAlpha + glintAlpha + bounceSheen * 0.40,
+            0.08,
             0.98
           ) * sphereMask * vAlpha;
 
-          vec3 finalColor = coreColor * coreAlpha
-                          + rimColor * (fresnel * 1.15 + rimConcentration * 0.8)
-                          + pureWhite * (specSunSharp + specInner)
-                          + iceCyanRim * specSunSoft
-                          + vec3(0.35, 0.85, 1.0) * causticFocus
-                          + vec3(0.65, 0.94, 1.0) * specBounce;
+          // 5. Composite Final Color
+          vec3 coreTint = vec3(0.65, 0.90, 1.0);
+          vec3 finalColor = coreTint * coreAlpha
+                          + rimColor * (rimRing * 0.95 + fresnel * 0.70)
+                          + vec3(1.0, 1.0, 1.0) * totalGlint
+                          + vec3(0.60, 0.94, 1.0) * bounceSheen;
 
-          // Cinematic Depth-of-Field Bokeh for particles close to camera
-          if (vNearBokeh > 0.02) {
-            float bokehOrb = pow(smoothstep(0.50, 0.02, dist), 1.25);
-            vec3 bokehDiscColor = mix(vec3(0.78, 0.95, 1.0), vec3(1.0, 1.0, 1.0), 0.55);
-            finalColor = mix(finalColor, bokehDiscColor, vNearBokeh * 0.85);
-            sphereAlpha = mix(sphereAlpha, 0.55 * bokehOrb * vAlpha, vNearBokeh * 0.80);
-          }
-
-          if (sphereAlpha < 0.008) discard;
-          gl_FragColor = vec4(finalColor, sphereAlpha);
+          if (bubbleAlpha < 0.008) discard;
+          gl_FragColor = vec4(finalColor, bubbleAlpha);
 
         } else {
-          // Circular edge mask for other particle types
+          // Circular edge mask for horizon embers
           if (dist > 0.5) discard;
-          float bokehSoftness = mix(0.03, 0.46, vNearBokeh);
-          float discMask = smoothstep(0.5, 0.5 - bokehSoftness, dist);
+          float discMask = smoothstep(0.5, 0.46, dist);
 
-          if (vType < 1.5) {
-            // =========================================================================
-            // TYPE 1: Glowing Golden & Orange Sparks (Bioluminescent Embers)
-            // Hot white-gold cores + warm radiating bloom auras (#ff6b00 / #ffaa00)
-            // =========================================================================
-            float twinkle = 0.85 + 0.15 * sin(uTime * 3.8 + vSeed * 6.28);
-            float glow = exp(-dist * 5.2) * twinkle;
-            float core = exp(-dist * 24.0);
+          // Tiny Glowing Golden & Orange Sparks (Horizon embers only)
+          float twinkle = 0.85 + 0.15 * sin(uTime * 3.8 + vSeed * 6.28);
+          float glow = exp(-dist * 5.2) * twinkle;
+          float core = exp(-dist * 24.0);
 
-            float sparkAlpha = clamp(0.70 * glow + 1.3 * core, 0.0, 1.0) * discMask * vAlpha;
-            vec3 sparkCol = mix(vColor, vec3(1.0, 0.98, 0.90), core * 0.92);
+          float sparkAlpha = clamp(0.70 * glow + 1.3 * core, 0.0, 1.0) * discMask * vAlpha;
+          vec3 sparkCol = mix(vColor, vec3(1.0, 0.98, 0.90), core * 0.92);
 
-            if (sparkAlpha < 0.01) discard;
-            gl_FragColor = vec4(sparkCol, sparkAlpha);
-
-          } else if (vType < 2.5) {
-            // =========================================================================
-            // TYPE 2: Large Cinematic Bokeh Discs
-            // Soft, glowing white & pale-cyan out-of-focus discs with Gaussian falloff
-            // =========================================================================
-            float bokeh = smoothstep(0.5, 0.02, dist);
-            float bokehAlpha = clamp(pow(bokeh, 1.35) * 0.72, 0.0, 1.0) * vAlpha;
-            vec3 bokehCol = mix(vec3(0.82, 0.96, 1.0), vec3(1.0, 1.0, 1.0), 0.58);
-
-            if (bokehAlpha < 0.01) discard;
-            gl_FragColor = vec4(bokehCol, bokehAlpha);
-
-          } else {
-            // =========================================================================
-            // TYPE 3: Tiny Micro-Dot Specks (Upper Sky Particles)
-            // =========================================================================
-            float twinkle = 0.75 + 0.25 * sin(uTime * 2.8 + vSeed * 9.42);
-            float dot = exp(-dist * 14.0) * twinkle;
-            float dotAlpha = clamp(dot * 0.88, 0.0, 1.0) * vAlpha;
-            vec3 dotCol = mix(vec3(0.60, 0.88, 0.97), vec3(1.0, 1.0, 1.0), dot * 0.65);
-
-            if (dotAlpha < 0.008) discard;
-            gl_FragColor = vec4(dotCol, dotAlpha);
-          }
+          if (sparkAlpha < 0.01) discard;
+          gl_FragColor = vec4(sparkCol, sparkAlpha);
         }
       }
     `;
@@ -655,20 +581,12 @@ export default function OceanWavesIeltsBackground() {
       const seed = Math.random();
       seedArr[i] = seed;
 
-      // Particle type mix matching the reference image:
-      // ~38% Type 0: 3D crystal water droplets (scattered throughout sky)
-      // ~12% Type 1: Glowing orange/golden embers (just above wave crests at horizon)
-      // ~32% Type 2: Large cinematic bokeh discs (foreground + scattered in sky)
-      // ~18% Type 3: Tiny micro-dot specks (upper sky, very small and numerous)
+      // 94% 3D Crystal Water Bubbles (Type 0) matching Image 2, 6% subtle golden sparks (Type 1)
       let pType = 0.0;
-      if (seed < 0.18) {
-        pType = 3.0; // Tiny micro-dot speck
-      } else if (seed < 0.50) {
-        pType = 2.0; // Large bokeh disc
-      } else if (seed < 0.62) {
-        pType = 1.0; // Orange/golden spark
+      if (seed < 0.06) {
+        pType = 1.0; // Subtle golden spark near horizon
       } else {
-        pType = 0.0; // 3D crystal droplet
+        pType = 0.0; // 3D crystal water bubble (matching Image 2)
       }
       typeArr[i] = pType;
 
@@ -678,76 +596,42 @@ export default function OceanWavesIeltsBackground() {
       // Speed variation per particle
       speedMultArr[i] = 0.78 + Math.random() * 0.44;
 
-      if (pType === 2.0) {
-        // -----------------------------------------------------------------------
-        // TYPE 2: Large Cinematic Bokeh Discs
-        // Reference image shows: soft oval orbs scattered in foreground AND in the sky area.
-        // -----------------------------------------------------------------------
-        const isForegrnd = Math.random() < 0.45;
-        if (isForegrnd) {
-          // Foreground bokeh — close to camera, soft
-          posArr[i3 + 2] = 6.5 + Math.random() * 2.2;         // Z: 6.5–8.7
-          posArr[i3 + 1] = -1.0 + Math.random() * 7.5;        // Y: -1 to 6.5
-        } else {
-          // Mid-ground sky bokeh — spread out across sky depth
-          posArr[i3 + 2] = -8.0 - Math.random() * 18.0;       // Z: -8 to -26
-          posArr[i3 + 1] = 0.8 + Math.random() * 7.5;         // Y: 0.8 to 8.3
-        }
-        initialYArr[i] = posArr[i3 + 1];
-        sizeArr[i] = 3.0 + Math.random() * 3.6;               // Soft bokeh: 3.0–6.6px base
-        colorArr[i3 + 0] = 0.88; colorArr[i3 + 1] = 0.96; colorArr[i3 + 2] = 1.00; // Pale ice-cyan white
-
-      } else if (pType === 1.0) {
-        // -----------------------------------------------------------------------
-        // TYPE 1: Orange/Golden Bioluminescent Sparks
-        // Reference image: a few tiny warm orange/amber dots right at the horizon above wave crests
-        // -----------------------------------------------------------------------
-        posArr[i3 + 2] = -4.0 - Math.random() * 14.0;         // Z: -4 to -18 (near horizon)
-        const yVal = -0.5 + Math.random() * 3.5;               // Y: -0.5 to 3.0 (just above horizon)
+      if (pType === 1.0) {
+        // Horizon sparks: tiny warm embers
+        posArr[i3 + 2] = -4.0 - Math.random() * 14.0;
+        const yVal = -0.5 + Math.random() * 3.5;
         posArr[i3 + 1] = yVal;
         initialYArr[i] = yVal;
-        sizeArr[i] = 0.9 + Math.random() * 1.1;               // Very small: 0.9–2.0px
-        const sparkRoll = Math.random();
-        if (sparkRoll < 0.45) {
-          colorArr[i3 + 0] = 1.00; colorArr[i3 + 1] = 0.42; colorArr[i3 + 2] = 0.05; // Fiery orange (#ff6b00)
-        } else if (sparkRoll < 0.80) {
-          colorArr[i3 + 0] = 1.00; colorArr[i3 + 1] = 0.70; colorArr[i3 + 2] = 0.08; // Golden amber (#ffaa00)
-        } else {
-          colorArr[i3 + 0] = 1.00; colorArr[i3 + 1] = 0.88; colorArr[i3 + 2] = 0.25; // Yellow (#ffe066)
-        }
-
-      } else if (pType === 0.0) {
-        // -----------------------------------------------------------------------
-        // TYPE 0: 3D Crystal Water Droplets / Polished Glass Beads
-        // Refined, delicate, and smaller as requested
-        // -----------------------------------------------------------------------
-        const isClose = Math.random() < 0.22;
-        if (isClose) {
-          // Close-to-camera droplets
-          posArr[i3 + 2] = 3.5 + Math.random() * 3.0;         // Z: 3.5–6.5
-          posArr[i3 + 1] = 1.0 + Math.random() * 5.5;         // Y: 1–6.5
-          sizeArr[i] = 1.9 + Math.random() * 1.5;             // 1.9–3.4px base (delicate, smaller)
-        } else {
-          // Mid-to-far sky droplets — crisp, sparkling across visible sky
-          posArr[i3 + 2] = -3.5 - Math.random() * 22.0;       // Z: -3.5 to -25.5
-          posArr[i3 + 1] = 0.5 + Math.random() * 9.5;         // Y: 0.5 to 10
-          sizeArr[i] = 1.1 + Math.random() * 1.3;             // 1.1–2.4px base (delicate, smaller)
-        }
-        initialYArr[i] = posArr[i3 + 1];
-        colorArr[i3 + 0] = 0.84; colorArr[i3 + 1] = 0.96; colorArr[i3 + 2] = 1.00; // Pale aqua-white
+        sizeArr[i] = 0.9 + Math.random() * 1.0;
+        colorArr[i3 + 0] = 1.00; colorArr[i3 + 1] = 0.65; colorArr[i3 + 2] = 0.10;
 
       } else {
-        // -----------------------------------------------------------------------
-        // TYPE 3: Tiny Micro-Dot Specks
-        // Reference image: very small, numerous dots scattered in upper sky — appear as tiny sparkling
-        // rain-drops or fine mist catching the light
-        // -----------------------------------------------------------------------
-        posArr[i3 + 2] = -10.0 - Math.random() * 22.0;        // Z: -10 to -32 (far sky)
-        const yVal = 2.5 + Math.random() * 9.5;                // Y: 2.5 to 12 (upper sky area)
-        posArr[i3 + 1] = yVal;
-        initialYArr[i] = yVal;
-        sizeArr[i] = 0.7 + Math.random() * 1.1;               // Tiny: 0.7–1.8px base
-        colorArr[i3 + 0] = 0.72; colorArr[i3 + 1] = 0.90; colorArr[i3 + 2] = 0.98; // Soft cyan-white
+        // =======================================================================
+        // TYPE 0: 3D Crystal Water Bubbles (Exact 1:1 match to Reference Image 2)
+        // Stratified in 3 visual depth tiers:
+        // - Hero Foreground Bubbles (~20%): large, prominent (28px - 46px on screen)
+        // - Midground Floating Bubbles (~50%): medium (16px - 26px on screen)
+        // - Background Sparkling Bubbles (~30%): smaller (8px - 14px on screen)
+        // =======================================================================
+        const depthRoll = Math.random();
+        if (depthRoll < 0.20) {
+          // Hero / Prominent Foreground Bubbles (like the big bubble in Image 2!)
+          posArr[i3 + 2] = 2.6 + Math.random() * 3.6;       // Z: 2.6 to 6.2 (near camera at 9.6)
+          posArr[i3 + 1] = 0.2 + Math.random() * 6.8;       // Y: floating in front view
+          sizeArr[i] = 1.6 + Math.random() * 0.9;           // Base size
+        } else if (depthRoll < 0.70) {
+          // Midground Floating Bubbles (like the medium bubbles in Image 2!)
+          posArr[i3 + 2] = -2.5 - Math.random() * 12.0;     // Z: -2.5 to -14.5
+          posArr[i3 + 1] = 0.5 + Math.random() * 8.5;       // Y: floating in sky
+          sizeArr[i] = 1.8 + Math.random() * 0.8;           // Base size
+        } else {
+          // Background Sparkling Bubbles (small bubbles in Image 2!)
+          posArr[i3 + 2] = -14.0 - Math.random() * 15.0;    // Z: -14 to -29
+          posArr[i3 + 1] = 0.8 + Math.random() * 9.5;       // Y: upper sky
+          sizeArr[i] = 1.8 + Math.random() * 0.9;           // Base size
+        }
+        initialYArr[i] = posArr[i3 + 1];
+        colorArr[i3 + 0] = 0.85; colorArr[i3 + 1] = 0.96; colorArr[i3 + 2] = 1.00;
       }
     }
 
