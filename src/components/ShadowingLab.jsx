@@ -21,7 +21,7 @@ import {
 } from 'lucide-react';
 import { isContentUnlocked } from '../utils/planConfig';
 
-export default function ShadowingLab({ onSaveNote, onIncrementShadowing, user, onOpenPlans }) {
+export default function ShadowingLab({ onSaveNote, onIncrementShadowing, user, onOpenPlans, onOpenFeatureLock }) {
   // Load custom clips from localStorage
   const [customClips, setCustomClips] = useState(() => {
     try {
@@ -476,8 +476,10 @@ export default function ShadowingLab({ onSaveNote, onIncrementShadowing, user, o
               key={c.id}
               onClick={() => {
                 if (!isUnlocked) {
-                  if (onOpenPlans) {
-                    onOpenPlans('Full Shadowing & Pronunciation Practice Library');
+                  if (onOpenFeatureLock) {
+                    onOpenFeatureLock('shadowing-library');
+                  } else if (onOpenPlans) {
+                    onOpenPlans('plus');
                   }
                   return;
                 }
@@ -498,6 +500,7 @@ export default function ShadowingLab({ onSaveNote, onIncrementShadowing, user, o
                 transition: 'all 0.2s ease',
                 position: 'relative'
               }}
+              aria-label={isUnlocked ? c.title : `${c.title} — Included in Plus and Pro`}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.25rem' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
@@ -505,8 +508,8 @@ export default function ShadowingLab({ onSaveNote, onIncrementShadowing, user, o
                     {c.isCustom ? 'Custom YouTube' : c.duration}
                   </span>
                   {!isUnlocked && (
-                    <span className="glass-badge" style={{ fontSize: '0.62rem', color: 'var(--accent-rose)', borderColor: 'rgba(244, 63, 94, 0.4)', display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
-                      <Lock size={10} /> Plus / Pro
+                    <span className="glass-badge" style={{ fontSize: '0.62rem', color: 'var(--accent-cyan)', borderColor: 'rgba(56, 189, 248, 0.4)', display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
+                      <Lock size={10} /> Included in Plus
                     </span>
                   )}
                 </div>

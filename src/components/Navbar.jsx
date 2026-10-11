@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import Logo from './Logo';
 import AiPartnerTrackingIcon from './AiPartnerTrackingIcon';
+import { useTranslation } from '../context/LanguageContext';
 
 export default function Navbar({ 
   activeTab, 
@@ -81,19 +82,20 @@ export default function Navbar({
     return diffDays > 0 ? diffDays : 0;
   };
 
+  const { t } = useTranslation();
   const daysLeft = calculateDaysLeft();
 
   // Streamlined, punchy labels so all sections fit stylishly without overlapping
   const navItems = [
-    { id: 'home', label: 'Home', icon: Home },
-    { id: 'mock-exam', label: 'Exam', icon: Award },
-    { id: 'analytics', label: 'Stats', icon: BarChart3 },
-    { id: 'part1', label: 'Part 1', icon: MessageSquare },
-    { id: 'master-stories', label: 'Part 2', icon: BookOpen },
-    { id: 'part3', label: 'Part 3', icon: Brain },
-    { id: 'speaking-studio', label: 'Studio', icon: Mic },
-    { id: 'shadowing', label: 'Shadow', icon: Headphones },
-    { id: 'notes', label: 'Revise', badgeCount: notesCount, icon: Bookmark },
+    { id: 'home', label: t('nav.home'), icon: Home },
+    { id: 'mock-exam', label: t('nav.exam'), icon: Award },
+    { id: 'analytics', label: t('nav.stats'), icon: BarChart3 },
+    { id: 'part1', label: t('nav.part1'), icon: MessageSquare },
+    { id: 'master-stories', label: t('nav.part2'), icon: BookOpen },
+    { id: 'part3', label: t('nav.part3'), icon: Brain },
+    { id: 'speaking-studio', label: t('nav.studio'), icon: Mic },
+    { id: 'shadowing', label: t('nav.shadow'), icon: Headphones },
+    { id: 'notes', label: t('nav.revise'), badgeCount: notesCount, icon: Bookmark },
   ];
 
   return (
@@ -268,7 +270,7 @@ export default function Navbar({
               minHeight: '38px',
               transition: 'all 0.22s cubic-bezier(0.16, 1, 0.3, 1)'
             }}
-            title="Practice live speaking with AI Partner up to 30 minutes"
+            title="Practice with IELTS AI Speaking Partner"
           >
             {/* Optical Top Specular Streak */}
             <span style={{ position: 'absolute', top: 0, left: '12%', right: '12%', height: '1.5px', background: 'linear-gradient(90deg, transparent, #ffffff 50%, transparent)', pointerEvents: 'none' }} />
@@ -401,66 +403,130 @@ export default function Navbar({
         </div>
       </div>
 
-      {/* Mobile Drawer */}
+      {/* Stylish Liquid Glass Left Side Drawer */}
       {mobileMenuOpen && (
-        <div 
-          style={{
-            background: 'rgba(11, 17, 32, 0.98)',
-            borderBottom: '1px solid var(--glass-border)',
-            padding: '1rem',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '0.5rem',
-            animation: 'fadeIn 0.2s ease-out'
-          }}
-        >
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const isActive = activeTab === item.id;
-            return (
+        <>
+          <div 
+            onClick={() => setMobileMenuOpen(false)}
+            style={{
+              position: 'fixed',
+              inset: 0,
+              background: 'rgba(9, 18, 36, 0.45)',
+              backdropFilter: 'blur(12px) saturate(180%)',
+              WebkitBackdropFilter: 'blur(12px) saturate(180%)',
+              zIndex: 998,
+              animation: 'fadeIn 0.25s ease-out'
+            }}
+            aria-hidden="true"
+          />
+          <aside
+            style={{
+              position: 'fixed',
+              top: 0,
+              left: 0,
+              bottom: 0,
+              width: '320px',
+              maxWidth: '85vw',
+              height: '100vh',
+              background: 'linear-gradient(145deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.72) 45%, rgba(240, 249, 255, 0.88) 100%)',
+              backdropFilter: 'blur(48px) saturate(220%) brightness(103%)',
+              WebkitBackdropFilter: 'blur(48px) saturate(220%) brightness(103%)',
+              borderRight: '1.5px solid rgba(255, 255, 255, 0.95)',
+              boxShadow: 'inset 2px 0 2px #fff, inset 0 2px 2px #fff, 16px 0 50px rgba(15, 23, 42, 0.18), 0 0 35px rgba(56, 189, 248, 0.2)',
+              zIndex: 999,
+              display: 'flex',
+              flexDirection: 'column',
+              overflowY: 'auto',
+              animation: 'fadeIn 0.25s ease-out'
+            }}
+          >
+            {/* Drawer Header */}
+            <div style={{
+              padding: '1.2rem 1.4rem 1rem',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              borderBottom: '1px solid rgba(226, 232, 240, 0.8)'
+            }}>
+              <Logo size="small" />
               <button
-                key={item.id}
-                onClick={() => {
-                  setActiveTab(item.id);
-                  setMobileMenuOpen(false);
-                }}
+                type="button"
+                onClick={() => setMobileMenuOpen(false)}
                 style={{
+                  width: '34px',
+                  height: '34px',
+                  borderRadius: '50%',
                   display: 'flex',
                   alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: '0.75rem',
-                  padding: '0.75rem 1rem',
-                  borderRadius: '0.75rem',
-                  border: isActive ? '1px solid var(--accent-cyan)' : '1px solid rgba(255,255,255,0.06)',
-                  background: isActive ? 'rgba(56, 189, 248, 0.15)' : 'rgba(255,255,255,0.02)',
-                  color: isActive ? '#fff' : 'var(--text-sub)',
+                  justifyContent: 'center',
+                  background: 'rgba(255, 255, 255, 0.8)',
+                  border: '1px solid rgba(255, 255, 255, 0.95)',
+                  color: '#334155',
                   cursor: 'pointer',
-                  textAlign: 'left'
+                  boxShadow: 'inset 0 1px 1px #fff, 0 2px 6px rgba(15, 23, 42, 0.06)'
                 }}
+                aria-label="Close Menu"
               >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                  <Icon size={18} color={isActive ? 'var(--accent-cyan)' : 'currentColor'} />
-                  <span>{item.label}</span>
-                </div>
-                {isActive && (
-                  <span 
+                <X size={18} />
+              </button>
+            </div>
+
+            {/* Nav Items */}
+            <div style={{ padding: '1rem', display: 'flex', flexDirection: 'column', gap: '0.45rem', flex: 1 }}>
+              {navItems.map((item) => {
+                const Icon = item.icon;
+                const isActive = activeTab === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => {
+                      setActiveTab(item.id);
+                      setMobileMenuOpen(false);
+                    }}
                     style={{
-                      fontSize: '0.62rem',
-                      fontWeight: 800,
-                      padding: '0.12rem 0.45rem',
-                      borderRadius: '99px',
-                      background: 'rgba(56, 189, 248, 0.25)',
-                      color: '#38bdf8',
-                      border: '1px solid rgba(56, 189, 248, 0.4)'
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: '0.75rem',
+                      padding: '0.75rem 1rem',
+                      borderRadius: '0.9rem',
+                      border: isActive ? '1.5px solid rgba(56, 189, 248, 0.6)' : '1px solid rgba(255, 255, 255, 0.8)',
+                      background: isActive 
+                        ? 'linear-gradient(135deg, rgba(224, 242, 254, 0.95) 0%, rgba(240, 249, 255, 0.98) 100%)' 
+                        : 'rgba(255, 255, 255, 0.45)',
+                      color: isActive ? '#0284c7' : '#1e293b',
+                      cursor: 'pointer',
+                      textAlign: 'left',
+                      boxShadow: isActive ? '0 4px 14px rgba(14, 165, 233, 0.14)' : 'inset 0 1px 1px rgba(255,255,255,0.7)',
+                      fontWeight: isActive ? 700 : 600,
+                      transition: 'all 0.2s cubic-bezier(0.16, 1, 0.3, 1)'
                     }}
                   >
-                    ACTIVE
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                      <Icon size={18} color={isActive ? '#0284c7' : '#64748b'} />
+                      <span>{item.label}</span>
+                    </div>
+                    {isActive && (
+                      <span 
+                        style={{
+                          fontSize: '0.62rem',
+                          fontWeight: 800,
+                          padding: '0.12rem 0.45rem',
+                          borderRadius: '99px',
+                          background: 'rgba(56, 189, 248, 0.2)',
+                          color: '#0284c7',
+                          border: '1px solid rgba(56, 189, 248, 0.4)'
+                        }}
+                      >
+                        ACTIVE
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </aside>
+        </>
       )}
 
       {/* Media queries & Natural gentle hover animation */}

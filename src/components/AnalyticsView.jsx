@@ -29,7 +29,8 @@ export default function AnalyticsView({
   onLaunchMockExam, 
   onLaunchStudio, 
   onOpenCertificate,
-  onOpenPlans
+  onOpenPlans,
+  onOpenFeatureLock,
 }) {
   const totalPracticed = practiceStats?.totalPracticed || 0;
   const rawBand = practiceStats?.latestBand;
@@ -562,9 +563,23 @@ Generated via Cishya IELTS Prep`;
             <span>Personalized Action Plan for Your Priority Weak Points</span>
           </h3>
           {!isPlusOrPro && (
-            <span className="glass-badge" style={{ fontSize: '0.68rem', borderColor: 'rgba(244, 63, 94, 0.4)', color: 'var(--accent-rose)', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-              <Lock size={10} /> Criterion Trends: Plus & Pro
-            </span>
+            <button
+              onClick={() => onOpenFeatureLock ? onOpenFeatureLock('criterion-trends') : onOpenPlans?.('plus')}
+              className="glass-badge"
+              style={{
+                fontSize: '0.68rem',
+                borderColor: 'rgba(56, 189, 248, 0.4)',
+                color: 'var(--accent-cyan)',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '4px',
+                background: 'rgba(56, 189, 248, 0.1)',
+                cursor: 'pointer'
+              }}
+              title="Criterion Trends & Recurring Weaknesses — Included in Plus and Pro"
+            >
+              <Lock size={10} /> Included in Plus
+            </button>
           )}
         </div>
         
@@ -600,9 +615,23 @@ Generated via Cishya IELTS Prep`;
             </h3>
           </div>
           {!isPro ? (
-            <span className="glass-badge" style={{ fontSize: '0.68rem', borderColor: 'rgba(168, 85, 247, 0.4)', color: 'var(--accent-purple)', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-              <Lock size={11} /> Pro Tier Exclusive
-            </span>
+            <button
+              onClick={() => onOpenFeatureLock ? onOpenFeatureLock('attempt-comparisons') : onOpenPlans?.('pro')}
+              className="glass-badge"
+              style={{
+                fontSize: '0.68rem',
+                borderColor: 'rgba(168, 85, 247, 0.4)',
+                color: 'var(--accent-purple)',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '4px',
+                background: 'rgba(168, 85, 247, 0.1)',
+                cursor: 'pointer'
+              }}
+              title="Comparisons Across Assessed Attempts — Included in Pro"
+            >
+              <Lock size={11} /> Included in Pro
+            </button>
           ) : (
             <span className="glass-badge" style={{ fontSize: '0.68rem', borderColor: 'rgba(52, 211, 153, 0.4)', color: 'var(--accent-emerald)' }}>
               Active Pro Comparison
@@ -616,12 +645,12 @@ Generated via Cishya IELTS Prep`;
               Side-by-side attempt comparisons track speech rate, vocabulary diversity, and criterion movement across consecutive attempts.
             </p>
             <button
-              onClick={() => onOpenPlans?.('Comparisons Across Assessed Attempts')}
+              onClick={() => onOpenFeatureLock ? onOpenFeatureLock('attempt-comparisons') : onOpenPlans?.('pro')}
               className="glass-button"
               style={{ padding: '0.55rem 1.25rem', fontSize: '0.8rem', color: 'var(--accent-purple)', borderColor: 'var(--accent-purple)' }}
             >
               <Lock size={13} />
-              <span>Upgrade to Pro to Compare Attempts</span>
+              <span>Included in Pro · View Details</span>
             </button>
           </div>
         ) : historyList.length < 2 ? (
@@ -656,9 +685,23 @@ Generated via Cishya IELTS Prep`;
             </h3>
           </div>
           {!isPro ? (
-            <span className="glass-badge" style={{ fontSize: '0.68rem', borderColor: 'rgba(168, 85, 247, 0.4)', color: 'var(--accent-purple)', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-              <Lock size={11} /> Pro Tier Exclusive
-            </span>
+            <button
+              onClick={() => onOpenFeatureLock ? onOpenFeatureLock('teacher-summaries') : onOpenPlans?.('pro')}
+              className="glass-badge"
+              style={{
+                fontSize: '0.68rem',
+                borderColor: 'rgba(168, 85, 247, 0.4)',
+                color: 'var(--accent-purple)',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '4px',
+                background: 'rgba(168, 85, 247, 0.1)',
+                cursor: 'pointer'
+              }}
+              title="Teacher Progress Summaries & Study Planning — Included in Pro"
+            >
+              <Lock size={11} /> Included in Pro
+            </button>
           ) : (
             <span className="glass-badge" style={{ fontSize: '0.68rem', borderColor: 'rgba(52, 211, 153, 0.4)', color: 'var(--accent-emerald)' }}>
               Active Pro Tool
@@ -672,12 +715,12 @@ Generated via Cishya IELTS Prep`;
               Export one-click structured progress reports ready to share directly with your speaking teacher or IELTS coach, complete with test-day pacing.
             </p>
             <button
-              onClick={() => onOpenPlans?.('Teacher Progress Summaries & Study Planning')}
+              onClick={() => onOpenFeatureLock ? onOpenFeatureLock('teacher-summaries') : onOpenPlans?.('pro')}
               className="glass-button"
               style={{ padding: '0.55rem 1.25rem', fontSize: '0.8rem', color: 'var(--accent-cyan)', borderColor: 'var(--accent-cyan)' }}
             >
               <Lock size={13} />
-              <span>Upgrade to Pro for Teacher Summaries</span>
+              <span>Included in Pro · View Details</span>
             </button>
           </div>
         ) : (

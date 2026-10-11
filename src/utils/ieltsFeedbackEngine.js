@@ -649,7 +649,74 @@ function analyzeVocabulary(lowerText, tokens) {
   return { advancedWordsFound: found, ttr };
 }
 
-function analyzeGrammar(text) {
+export function getLocalizedGrammarExplanation(explanation, language = 'en') {
+  if (language !== 'uz' || !explanation) return explanation;
+
+  const lower = explanation.toLowerCase();
+  if (lower.includes('subject-verb agreement')) {
+    if (lower.includes('"people" is plural')) return 'Ega-kesim mosligi: "people" ko‘plikda, "people are" yoki "people were" dan foydalaning';
+    if (lower.includes('"children" is plural')) return 'Ega-kesim mosligi: "children" ko‘plikda, "children are/were" dan foydalaning';
+    if (lower.includes('"women"') || lower.includes('"men"')) return 'Ega-kesim mosligi: ko‘plik shaklida "are/were" dan foydalaning';
+    if (lower.includes('everyone') || lower.includes('everybody') || lower.includes('someone') || lower.includes('nobody')) {
+      return 'Ega-kesim mosligi: "everyone/everybody" birlik hisoblanadi ("is/was")';
+    }
+    if (lower.includes('there are many')) return 'Ega-kesim mosligi: ko‘plik otlar bilan "there are many" dan foydalaning';
+    if (lower.includes('3rd-person') || lower.includes('3rd person')) {
+      return 'Ega-kesim mosligi: 3-shaxs birlik fe’liga -s/-es qo‘shing (masalan, "he likes", "she has")';
+    }
+    if (lower.includes("he doesn't")) return 'Ega-kesim mosligi: "he doesn\'t" shaklidan foydalaning';
+    if (lower.includes("she doesn't")) return 'Ega-kesim mosligi: "she doesn\'t" shaklidan foydalaning';
+    if (lower.includes("it doesn't")) return 'Ega-kesim mosligi: "it doesn\'t" shaklidan foydalaning';
+    if (lower.includes('they were')) return 'Ega-kesim mosligi: "they were" shaklidan foydalaning';
+    if (lower.includes('we were')) return 'Ega-kesim mosligi: "we were" shaklidan foydalaning';
+    if (lower.includes('you were')) return 'Ega-kesim mosligi: "you were" shaklidan foydalaning';
+    return 'Ega-kesim mosligi: to‘g‘ri fe’l shaklidan foydalaning';
+  }
+
+  if (lower.includes('past tense required') || lower.includes('simple past')) {
+    return 'O‘tgan zamon talab qilinadi: o‘tgan vaqt ko‘rsatkichlari bilan Past Simple shaklidan foydalaning';
+  }
+  if (lower.includes('present perfect')) {
+    return 'Zamon xatosi: aniq o‘tgan vaqt bilan Present Perfect emas, Past Simple qo‘llang';
+  }
+  if (lower.includes('irregular past tense')) {
+    return 'Noto‘g‘ri fe’l shakli: fe’lning to‘g‘ri o‘tgan zamon shaklini qo‘llang';
+  }
+  if (lower.includes('did + bare infinitive') || lower.includes("didn't + bare infinitive")) {
+    return '"did/didn\'t" dan keyin fe’lning asosiy bosh shaklidan (infinitive) foydalaning';
+  }
+  if (lower.includes('past participle') || lower.includes('participle misuse')) {
+    return 'Sifatdosh (Past Participle) xatosi: fe’lning to‘g‘ri 3-shaklini ishlating';
+  }
+  if (lower.includes('stative verb')) {
+    return 'Holat fe’li (Stative verb): fe’l sifatida bevosita qo‘llang ("I agree", "it depends")';
+  }
+  if (lower.includes('preposition collocation') || lower.includes('preposition required')) {
+    return 'Predlog va bog‘lanish: ingliz tilidagi to‘g‘ri predlogdan foydalaning';
+  }
+  if (lower.includes('transitive verb')) {
+    return 'Tranzitiv fe’l: "discuss" dan keyin "about" ishlatilmaydi';
+  }
+  if (lower.includes('idiomatic connective')) {
+    return 'Bog‘lovchi ibora: "on the other hand" shaklidan foydalaning';
+  }
+  if (lower.includes('collocation error')) {
+    return 'Kollokatsiya xatosi: "in my opinion" yoki "from my perspective" deb ayting';
+  }
+  if (lower.includes('uncountable')) {
+    return 'Sanalmaydigan ot: ko‘plik qo‘shimchasini olmaydi';
+  }
+  if (lower.includes('double comparative')) {
+    return 'Qo‘shaloq qiyosiy daraja xatosi: "more" qo‘shilmaydi, shunchaki qiyosiy shaklni ishlating';
+  }
+  if (lower.includes('gerund')) {
+    return 'Gerund xatosi: fe’ldan so‘ng -ing shaklidan foydalaning';
+  }
+
+  return explanation;
+}
+
+function analyzeGrammar(text, language = 'en') {
   const advancedFound = [];
   for (const item of ADVANCED_COMPLEX_STRUCTURES) {
     if (item.regex.test(text)) {
@@ -679,17 +746,19 @@ function analyzeGrammar(text) {
       } else if (!suggestedCorrection) {
         corrected = explanation.split(':').slice(-1)[0]?.trim() || match[0];
       }
+      const localizedExplanation = getLocalizedGrammarExplanation(explanation, language);
       errorDetails.push({
         match: match[0],
         severity,
         explanation,
+        localizedExplanation,
         corrected,
       });
       corrections.push({
         type: 'grammar',
         original: match[0],
         corrected,
-        explanation,
+        explanation: localizedExplanation,
         severity: severity === 2 ? 'major' : 'minor',
       });
       if (globalRe.lastIndex === match.index) globalRe.lastIndex++;
@@ -730,7 +799,9 @@ function detectLanguage(tokens, text) {
     'menga', 'senga', 'unga', 'bizga', 'sizga', 'ularga',
     'yaxshi', 'yomon', 'boladi', 'boldi', 'bolgan', 'bormi', 'yoq',
     'chunki', 'shuning', 'rahmat', 'qayerda', 'qachon', 'ozbekcha',
-    'gapiraman', 'ishlayman', 'oqiyman', 'dostim', 'oilam', 'yashayman'
+    'gapiraman', 'ishlayman', 'oqiyman', 'dostim', 'oilam', 'yashayman',
+    'bugun', 'kecha', 'ertalab', 'bilan', 'uchrashdim', 'bordim', 'keldik',
+    'qildim', 'tayyorgarlik', 'imtihonga', 'imtihon', 'kerak', 'emas', 'haqida'
   ];
 
   let unambiguousUzbekCount = 0;
@@ -931,7 +1002,9 @@ function scoreGRA({
 // MAIN EXPORT: analyzeIELTSSpeech
 // ─────────────────────────────────────────────────────────────────────────────
 
-export function analyzeIELTSSpeech(transcript, durationSeconds, section, topicTitle, questionText = '') {
+export function analyzeIELTSSpeech(transcript, durationSeconds, section, topicTitle, questionText = '', options = {}) {
+  const language = (options && options.language) || (typeof window !== 'undefined' && localStorage.getItem('cishya_language')) || 'en';
+  const isUzbek = language === 'uz';
   const text = (transcript || '').trim();
   const tokens = tokenize(text);
   const wordCount = tokens.length;
@@ -1010,7 +1083,7 @@ export function analyzeIELTSSpeech(transcript, durationSeconds, section, topicTi
   const { fillerCount, fillerRate, fillerExamples, detectedFillers } = analyzeFillers(lowerText, tokens);
   const { discourseMarkersFound, categoriesFound } = analyzeDiscourseMarkers(lowerText);
   const { advancedWordsFound, ttr } = analyzeVocabulary(lowerText, tokens);
-  const { advancedStructuresFound, basicStructuresFound, complexStructuresFound, corrections, errorDetails } = analyzeGrammar(text);
+  const { advancedStructuresFound, basicStructuresFound, complexStructuresFound, corrections, errorDetails } = analyzeGrammar(text, language);
 
   // TOPIC RELEVANCE EVALUATION
   const topicRelevance = evaluateTopicRelevance(text, topicTitle, questionText);
@@ -1245,53 +1318,55 @@ export function analyzeIELTSSpeech(transcript, durationSeconds, section, topicTi
     criterionFeedback: {
       fc: {
         score: fcBand ? fcBand.toFixed(1) : '—',
-        label: 'Fluency & Coherence',
+        label: isUzbek ? 'Ravonlik va izchillik (FC)' : 'Fluency & Coherence',
         color: getBandColor(fcBand),
         bandLabel: getBandLabel(fcBand),
         summary: getFCSummary(fcBand, topicRelevance),
         positives: fcStrengths,
         negatives: fcLimitations,
         whatPreventsHigher: topicRelevance.status === 'off_topic'
-          ? 'Must answer the prompt question directly. An off-topic response cannot achieve Band 6.0+.'
+          ? (isUzbek ? 'Savolga bevosita javob bering. Mavzudan tashqari javob Band 6.0+ ololmaydi.' : 'Must answer the prompt question directly. An off-topic response cannot achieve Band 6.0+.')
           : fcBand < 7.0
-          ? 'Reduce filler pauses, maintain a steady 110-155 WPM pace, and link clauses with varied discourse markers.'
+          ? (isUzbek ? 'Pauzalarni kamaytiring, 110-155 WPM tezlikda gapiring va turli bog‘lovchilardan foydalaning.' : 'Reduce filler pauses, maintain a steady 110-155 WPM pace, and link clauses with varied discourse markers.')
           : null,
       },
       lr: {
         score: lrBand ? lrBand.toFixed(1) : '—',
-        label: 'Lexical Resource',
+        label: isUzbek ? 'Lug‘at boyligi (LR)' : 'Lexical Resource',
         color: getBandColor(lrBand),
         bandLabel: getBandLabel(lrBand),
         summary: getLRSummary(lrBand, topicRelevance),
         positives: lrStrengths,
         negatives: lrLimitations,
         whatPreventsHigher: topicRelevance.status === 'off_topic'
-          ? 'Must use vocabulary that is relevant and specific to the question asked.'
+          ? (isUzbek ? 'Savolga xos va tegishli so‘zlarni qo‘llang.' : 'Must use vocabulary that is relevant and specific to the question asked.')
           : lrBand < 7.0
-          ? 'Incorporate less common topic-specific vocabulary, idiomatic collocations, and paraphrase core ideas.'
+          ? (isUzbek ? 'Kamroq uchraydigan mavzuga oid so‘zlar va iboralardan foydalaning.' : 'Incorporate less common topic-specific vocabulary, idiomatic collocations, and paraphrase core ideas.')
           : null,
       },
       gra: {
         score: graBand ? graBand.toFixed(1) : '—',
-        label: 'Grammatical Range & Accuracy',
+        label: isUzbek ? 'Grammatik doira va aniqlik (GRA)' : 'Grammatical Range & Accuracy',
         color: getBandColor(graBand),
         bandLabel: getBandLabel(graBand),
         summary: getGRASummary(graBand),
         positives: graStrengths,
         negatives: graLimitations,
         whatPreventsHigher: graBand < 7.0
-          ? 'Incorporate more complex sentence structures (conditionals, relative clauses, concessive conjunctions) with zero basic agreement errors.'
+          ? (isUzbek ? 'Murakkab gap tuzilmalarini (shart, nisbiy, ergash gaplar) xatosiz qo‘llang.' : 'Incorporate more complex sentence structures (conditionals, relative clauses, concessive conjunctions) with zero basic agreement errors.')
           : null,
       },
       pr: {
         score: '—',
-        label: 'Pronunciation',
+        label: isUzbek ? 'Talaffuz (PR)' : 'Pronunciation',
         color: 'var(--accent-amber)',
-        bandLabel: 'Not Assessed',
-        summary: 'Pronunciation cannot be assessed from transcript text. Audio acoustic analysis is required.',
+        bandLabel: isUzbek ? 'Baholanmadi' : 'Not Assessed',
+        summary: isUzbek
+          ? 'Talaffuz matnli transkriptdan baholanmaydi. Audio akustik tahlil talab qilinadi.'
+          : 'Pronunciation cannot be assessed from transcript text. Audio acoustic analysis is required.',
         positives: [],
-        negatives: ['Pronunciation assessment requires acoustic audio analysis. This criterion is omitted from text-only evaluation.'],
-        whatPreventsHigher: 'Record audio to receive pronunciation assessment.',
+        negatives: [isUzbek ? 'Talaffuzni baholash uchun audio akustik tahlil kerak. Ushbu mezon matnli tahlildan chiqarilgan.' : 'Pronunciation assessment requires acoustic audio analysis. This criterion is omitted from text-only evaluation.'],
+        whatPreventsHigher: isUzbek ? 'Talaffuz bahosini olish uchun audioni yozib oling.' : 'Record audio to receive pronunciation assessment.',
       },
     },
     goodPoints,
@@ -1305,7 +1380,10 @@ export function analyzeIELTSSpeech(transcript, durationSeconds, section, topicTi
 // AGGREGATOR EXPORT: aggregateMockExamScore
 // ─────────────────────────────────────────────────────────────────────────────
 
-export function aggregateMockExamScore(parts) {
+export function aggregateMockExamScore(parts, options = {}) {
+  const language = (options && options.language) || (typeof window !== 'undefined' && localStorage.getItem('cishya_language')) || 'en';
+  const isUzbek = language === 'uz';
+
   if (!Array.isArray(parts) || parts.length === 0) {
     return {
       sessionComplete: false,
@@ -1328,7 +1406,7 @@ export function aggregateMockExamScore(parts) {
       if (p.criterionFeedback && p.scores) {
         return p;
       }
-      return analyzeIELTSSpeech(p.transcript, p.durationSeconds, p.section, p.topicTitle, p.questionText || p.question || '');
+      return analyzeIELTSSpeech(p.transcript, p.durationSeconds, p.section, p.topicTitle, p.questionText || p.question || '', { language });
     })
     .filter((r) => r.hasTranscript && r.assessmentStatus !== 'cannot_assess');
 
@@ -1435,7 +1513,7 @@ export function aggregateMockExamScore(parts) {
     criterionFeedback: {
       fc: {
         score: snappedFC ? snappedFC.toFixed(1) : '—',
-        label: 'Fluency & Coherence',
+        label: isUzbek ? 'Ravonlik va izchillik (FC)' : 'Fluency & Coherence',
         color: getBandColor(snappedFC),
         bandLabel: getBandLabel(snappedFC),
         summary: getFCSummary(snappedFC, aggregateTopicRelevance),
@@ -1445,7 +1523,7 @@ export function aggregateMockExamScore(parts) {
       },
       lr: {
         score: snappedLR ? snappedLR.toFixed(1) : '—',
-        label: 'Lexical Resource',
+        label: isUzbek ? 'Lug‘at boyligi (LR)' : 'Lexical Resource',
         color: getBandColor(snappedLR),
         bandLabel: getBandLabel(snappedLR),
         summary: getLRSummary(snappedLR, aggregateTopicRelevance),
@@ -1455,7 +1533,7 @@ export function aggregateMockExamScore(parts) {
       },
       gra: {
         score: snappedGRA ? snappedGRA.toFixed(1) : '—',
-        label: 'Grammatical Range & Accuracy',
+        label: isUzbek ? 'Grammatik doira va aniqlik (GRA)' : 'Grammatical Range & Accuracy',
         color: getBandColor(snappedGRA),
         bandLabel: getBandLabel(snappedGRA),
         summary: getGRASummary(snappedGRA),
@@ -1465,10 +1543,10 @@ export function aggregateMockExamScore(parts) {
       },
       pr: {
         score: snappedPR ? snappedPR.toFixed(1) : '—',
-        label: 'Pronunciation',
+        label: isUzbek ? 'Talaffuz (PR)' : 'Pronunciation',
         color: getBandColor(snappedPR),
-        bandLabel: snappedPR ? getBandLabel(snappedPR) : 'Not Assessed',
-        summary: snappedPR ? getPRSummary(snappedPR) : 'Pronunciation cannot be assessed from transcript text. Audio analysis is required.',
+        bandLabel: snappedPR ? getBandLabel(snappedPR) : (isUzbek ? 'Baholanmadi' : 'Not Assessed'),
+        summary: snappedPR ? getPRSummary(snappedPR) : (isUzbek ? 'Talaffuz matnli transkriptdan baholanmaydi. Audio tahlil talab qilinadi.' : 'Pronunciation cannot be assessed from transcript text. Audio analysis is required.'),
         positives: Array.from(new Set(evaluatedParts.flatMap(r => r.criterionFeedback?.pr?.positives || []))).slice(0, 3),
         negatives: Array.from(new Set(evaluatedParts.flatMap(r => r.criterionFeedback?.pr?.negatives || []))).slice(0, 3),
         whatPreventsHigher: snappedPR < 7.0 ? 'Refine sentence stress rhythm and expressive intonation modulation.' : null,

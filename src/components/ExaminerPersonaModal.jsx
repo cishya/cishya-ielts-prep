@@ -88,6 +88,7 @@ export default function ExaminerPersonaModal({
   onShowToast,
   user,
   onOpenPlans,
+  onOpenFeatureLock,
 }) {
   const [selectedId, setSelectedId] = useState(activePersonaId || 'evelyn');
   const [playingVoiceId, setPlayingVoiceId] = useState(null);
@@ -320,18 +321,22 @@ export default function ExaminerPersonaModal({
                       </button>
                     ) : (
                       <button
+                        type="button"
                         onClick={() => {
-                          if (onOpenPlans) {
-                            onOpenPlans('All Available Examiner Personalities');
+                          if (onOpenFeatureLock) {
+                            onOpenFeatureLock('examiner-personalities');
+                          } else if (onOpenPlans) {
+                            onOpenPlans('plus');
                           } else if (onShowToast) {
                             onShowToast('🔒 All examiner personalities are included in Plus and Pro.');
                           }
                         }}
                         className="glass-button"
-                        style={{ flex: 1, padding: '0.45rem', fontSize: '0.75rem', borderColor: 'rgba(244, 63, 94, 0.4)', color: 'var(--accent-rose)' }}
+                        style={{ flex: 1, padding: '0.45rem', fontSize: '0.75rem', borderColor: 'rgba(56, 189, 248, 0.4)', color: 'var(--accent-cyan)' }}
+                        aria-label={`Select ${p.name} — Included in Plus`}
                       >
                         <Lock size={13} />
-                        <span>Unlock with Plus</span>
+                        <span>Included in Plus</span>
                       </button>
                     )}
                   </div>

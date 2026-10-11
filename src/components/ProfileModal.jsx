@@ -1,6 +1,7 @@
-import React, { useState, useRef } from 'react';
-import { X, Save, LogOut, Palette, User, Mail, Shield, Calendar, Award, Check, Camera, KeyRound } from 'lucide-react';
+import React, { useState, useRef, useEffect } from 'react';
+import { X, Save, LogOut, Palette, User, Mail, Shield, Calendar, Award, Check, Camera, KeyRound, Languages, AlertCircle } from 'lucide-react';
 import { resetPassword } from '../firebase';
+import { useTranslation } from '../context/LanguageContext';
 
 const WEAK_POINTS_LIST = [
   { id: 'fluency', label: 'Fluency & Hesitation Pauses' },
@@ -30,21 +31,42 @@ export default function ProfileModal({
   onLogout,
   onOpenPlans
 }) {
-  if (!isOpen || !user) return null;
-
-  const [name, setName] = useState(user.name || '');
-  const [nickname, setNickname] = useState(user.nickname || user.name || '');
-  const [email, setEmail] = useState(user.email || '');
-  const [avatar, setAvatar] = useState(user.avatar || PRESET_AVATARS[0]);
-  const [targetScore, setTargetScore] = useState(user.targetScore || '7.5');
-  const [hasExamDate, setHasExamDate] = useState(!!user.examDate);
-  const [examDate, setExamDate] = useState(user.examDate || '');
-  const [weakPoints, setWeakPoints] = useState(user.weakPoints || ['fluency']);
+  const [name, setName] = useState(user?.name || '');
+  const [nickname, setNickname] = useState(user?.nickname || user?.name || '');
+  const [email, setEmail] = useState(user?.email || '');
+  const [avatar, setAvatar] = useState(user?.avatar || PRESET_AVATARS[0]);
+  const [targetScore, setTargetScore] = useState(user?.targetScore || '7.5');
+  const [hasExamDate, setHasExamDate] = useState(!!user?.examDate);
+  const [examDate, setExamDate] = useState(user?.examDate || '');
+  const [weakPoints, setWeakPoints] = useState(user?.weakPoints || ['fluency']);
+  const { t, language, setLanguage } = useTranslation();
+  const [currentLang, setCurrentLang] = useState(user?.language || language || 'en');
   const [savedSuccess, setSavedSuccess] = useState(false);
+  const [cloudError, setCloudError] = useState('');
   const [resetSent, setResetSent] = useState(false);
   const [resetError, setResetError] = useState('');
-
   const fileInputRef = useRef(null);
+
+  useEffect(() => {
+    if (user) {
+      setName(user.name || '');
+      setNickname(user.nickname || user.name || '');
+      setEmail(user.email || '');
+      setAvatar(user.avatar || PRESET_AVATARS[0]);
+      setTargetScore(user.targetScore || '7.5');
+      setHasExamDate(!!user.examDate);
+      setExamDate(user.examDate || '');
+      setWeakPoints(user.weakPoints || ['fluency']);
+      if (user.language) setCurrentLang(user.language);
+    }
+  }, [user]);
+
+  const handleLanguageChange = (langCode) => {
+    setCurrentLang(langCode);
+    setLanguage(langCode);
+  };
+
+  if (!isOpen || !user) return null;
 
   const themes = [
     { id: 'liquid-glass', label: 'Pure Liquid Glass ✨', preview: 'linear-gradient(135deg, #989898 0%, #7dd3fc 60%, #ffffff 100%)' },
@@ -89,8 +111,9 @@ export default function ProfileModal({
     }
   };
 
-  const handleSave = (e) => {
+  const handleSave = async (e) => {
     e.preventDefault();
+    setCloudError('');
     const { password: _p, ...cleanPrevUser } = user;
     const updated = {
       ...cleanPrevUser,
@@ -100,11 +123,16 @@ export default function ProfileModal({
       avatar,
       targetScore,
       examDate: hasExamDate ? examDate : null,
-      weakPoints
+      weakPoints,
+      language: currentLang,
     };
-    onUpdateUser(updated);
-    setSavedSuccess(true);
-    setTimeout(() => setSavedSuccess(false), 2500);
+    try {
+      await onUpdateUser(updated);
+      setSavedSuccess(true);
+      setTimeout(() => setSavedSuccess(false), 2500);
+    } catch (err) {
+      setCloudError(t('errors.cloudSyncFailed'));
+    }
   };
 
   return (
@@ -203,12 +231,12 @@ export default function ProfileModal({
               {nickname || name}
             </h2>
             <p style={{ fontSize: '0.82rem', color: '#475569', fontWeight: 600 }}>
-              {email || (user.isGuest ? 'Guest Practice Mode' : '')}
+              {email || (user.isGuest ? t('profile.guestMode') : '')}
             </p>
             
             {/* Quick avatar preset picker */}
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', marginTop: '0.5rem' }}>
-              <span style={{ fontSize: '0.72rem', color: '#64748b', fontWeight: 700 }}>Presets:</span>
+              <span style={{ fontSize: '0.72rem', color: '#64748b', fontWeight: 700 }}>{t('profile.presets')}</span>
               {PRESET_AVATARS.map((pr, i) => (
                 <img
                   key={i}
@@ -267,9 +295,59 @@ export default function ProfileModal({
                     textDecoration: 'underline'
                   }}
                 >
-                  {user?.plan === 'pro' ? 'Manage Plan' : '⚡ Upgrade Plan'}
+                  {user?.plan === 'pro' ? t('profile.managePlan') : t('profile.upgradePlan')}
                 </button>
               )}
+            </div>
+
+            {/* Quick Admin Tier Bypass in Profile */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', marginTop: '0.45rem', flexWrap: 'wrap' }}>
+              <span style={{ fontSize: '0.7rem', color: '#64748b', fontWeight: 800 }}>⚡ Bypass:</span>
+              {['free', 'plus', 'pro'].map((pId) => {
+                const isCurrent = (user?.plan || 'free') === pId;
+                return (
+                  <button
+                    key={pId}
+                    type="button"
+                    onClick={async () => {
+                      try {
+                        await fetch('/api/billing/admin-bypass', {
+                          method: 'POST',
+                          headers: { 'Content-Type': 'application/json' },
+                          body: JSON.stringify({
+                            planId: pId,
+                            uid: user?.uid || user?.id || (typeof localStorage !== 'undefined' ? JSON.parse(localStorage.getItem('cishya_auth_user') || '{}').uid : null) || 'guest_admin',
+                          }),
+                        });
+                        if (onUpdateUser) {
+                          onUpdateUser({ ...user, plan: pId });
+                        }
+                        setSavedSuccess(true);
+                        setTimeout(() => setSavedSuccess(false), 2000);
+                      } catch (err) {
+                        console.warn('Admin bypass error:', err);
+                        if (onUpdateUser) {
+                          onUpdateUser({ ...user, plan: pId });
+                        }
+                      }
+                    }}
+                    style={{
+                      fontSize: '0.68rem',
+                      fontWeight: 800,
+                      padding: '0.15rem 0.5rem',
+                      borderRadius: '9999px',
+                      border: isCurrent ? '1.5px solid #0284c7' : '1px solid rgba(0,0,0,0.1)',
+                      background: isCurrent ? '#0284c7' : 'rgba(255,255,255,0.7)',
+                      color: isCurrent ? '#fff' : '#475569',
+                      cursor: 'pointer',
+                      transition: 'all 0.15s ease'
+                    }}
+                    title={`Admin switch to ${pId.toUpperCase()}`}
+                  >
+                    {pId === 'free' ? 'Free' : pId === 'plus' ? 'Plus' : 'Pro'} {isCurrent ? '✓' : ''}
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>
@@ -289,17 +367,111 @@ export default function ProfileModal({
             fontSize: '0.85rem'
           }}>
             <Check size={16} />
-            <span>Profile and settings updated successfully!</span>
+            <span>{t('profile.updatedSuccess')}</span>
+          </div>
+        )}
+
+        {cloudError && (
+          <div style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '0.5rem',
+            padding: '0.75rem',
+            marginBottom: '1rem',
+            borderRadius: '0.75rem',
+            background: 'rgba(239, 68, 68, 0.15)',
+            border: '1.5px solid #ef4444',
+            color: '#b91c1c',
+            fontWeight: 700,
+            fontSize: '0.85rem'
+          }}>
+            <AlertCircle size={16} />
+            <span>{cloudError}</span>
           </div>
         )}
 
         <form onSubmit={handleSave} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
           
+          {/* Language / Til Selector */}
+          <div>
+            <label className="profile-section-title" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.86rem', fontWeight: 800, color: '#090d16', marginBottom: '0.45rem' }}>
+              <Languages size={16} color="#0284c7" />
+              <span>{t('profile.languageTitle')}</span>
+            </label>
+
+            {/* IELTS Scope Boundary Explanation */}
+            <div style={{
+              padding: '0.65rem 0.85rem',
+              borderRadius: '0.75rem',
+              background: 'rgba(56, 189, 248, 0.1)',
+              border: '1.5px solid rgba(56, 189, 248, 0.35)',
+              fontSize: '0.78rem',
+              color: '#0369a1',
+              fontWeight: 600,
+              lineHeight: 1.45,
+              marginBottom: '0.65rem'
+            }}>
+              {t('profile.languageNotice')}
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.6rem' }}>
+              {[
+                { code: 'en', label: 'English — en', flag: '🇬🇧' },
+                { code: 'uz', label: 'O‘zbekcha — uz', flag: '🇺🇿' }
+              ].map((lang) => {
+                const isSelected = currentLang === lang.code;
+                return (
+                  <button
+                    key={lang.code}
+                    type="button"
+                    onClick={() => handleLanguageChange(lang.code)}
+                    className={`profile-theme-card ${isSelected ? 'selected' : ''}`}
+                    style={{
+                      padding: '0.75rem 0.85rem',
+                      borderRadius: '0.85rem',
+                      border: isSelected ? '2px solid #0284c7' : '1.5px solid rgba(255, 255, 255, 0.85)',
+                      background: isSelected 
+                        ? 'linear-gradient(135deg, rgba(255, 255, 255, 0.98), rgba(224, 242, 254, 0.9))' 
+                        : 'rgba(255, 255, 255, 0.55)',
+                      boxShadow: isSelected 
+                        ? '0 4px 16px rgba(2, 132, 199, 0.25), inset 0 1px 2px #fff' 
+                        : 'inset 0 1px 1.5px #ffffff, 0 2px 6px rgba(0, 0, 0, 0.04)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      cursor: 'pointer',
+                      transition: 'all 0.2s cubic-bezier(0.16, 1, 0.3, 1)'
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                      <span style={{ fontSize: '1.1rem' }}>{lang.flag}</span>
+                      <span style={{ fontSize: '0.82rem', color: isSelected ? '#0284c7' : '#090d16', fontWeight: isSelected ? 800 : 700 }}>
+                        {lang.label}
+                      </span>
+                    </div>
+                    <div style={{
+                      width: '16px',
+                      height: '16px',
+                      borderRadius: '50%',
+                      border: isSelected ? '1.5px solid #0284c7' : '1.5px solid rgba(0,0,0,0.25)',
+                      background: isSelected ? '#0284c7' : 'transparent',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center'
+                    }}>
+                      {isSelected && <Check size={11} color="#ffffff" />}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
           {/* Theme Selector */}
           <div>
             <label className="profile-section-title" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.86rem', fontWeight: 800, color: '#090d16', marginBottom: '0.65rem' }}>
               <Palette size={16} color="#0284c7" />
-              <span>App Theme Style</span>
+              <span>{t('profile.themeTitle')}</span>
             </label>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(95px, 1fr))', gap: '0.5rem' }}>
               {themes.map((th) => {
@@ -350,7 +522,7 @@ export default function ProfileModal({
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
               <label className="profile-section-title" style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontSize: '0.85rem', fontWeight: 800, color: '#090d16' }}>
                 <Calendar size={15} color="#e11d48" />
-                <span>Test Date Management</span>
+                <span>{t('profile.testDateTitle')}</span>
               </label>
               <label style={{ fontSize: '0.75rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '0.35rem', cursor: 'pointer', color: '#0284c7' }}>
                 <input 
@@ -358,7 +530,7 @@ export default function ProfileModal({
                   checked={hasExamDate} 
                   onChange={(e) => setHasExamDate(e.target.checked)} 
                 />
-                <span>{hasExamDate ? 'Date Booked' : 'Not Booked Yet'}</span>
+                <span>{hasExamDate ? t('profile.dateBooked') : t('profile.notBookedYet')}</span>
               </label>
             </div>
 
@@ -381,7 +553,7 @@ export default function ProfileModal({
               </div>
             ) : (
               <div style={{ padding: '0.65rem 0.85rem', borderRadius: '0.75rem', background: 'rgba(251, 191, 36, 0.15)', border: '1.5px solid rgba(245, 158, 11, 0.45)', fontSize: '0.78rem', color: '#92400e', fontWeight: 600 }}>
-                Exam date will be displayed as <strong>"Date: Not Set"</strong> on the main screen until you choose a date.
+                {t('profile.dateNotSetNotice')}
               </div>
             )}
           </div>
@@ -390,7 +562,7 @@ export default function ProfileModal({
           <div className="profile-divider" style={{ borderTop: '1.5px solid rgba(255, 255, 255, 0.7)', paddingTop: '1.1rem' }}>
             <div style={{ marginBottom: '1rem' }}>
               <label className="profile-section-title" style={{ display: 'block', fontSize: '0.82rem', fontWeight: 800, color: '#090d16', marginBottom: '0.35rem' }}>
-                Target Band Score
+                {t('profile.targetScoreTitle')}
               </label>
               <select
                 className="glass-input"
@@ -414,7 +586,7 @@ export default function ProfileModal({
 
             <div>
               <label className="profile-section-title" style={{ display: 'block', fontSize: '0.82rem', fontWeight: 800, color: '#090d16', marginBottom: '0.45rem' }}>
-                Your Weak Points
+                {t('profile.weakPointsTitle')}
               </label>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem' }}>
                 {WEAK_POINTS_LIST.map((wp) => {
@@ -471,12 +643,12 @@ export default function ProfileModal({
           <div className="profile-divider" style={{ borderTop: '1.5px solid rgba(255, 255, 255, 0.7)', paddingTop: '1.1rem' }}>
             <h4 className="profile-section-title" style={{ fontSize: '0.86rem', fontWeight: 800, marginBottom: '0.75rem', color: '#090d16', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
               <Shield size={16} color="#0284c7" />
-              <span>Account Identity & Security</span>
+              <span>{t('profile.accountTitle')}</span>
             </h4>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
               <div>
                 <label style={{ display: 'block', fontSize: '0.76rem', color: '#475569', fontWeight: 700, marginBottom: '0.3rem' }}>
-                  Preferred Name
+                  {t('profile.preferredName')}
                 </label>
                 <input
                   type="text"
@@ -495,7 +667,7 @@ export default function ProfileModal({
               </div>
               <div>
                 <label style={{ display: 'block', fontSize: '0.76rem', color: '#475569', fontWeight: 700, marginBottom: '0.3rem' }}>
-                  Email Address
+                  {t('profile.emailAddress')}
                 </label>
                 <input
                   type="email"
@@ -529,12 +701,12 @@ export default function ProfileModal({
             }}>
               <div>
                 <div style={{ fontSize: '0.76rem', fontWeight: 800, color: '#1e293b' }}>
-                  {user.authMethod === 'google' ? 'Google Account Connected' : (user.isGuest ? 'Guest Access' : 'Firebase Email Account')}
+                  {user.authMethod === 'google' ? t('profile.googleConnected') : (user.isGuest ? t('profile.guestAccess') : t('profile.emailAccount'))}
                 </div>
                 <div style={{ fontSize: '0.72rem', color: '#64748b' }}>
                   {user.authMethod === 'google' 
-                    ? 'Security is managed by Google OAuth.' 
-                    : (user.isGuest ? 'Temporary guest session with limited drills.' : 'Passwords are securely verified by Firebase Auth.')}
+                    ? t('profile.googleSecurity') 
+                    : (user.isGuest ? t('profile.guestNotice') : t('profile.emailSecurity'))}
                 </div>
               </div>
 
@@ -557,14 +729,14 @@ export default function ProfileModal({
                   }}
                 >
                   <KeyRound size={13} />
-                  <span>Send Password Reset Link</span>
+                  <span>{t('profile.sendResetLink')}</span>
                 </button>
               )}
             </div>
 
             {resetSent && (
               <div style={{ marginTop: '0.5rem', color: '#059669', fontSize: '0.75rem', fontWeight: 700 }}>
-                ✓ Password reset link sent to your email.
+                {t('profile.resetSent')}
               </div>
             )}
             {resetError && (
@@ -596,7 +768,7 @@ export default function ProfileModal({
               }}
             >
               <Save size={16} />
-              <span>Save Profile & Preferences</span>
+              <span>{t('profile.saveButton')}</span>
             </button>
             <button
               type="button"
@@ -618,7 +790,7 @@ export default function ProfileModal({
               }}
             >
               <LogOut size={16} />
-              <span>Log Out</span>
+              <span>{t('profile.logoutButton')}</span>
             </button>
           </div>
         </form>

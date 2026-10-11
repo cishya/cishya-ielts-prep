@@ -21,7 +21,8 @@ export default function Part1View({
   practiceStats, 
   onIncrementTopicPractice,
   user,
-  onOpenPlans
+  onOpenPlans,
+  onOpenFeatureLock,
 }) {
   const [selectedTopicId, setSelectedTopicId] = useState(null);
   const [isPlayingAudio, setIsPlayingAudio] = useState(null);
@@ -123,13 +124,35 @@ export default function Part1View({
                 return (
                   <div
                     key={cat.id}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={isUnlocked ? `Open ${cat.category} questions` : `${cat.category} — Included in Plus and Pro`}
                     onClick={() => {
                       if (!isUnlocked) {
-                        if (onOpenPlans) onOpenPlans('Full Speaking Part 1 Topic Bank');
+                        if (onOpenFeatureLock) {
+                          onOpenFeatureLock('speaking-topic-bank');
+                        } else if (onOpenPlans) {
+                          onOpenPlans('Full Speaking Part 1 Topic Bank');
+                        }
                         return;
                       }
                       setSelectedTopicId(cat.id);
                       window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        if (!isUnlocked) {
+                          if (onOpenFeatureLock) {
+                            onOpenFeatureLock('speaking-topic-bank');
+                          } else if (onOpenPlans) {
+                            onOpenPlans('Full Speaking Part 1 Topic Bank');
+                          }
+                          return;
+                        }
+                        setSelectedTopicId(cat.id);
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }
                     }}
                     className="glass-panel"
                     style={{
@@ -272,9 +295,9 @@ export default function Part1View({
                     }}>
                       <span>Open Question Section</span>
                       {!isUnlocked ? (
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: 'var(--accent-rose)' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: 'var(--accent-cyan)' }}>
                           <Lock size={13} />
-                          <span style={{ fontSize: '0.72rem' }}>Plus / Pro</span>
+                          <span style={{ fontSize: '0.72rem' }}>Included in Plus</span>
                         </div>
                       ) : (
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>

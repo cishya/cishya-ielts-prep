@@ -8,6 +8,7 @@ import {
   formatAuthError,
   isFirebaseConfigured
 } from '../firebase';
+import { useTranslation } from '../context/LanguageContext';
 
 const WEAK_POINTS_LIST = [
   { id: 'fluency', label: 'Fluency & Hesitation Pauses' },
@@ -19,6 +20,7 @@ const WEAK_POINTS_LIST = [
 ];
 
 export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
+  const { t, language } = useTranslation();
   const [tab, setTab] = useState('google'); // 'google' | 'email' | 'guest'
   const [isRegister, setIsRegister] = useState(false);
   const [step, setStep] = useState('auth'); // 'auth' | 'onboarding'
@@ -222,10 +224,10 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
             <div style={{ textAlign: 'center', marginBottom: '1.75rem' }}>
               <Logo size="lg" className="justify-center" />
               <h2 style={{ fontSize: '1.45rem', marginTop: '1.25rem', fontWeight: 700 }}>
-                Welcome to cishya ielts prep
+                {t('auth.welcome')}
               </h2>
               <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem', marginTop: '0.35rem' }}>
-                Your dedicated IELTS Speaking Studio & Podcaster Shadowing
+                {t('auth.subtitle')}
               </p>
             </div>
 
@@ -338,7 +340,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
                   transition: 'all 0.2s'
                 }}
               >
-                Google Account
+                {t('auth.googleTab')}
               </button>
               <button
                 type="button"
@@ -355,7 +357,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
                   transition: 'all 0.2s'
                 }}
               >
-                Email / Password
+                {t('auth.emailTab')}
               </button>
             </div>
 
@@ -421,7 +423,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
                       fontSize: '0.82rem'
                     }}
                   >
-                    Continue as Guest (Limited Free Drills)
+                    {t('auth.continueAsGuest')}
                   </button>
                 </div>
               </div>
@@ -429,7 +431,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
               <form onSubmit={handleEmailAuth} style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <span style={{ fontSize: '0.8rem', color: 'var(--text-sub)', fontWeight: 600 }}>
-                    {isRegister ? 'Create a new account' : 'Sign in to existing account'}
+                    {isRegister ? (language === 'uz' ? "Yangi hisob yaratish" : "Create a new account") : (language === 'uz' ? "Mavjud hisobga kirish" : "Sign in to existing account")}
                   </span>
                   <button
                     type="button"
@@ -443,7 +445,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
                       textDecoration: 'underline'
                     }}
                   >
-                    {isRegister ? 'Already have an account? Sign In' : 'Need an account? Register'}
+                    {isRegister ? t('auth.alreadyHaveAccount') : t('auth.dontHaveAccount')}
                   </button>
                 </div>
 

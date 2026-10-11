@@ -23,7 +23,8 @@ export default function Part3View({
   practiceStats, 
   onIncrementTopicPractice,
   user,
-  onOpenPlans
+  onOpenPlans,
+  onOpenFeatureLock,
 }) {
   const [selectedThemeId, setSelectedThemeId] = useState(null);
   const [isPlayingAudio, setIsPlayingAudio] = useState(null);
@@ -121,13 +122,35 @@ export default function Part3View({
                 return (
                   <div
                     key={cat.id}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={isUnlocked ? cat.category : `${cat.category} — Included in Plus and Pro`}
                     onClick={() => {
                       if (!isUnlocked) {
-                        if (onOpenPlans) onOpenPlans('Full Speaking Part 3 Discussion Themes');
+                        if (onOpenFeatureLock) {
+                          onOpenFeatureLock('speaking-topic-bank');
+                        } else if (onOpenPlans) {
+                          onOpenPlans('Full Speaking Part 3 Discussion Themes');
+                        }
                         return;
                       }
                       setSelectedThemeId(cat.id);
                       window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        if (!isUnlocked) {
+                          if (onOpenFeatureLock) {
+                            onOpenFeatureLock('speaking-topic-bank');
+                          } else if (onOpenPlans) {
+                            onOpenPlans('Full Speaking Part 3 Discussion Themes');
+                          }
+                          return;
+                        }
+                        setSelectedThemeId(cat.id);
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }
                     }}
                     className="glass-panel"
                     style={{
@@ -160,8 +183,8 @@ export default function Part3View({
                           {cat.questions.length} In-Depth Questions
                         </span>
                         {!isUnlocked && (
-                          <span className="glass-badge" style={{ fontSize: '0.62rem', color: 'var(--accent-rose)', borderColor: 'rgba(244,63,94,0.4)', display: 'inline-flex', alignItems: 'center', gap: '2px' }}>
-                            <Lock size={10} /> Plus / Pro
+                          <span className="glass-badge" style={{ fontSize: '0.62rem', color: 'var(--accent-cyan)', borderColor: 'rgba(56, 189, 248, 0.4)', display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
+                            <Lock size={10} /> Included in Plus
                           </span>
                         )}
                       </div>

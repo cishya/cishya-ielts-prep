@@ -49,12 +49,72 @@ router.get('/status', (req, res) => {
 });
 
 /**
+ * POST /api/billing/admin-bypass
+ * Administrator / developer tier bypass to activate Plus or Pro bundles without Stripe checkout.
+ * Sets server-authoritative verified entitlement and returns updated quotas.
+ */
+router.post('/admin-bypass', authenticateUser, (req, res) => {
+  const { planId, uid: customUid } = req.body || {};
+  if (!planId || !['free', 'plus', 'pro'].includes(planId)) {
+    return res.status(400).json({
+      error: 'invalid_plan',
+      message: 'Plan must be "free", "plus", or "pro".',
+    });
+  }
+
+  // Determine target user ID
+  const targetUid = customUid || req.user?.uid || 'guest_admin';
+
+  setVerifiedEntitlement(targetUid, {
+    plan: planId,
+    status: 'active',
+    customerId: 'admin_bypass_' + Date.now(),
+  });
+
+  const summary = getUserEntitlementSummary(targetUid);
+  console.log(`[admin-bypass] Set plan "${planId}" for ${targetUid}.`);
+
+  return res.json({
+    success: true,
+    bypassed: true,
+    plan: planId,
+    summary,
+    message: `Admin bypass active: successfully switched to ${planId.toUpperCase()} tier.`,
+  });
+});
+
+/**
  * POST /api/billing/create-checkout-session
  * Initiates subscription checkout for authenticated candidates.
  */
 router.post('/create-checkout-session', authenticateUser, async (req, res) => {
-  const { planId } = req.body || {};
+  const { planId, adminBypass, uid: customUid } = req.body || {};
   const user = req.user;
+
+  // Admin bypass flag allows instant activation without Stripe credentials or sign-in requirement
+  if (adminBypass === true) {
+    if (!planId || !['free', 'plus', 'pro'].includes(planId)) {
+      return res.status(400).json({
+        error: 'invalid_plan',
+        message: 'Plan must be "free", "plus", or "pro".',
+      });
+    }
+    const targetUid = customUid || user?.uid || 'guest_admin';
+    setVerifiedEntitlement(targetUid, {
+      plan: planId,
+      status: 'active',
+      customerId: 'admin_bypass_' + Date.now(),
+    });
+    const summary = getUserEntitlementSummary(targetUid);
+    console.log(`[admin-bypass via checkout] Set plan "${planId}" for ${targetUid}.`);
+    return res.json({
+      success: true,
+      bypassed: true,
+      plan: planId,
+      summary,
+      message: `Admin bypass active: successfully switched to ${planId.toUpperCase()} tier.`,
+    });
+  }
 
   if (!user || user.isGuest) {
     return res.status(401).json({

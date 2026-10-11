@@ -1,4 +1,5 @@
 import React from 'react';
+import CishyaLogoIcon from './CishyaLogoIcon';
 
 export default function Logo({ size = "md", showSub = true, className = "" }) {
   let iconSize = 42;
@@ -34,37 +35,8 @@ export default function Logo({ size = "md", showSub = true, className = "" }) {
         whiteSpace: 'nowrap'
       }}
     >
-      {/* App Logo: User's Crystal Diamond C with glowing border */}
-      <div 
-        style={{
-          width: iconSize,
-          height: iconSize,
-          position: 'relative',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          borderRadius: iconSize >= 48 ? '14px' : '11px',
-          background: 'linear-gradient(135deg, #ffffff 0%, #f0f9ff 100%)',
-          boxShadow: '0 0 20px rgba(56, 189, 248, 0.4), 0 2px 6px rgba(0, 0, 0, 0.15)',
-          border: '1.5px solid rgba(56, 189, 248, 0.8)',
-          flexShrink: 0,
-          overflow: 'hidden'
-        }}
-      >
-        <img 
-          src="/logo.jpg" 
-          alt="cishya ielts prep logo" 
-          style={{ 
-            width: '100%', 
-            height: '100%', 
-            objectFit: 'contain',
-            transform: 'scale(1.05)'
-          }} 
-          onError={(e) => {
-            e.target.style.display = 'none';
-          }}
-        />
-      </div>
+      {/* App Logo: Cishya Dynamic Holographic Emblem with shiny loop animation */}
+      <CishyaLogoIcon size={iconSize} />
 
       {/* Brand Text + Subtitle with White Border and subtle unnoticeable black glow */}
       <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', flexShrink: 0, marginLeft: '-2px' }}>

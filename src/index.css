@@ -865,14 +865,22 @@ html[data-theme='liquid-glass'] .plan-modal-close-btn:hover {
   }
 }
 
-/* Ensure main content does not get hidden under bottom nav on mobile */
+/* Ensure main content does not get hidden under bottom nav on mobile (app view only) */
 @media (max-width: 899px) {
-  main {
+  body:not(:has(.landing-root)) main {
     padding-bottom: 5.5rem !important;
   }
-  footer {
+  body:not(:has(.landing-root)) footer {
     padding-bottom: 6rem !important;
   }
+}
+
+/* Landing Marketing Homepage: Strict zero gap ending */
+.landing-root,
+.landing-root main,
+.landing-root footer {
+  padding-bottom: 0 !important;
+  margin-bottom: 0 !important;
 }
 
 /* Speaking Studio Randomizer Animation */

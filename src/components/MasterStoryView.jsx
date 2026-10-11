@@ -23,7 +23,7 @@ import {
 } from 'lucide-react';
 import { generateStoryWithAI } from '../utils/storyGenerator';
 import { speakVocab, getPhraseIPA } from '../utils/pronunciationAudio';
-import { isContentUnlocked, STARTER_CONTENT, PLANS } from '../utils/planConfig';
+import { isContentUnlocked, STARTER_CONTENT, PLANS, LOCKED_FEATURE_DETAILS } from '../utils/planConfig';
 
 export default function MasterStoryView({ 
   onSaveNote, 
@@ -35,6 +35,7 @@ export default function MasterStoryView({
   entitlements,
   onRefreshEntitlements,
   onOpenPlans,
+  onOpenFeatureLock,
 }) {
   const [selectedStoryId, setSelectedStoryId] = useState(MASTER_STORIES[0].id);
   const [activeCueCardId, setActiveCueCardId] = useState(MASTER_STORIES[0].targetCueCards[0].id);
@@ -57,6 +58,9 @@ export default function MasterStoryView({
     ? entitlements.remaining.stories
     : (planId === 'pro' ? 15 : planId === 'plus' ? 5 : 0);
   const isStoryGenAllowed = planId === 'plus' || planId === 'pro';
+  const resetDateFormatted = entitlements?.resetDate
+    ? new Date(entitlements.resetDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+    : 'the 1st of next month';
 
   const baseStory = MASTER_STORIES.find(s => s.id === selectedStoryId) || MASTER_STORIES[0];
   const currentStory = {
@@ -101,19 +105,25 @@ export default function MasterStoryView({
 
   const handleGenerateStory = async () => {
     if (!isStoryGenAllowed) {
-      if (onOpenPlans) {
+      if (onOpenFeatureLock) {
+        onOpenFeatureLock('story-generator');
+      } else if (onOpenPlans) {
         onOpenPlans('AI Story Generation (5/mo in Plus, 15/mo in Pro)');
-      } else {
-        alert('AI Story Generation is included in Plus and Pro. You can customize the pipeline stages manually below.');
       }
       return;
     }
 
     if (remainingStories <= 0) {
-      if (onOpenPlans) {
+      if (onOpenFeatureLock) {
+        onOpenFeatureLock({
+          ...LOCKED_FEATURE_DETAILS['story-generator'],
+          isExhausted: true,
+          remainingCount: 0,
+          allowanceUnit: 'story generations',
+          resetDate: entitlements?.resetDate,
+        });
+      } else if (onOpenPlans) {
         onOpenPlans('AI Story Generation Allowance Reached');
-      } else {
-        alert('You have used all AI story generations for this billing period.');
       }
       return;
     }
@@ -325,12 +335,21 @@ export default function MasterStoryView({
             <button
               key={story.id}
               onClick={() => {
+                if (!isUnlocked) {
+                  if (onOpenFeatureLock) {
+                    onOpenFeatureLock('part2-story-frameworks');
+                  } else if (onOpenPlans) {
+                    onOpenPlans('plus');
+                  }
+                  return;
+                }
                 setSelectedStoryId(story.id);
                 setActiveCueCardId(story.targetCueCards[0].id);
                 setIsEditingPipeline(false);
                 if (isPlayingAudio) window.speechSynthesis.cancel();
                 setIsPlayingAudio(false);
               }}
+              aria-label={isUnlocked ? story.archetype : `${story.archetype} — Included in Plus and Pro`}
               className="glass-panel"
               style={{
                 padding: '1.5rem 1.65rem',
@@ -364,14 +383,14 @@ export default function MasterStoryView({
                       style={{ 
                         fontSize: '0.65rem', 
                         padding: '0.2rem 0.5rem',
-                        borderColor: 'rgba(244, 63, 94, 0.4)',
-                        color: 'var(--accent-rose)',
+                        borderColor: 'rgba(56, 189, 248, 0.4)',
+                        color: 'var(--accent-cyan)',
                         display: 'inline-flex',
                         alignItems: 'center',
                         gap: '3px'
                       }}
                     >
-                      <Lock size={10} /> Plus / Pro
+                      <Lock size={10} /> Included in Plus
                     </span>
                   )}
                   <span 
@@ -496,8 +515,12 @@ export default function MasterStoryView({
                       AI Story Generator — Just the Essentials
                     </span>
                     {!isStoryGenAllowed ? (
-                      <span className="glass-badge" style={{ fontSize: '0.65rem', borderColor: 'rgba(244, 63, 94, 0.4)', color: 'var(--accent-rose)' }}>
-                        Locked (0 on Free) · 5/mo in Plus · 15/mo in Pro
+                      <span className="glass-badge" style={{ fontSize: '0.65rem', borderColor: 'rgba(56, 189, 248, 0.4)', color: 'var(--accent-cyan)', display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
+                        <Lock size={10} /> Included in Plus
+                      </span>
+                    ) : remainingStories <= 0 ? (
+                      <span className="glass-badge" style={{ fontSize: '0.65rem', borderColor: 'rgba(245, 158, 11, 0.4)', color: 'var(--accent-amber)', display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
+                        <Lock size={10} /> 0 story generations left · Resets {resetDateFormatted}
                       </span>
                     ) : (
                       <span className="glass-badge" style={{ fontSize: '0.65rem', borderColor: 'rgba(168, 85, 247, 0.4)', color: 'var(--accent-purple)' }}>
@@ -617,11 +640,11 @@ export default function MasterStoryView({
                     width: '100%',
                     justifyContent: 'center',
                     background: !isStoryGenAllowed
-                      ? 'rgba(244, 63, 94, 0.2)'
+                      ? 'rgba(56, 189, 248, 0.12)'
                       : remainingStories <= 0
                       ? 'rgba(255, 255, 255, 0.08)'
                       : 'linear-gradient(135deg, #a855f7 0%, #38bdf8 100%)',
-                    borderColor: !isStoryGenAllowed ? 'rgba(244, 63, 94, 0.4)' : 'rgba(255, 255, 255, 0.3)',
+                    borderColor: !isStoryGenAllowed ? 'rgba(56, 189, 248, 0.35)' : 'rgba(255, 255, 255, 0.3)',
                     boxShadow: !isStoryGenAllowed ? 'none' : '0 0 15px rgba(168, 85, 247, 0.4)'
                   }}
                 >
@@ -632,13 +655,13 @@ export default function MasterStoryView({
                     </>
                   ) : !isStoryGenAllowed ? (
                     <>
-                      <Lock size={16} />
-                      <span>Unlock AI Story Generator (Included in Plus & Pro)</span>
+                      <Lock size={15} />
+                      <span>AI Story Generator · Included in Plus</span>
                     </>
                   ) : remainingStories <= 0 ? (
                     <>
-                      <Lock size={16} />
-                      <span>Monthly Allowance Exhausted (0 remaining) — Upgrade to Pro</span>
+                      <Lock size={15} />
+                      <span>0 story generations left · Resets {resetDateFormatted}</span>
                     </>
                   ) : (
                     <>

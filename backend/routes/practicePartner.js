@@ -16,30 +16,26 @@ import { FEATURE_AVAILABILITY } from '../services/planConfig.js';
 const router = express.Router();
 
 const CANDIDATE_MODELS = [
-  process.env.GEMINI_MODEL || 'gemini-2.0-flash',
-  'gemini-2.0-flash',
-  'gemini-1.5-flash',
+  process.env.GEMINI_MODEL || 'gemini-3.1-flash-lite',
+  'gemini-3.1-flash-lite',
+  'gemini-3.5-flash-lite',
+  'gemini-flash-latest',
+  'gemini-3.5-flash',
 ];
 
 router.get('/status', (_req, res) => {
+  const isAvailable = Boolean(process.env.GEMINI_API_KEY);
   res.json({
-    available: Boolean(FEATURE_AVAILABILITY.adaptiveConversation),
-    message: FEATURE_AVAILABILITY.adaptiveConversation
-      ? 'Adaptive conversation is active.'
-      : 'Adaptive conversation is currently unavailable.',
+    available: isAvailable,
+    adaptiveConversationAvailable: isAvailable,
+    model: CANDIDATE_MODELS[0],
+    message: isAvailable
+      ? 'Adaptive conversation is active and ready.'
+      : 'Adaptive conversation requires API key configuration.',
   });
 });
 
 router.post('/chat', async (req, res) => {
-  if (!FEATURE_AVAILABILITY.adaptiveConversation) {
-    return res.json({
-      success: false,
-      available: false,
-      adaptiveConversationAvailable: false,
-      isGuidedFallback: true,
-      fallbackNote: 'Adaptive AI conversation is currently in development and unavailable.',
-    });
-  }
   try {
     const { message, history = [], topic = {} } = req.body;
 

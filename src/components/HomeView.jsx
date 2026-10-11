@@ -46,7 +46,8 @@ export default function HomeView({
   completedCount,
   totalCount,
   progressPct,
-  onMarkTaskDone
+  onMarkTaskDone,
+  onOpenFeatureLock,
 }) {
   const targetBand = user?.targetScore || '7.5';
   const totalDrilled = practiceStats?.totalPracticed || 0;
@@ -54,14 +55,19 @@ export default function HomeView({
   const sections = [
     {
       id: 'ai-partner',
-      title: 'Practice with AI Partner',
-      badge: 'Live Speaking 30 Mins',
-      badgeColor: 'var(--accent-cyan)',
-      description: 'Hold up to 30 minutes of open, interactive conversation with a real-time AI speaking coach designed to challenge your fluency.',
+      title: 'Adaptive AI Partner',
+      badge: 'Live Interactive AI',
+      badgeColor: '#0284c7',
+      description: 'Multi-turn conversational IELTS speaking practice with adaptive examiner follow-up questions and real-time voice feedback.',
       image: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop&q=80',
       icon: Bot,
-      actionText: 'Launch AI Partner',
-      onClick: onOpenAIPartner,
+      actionText: 'Start Live Conversation',
+      onClick: () => {
+        if (onOpenAIPartner) {
+          onOpenAIPartner();
+        }
+      },
+      isComingSoon: false,
       highlight: true
     },
     {

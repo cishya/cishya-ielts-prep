@@ -12,8 +12,12 @@ if ('serviceWorker' in navigator) {
   });
 }
 
+import { LanguageProvider } from './context/LanguageContext'
+
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <App />
+    <LanguageProvider>
+      <App />
+    </LanguageProvider>
   </StrictMode>,
 )

@@ -291,6 +291,19 @@ export function checkAndReserveQuota({ uid, resource, idempotencyKey = null, moc
           isLifetime: true,
         };
       }
+
+      // Reserve introductory mock in lifetime usage
+      memoryStore.activeConcurrency[uid] = currentConcurrency + 1;
+      memoryStore.lifetimeUsage[uid].mocks = usedMocks + 1;
+      persistQuotaStore();
+
+      return {
+        allowed: true,
+        plan,
+        remaining: Math.max(0, limits.mocks - (usedMocks + 1)),
+        maxLimit: limits.mocks,
+        isLifetime: true,
+      };
     }
 
     if (normResource === 'conversationMinutes') {
@@ -307,6 +320,19 @@ export function checkAndReserveQuota({ uid, resource, idempotencyKey = null, moc
           isLifetime: true,
         };
       }
+
+      // Reserve introductory conversation minutes in lifetime usage
+      memoryStore.activeConcurrency[uid] = currentConcurrency + 1;
+      memoryStore.lifetimeUsage[uid].conversationMinutes = usedMinutes + 1;
+      persistQuotaStore();
+
+      return {
+        allowed: true,
+        plan,
+        remaining: Math.max(0, limits.conversationMinutes - (usedMinutes + 1)),
+        maxLimit: limits.conversationMinutes,
+        isLifetime: true,
+      };
     }
   }
 
@@ -380,7 +406,12 @@ export function commitQuota({ uid, resource = null, idempotencyKey = null }) {
   if (userEnt.plan === 'free' && normResource) {
     if (normResource === 'mocks' || normResource === 'conversationMinutes') {
       if (!memoryStore.lifetimeUsage[uid]) memoryStore.lifetimeUsage[uid] = { mocks: 0, conversationMinutes: 0 };
-      memoryStore.lifetimeUsage[uid][normResource] = (memoryStore.lifetimeUsage[uid][normResource] || 0) + 1;
+      const limits = PLAN_LIMITS.free;
+      const maxLimit = limits[normResource] || 1;
+      memoryStore.lifetimeUsage[uid][normResource] = Math.min(
+        maxLimit,
+        Math.max(memoryStore.lifetimeUsage[uid][normResource] || 0, 1)
+      );
     }
   }
 
@@ -405,6 +436,18 @@ export function refundQuota({ uid, resource, idempotencyKey = null }) {
   const userEnt = getVerifiedEntitlement(uid);
   const periodKey = getUserPeriodKey(uid, userEnt.plan, userEnt.billingCycleAnchor);
 
+  // If Free tier lifetime mock or conversation, refund lifetime usage
+  if (userEnt.plan === 'free') {
+    if (normResource === 'mocks' || normResource === 'conversationMinutes') {
+      if (memoryStore.lifetimeUsage[uid]?.[normResource]) {
+        memoryStore.lifetimeUsage[uid][normResource] = Math.max(
+          0,
+          memoryStore.lifetimeUsage[uid][normResource] - 1
+        );
+      }
+    }
+  }
+
   if (memoryStore.usage[periodKey]?.[uid]?.[normResource]) {
     memoryStore.usage[periodKey][uid][normResource] = Math.max(
       0,
@@ -424,6 +467,22 @@ export function refundQuota({ uid, resource, idempotencyKey = null }) {
  * Consumes 1 mock credit; grants up to 15 question recordings under this mock session.
  */
 export function startMockSession({ uid }) {
+  // Check if user already has an active uncompleted session with 0 recordings
+  const existingActive = Object.values(memoryStore.mockSessions).find(
+    s => s.uid === uid && s.status === 'active' && s.recordingsUsed === 0
+  );
+  if (existingActive) {
+    if (memoryStore.activeConcurrency[uid]) {
+      memoryStore.activeConcurrency[uid] = 0;
+    }
+    return {
+      allowed: true,
+      sessionId: existingActive.sessionId,
+      maxRecordings: existingActive.maxRecordings,
+      plan: existingActive.plan,
+    };
+  }
+
   const reservation = checkAndReserveQuota({ uid, resource: 'mocks' });
   if (!reservation.allowed) {
     return {
@@ -432,6 +491,12 @@ export function startMockSession({ uid }) {
       message: reservation.message,
       plan: reservation.plan,
     };
+  }
+
+  // Release the HTTP request concurrency reserved by checkAndReserveQuota.
+  // A mock exam session is an interactive multi-question interview, NOT an active in-flight HTTP request.
+  if (memoryStore.activeConcurrency[uid]) {
+    memoryStore.activeConcurrency[uid] = Math.max(0, memoryStore.activeConcurrency[uid] - 1);
   }
 
   const sessionId = `mock_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`;
@@ -485,6 +550,10 @@ export function cancelMockSession({ sessionId, uid }) {
   } else {
     session.status = 'abandoned';
     commitQuota({ uid, resource: 'mocks' });
+  }
+
+  if (memoryStore.activeConcurrency[uid]) {
+    memoryStore.activeConcurrency[uid] = Math.max(0, memoryStore.activeConcurrency[uid] - 1);
   }
 
   persistQuotaStore();

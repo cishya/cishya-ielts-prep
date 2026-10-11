@@ -8,6 +8,7 @@ import {
   BarChart3,
   User
 } from 'lucide-react';
+import { useTranslation } from '../context/LanguageContext';
 
 export default function BottomNav({ 
   activeTab, 
@@ -15,38 +16,40 @@ export default function BottomNav({
   onOpenProfile, 
   user 
 }) {
+  const { t } = useTranslation();
+
   // Navigation tabs structured for optimal native mobile usability
   const tabs = [
     {
       id: 'home',
-      label: 'Home',
+      label: t('nav.home'),
       icon: Home
     },
     {
       id: 'mock-exam',
-      label: 'Exam',
+      label: t('nav.exam'),
       icon: Award,
       badge: 'PRO'
     },
     {
       id: 'practice', // Sub-switcher hub or opens bank
-      label: 'Practice',
+      label: t('nav.part2'),
       icon: Layers,
       match: ['part1', 'master-stories', 'part3']
     },
     {
       id: 'speaking-studio',
-      label: 'Studio',
+      label: t('nav.studio'),
       icon: Mic
     },
     {
       id: 'shadowing',
-      label: 'Shadow',
+      label: t('nav.shadow'),
       icon: Headphones
     },
     {
       id: 'analytics',
-      label: 'Stats',
+      label: t('nav.stats'),
       icon: BarChart3
     }
   ];

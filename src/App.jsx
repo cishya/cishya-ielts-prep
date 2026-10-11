@@ -24,8 +24,11 @@ import OnboardingModal from './components/OnboardingModal';
 import GrammarCoachModal from './components/GrammarCoachModal';
 import LandingPage from './components/LandingPage';
 import PlanSelectionModal from './components/PlanSelectionModal';
+import FeatureLockModal from './components/FeatureLockModal';
+import { LOCKED_FEATURE_DETAILS, FEATURE_AVAILABILITY } from './utils/planConfig';
 import BottomNav from './components/BottomNav';
 import { useDiagnostics } from './hooks/useDiagnostics';
+import { useTranslation } from './context/LanguageContext';
 import { useStreak } from './hooks/useStreak';
 import { useDailyPlan } from './hooks/useDailyPlan';
 import { detectWeakPointsFromMock, buildDiagnosticNote } from './utils/aiDiagnostics';
@@ -74,6 +77,8 @@ const INITIAL_NOTES = [
 export { EMPTY_PRACTICE_STATS, getStoredPracticeStats };
 
 export default function App() {
+  const { language, setLanguage, syncRemoteLanguage, t } = useTranslation();
+
   // Authentication & Persistent User State (untrusted cached preferences; identity source is Firebase)
   const [user, setUser] = useState(() => {
     return cleanLegacyStoredProfile();
@@ -114,23 +119,44 @@ export default function App() {
     return localStorage.getItem('cishya_view_mode') || 'landing';
   });
 
-  // Plan Selection Modal State & Gate triggers
+  // Plan Selection & Feature Lock Modal State
   const [planModalOpen, setPlanModalOpen] = useState(false);
   const [planGateTrigger, setPlanGateTrigger] = useState(null);
+  const [highlightPlanId, setHighlightPlanId] = useState(null);
+  const [featureLockModalOpen, setFeatureLockModalOpen] = useState(false);
+  const [activeLockFeature, setActiveLockFeature] = useState(null);
   const [entitlements, setEntitlements] = useState(null);
   const [isEntitlementsLoading, setIsEntitlementsLoading] = useState(false);
+  const [entitlementsError, setEntitlementsError] = useState(null);
 
-  const handleOpenPlans = (trigger = null) => {
+  const handleOpenPlans = (trigger = null, targetPlanId = null) => {
     setPlanGateTrigger(trigger);
+    setHighlightPlanId(targetPlanId);
     setPlanModalOpen(true);
+  };
+
+  const handleOpenFeatureLock = (featureOrKey) => {
+    if (typeof featureOrKey === 'string') {
+      const details = LOCKED_FEATURE_DETAILS[featureOrKey];
+      setActiveLockFeature(details || { id: featureOrKey, name: featureOrKey, minPlan: 'plus' });
+    } else {
+      setActiveLockFeature(featureOrKey);
+    }
+    setFeatureLockModalOpen(true);
+  };
+
+  const handleOpenAIPartner = () => {
+    setAiPartnerModalOpen(true);
   };
 
   const fetchEntitlements = async (uid) => {
     if (!uid || uid.startsWith('guest_')) {
       setEntitlements(null);
+      setEntitlementsError(null);
       return;
     }
     setIsEntitlementsLoading(true);
+    setEntitlementsError(null);
     try {
       const ent = await getUserEntitlement(uid);
       setEntitlements(ent);
@@ -139,6 +165,7 @@ export default function App() {
       }
     } catch (e) {
       console.warn('Entitlements fetch error:', e);
+      setEntitlementsError(e.message || 'Unable to verify plan permissions');
     } finally {
       setIsEntitlementsLoading(false);
     }
@@ -190,8 +217,16 @@ export default function App() {
       if (fbUser) {
         try {
           const profile = await syncUserProfileFromFirestore(fbUser);
-          const entitlement = await getUserEntitlement(fbUser.uid);
-          setEntitlements(entitlement);
+          let userPlan = profile.plan || 'free';
+          try {
+            const entitlement = await getUserEntitlement(fbUser.uid);
+            setEntitlements(entitlement);
+            setEntitlementsError(null);
+            if (entitlement?.plan) userPlan = entitlement.plan;
+          } catch (entErr) {
+            console.warn('Entitlements initial fetch error:', entErr);
+            setEntitlementsError('Unable to verify plan permissions');
+          }
           const verifiedUser = {
             id: fbUser.uid,
             uid: fbUser.uid,
@@ -199,16 +234,20 @@ export default function App() {
             nickname: profile.nickname || 'Candidate',
             email: fbUser.email || '',
             avatar: profile.avatar || fbUser.photoURL || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
-            plan: entitlement.plan || 'free',
+            plan: userPlan,
             authMethod: fbUser.providerData?.[0]?.providerId === 'google.com' ? 'google' : 'email',
             isGuest: false,
             examDate: profile.examDate || null,
             targetScore: profile.targetScore || '7.5',
             weakPoints: profile.weakPoints || ['fluency'],
             onboardingDone: true,
+            language: profile.language || undefined,
           };
           setUser(verifiedUser);
           localStorage.setItem('cishya_auth_user', JSON.stringify(verifiedUser));
+          if (profile.language) {
+            syncRemoteLanguage(profile.language);
+          }
 
           const remoteProgress = await getUserProgressFromFirestore(fbUser.uid);
           if (remoteProgress && typeof remoteProgress.totalPracticed === 'number' && remoteProgress.totalPracticed > 0) {
@@ -227,6 +266,7 @@ export default function App() {
         }
       } else {
         setEntitlements(null);
+        setEntitlementsError(null);
         const cached = cleanLegacyStoredProfile();
         if (cached?.isGuest) {
           setUser(cached);
@@ -345,6 +385,10 @@ export default function App() {
       }
     }
 
+    if (authenticatedUser?.language) {
+      syncRemoteLanguage(authenticatedUser.language);
+    }
+
     showToast(`Welcome, ${authenticatedUser.nickname || authenticatedUser.name}!`);
 
     // Next step in funnel: if user has no chosen plan yet, immediately prompt to Choose Plan!
@@ -364,32 +408,35 @@ export default function App() {
   };
 
   const handleSelectPlan = (chosenPlanId) => {
-    // Free plan can be selected immediately; paid plans require verified entitlement
-    if (chosenPlanId === 'free') {
-      const updatedUser = {
-        ...(user || {
-          id: 'usr_' + Date.now(),
-          name: 'Candidate',
-          nickname: 'Candidate',
-          email: '',
-          avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80'
-        }),
-        plan: 'free'
-      };
+    const validPlan = ['free', 'plus', 'pro'].includes(chosenPlanId) ? chosenPlanId : 'free';
+    const updatedUser = {
+      ...(user || {
+        id: 'usr_' + Date.now(),
+        name: 'Candidate',
+        nickname: 'Candidate',
+        email: '',
+        avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80'
+      }),
+      plan: validPlan
+    };
 
-      setUser(updatedUser);
-      localStorage.setItem('cishya_auth_user', JSON.stringify(updatedUser));
-      if (updatedUser.uid && !updatedUser.isGuest) {
-        saveUserProfileToFirestore(updatedUser.uid, updatedUser);
-      }
+    setUser(updatedUser);
+    localStorage.setItem('cishya_auth_user', JSON.stringify(updatedUser));
+    if (updatedUser.uid && !updatedUser.isGuest) {
+      saveUserProfileToFirestore(updatedUser.uid, updatedUser);
+    }
 
-      // Advance into the platform
-      setViewMode('app');
-      localStorage.setItem('cishya_view_mode', 'app');
+    // Refresh server-side entitlements for this candidate
+    if (updatedUser.uid) {
+      fetchEntitlements(updatedUser.uid);
+    }
 
-      if (!updatedUser.onboardingDone) {
-        setTimeout(() => setOnboardingOpen(true), 350);
-      }
+    // Advance into the platform
+    setViewMode('app');
+    localStorage.setItem('cishya_view_mode', 'app');
+
+    if (!updatedUser.onboardingDone) {
+      setTimeout(() => setOnboardingOpen(true), 350);
     }
   };
 
@@ -416,10 +463,13 @@ export default function App() {
     const { password: _p, ...cleanUser } = updatedUser;
     setUser(cleanUser);
     localStorage.setItem('cishya_auth_user', JSON.stringify(cleanUser));
+    if (cleanUser?.language) {
+      setLanguage(cleanUser.language);
+    }
     if (cleanUser?.uid && !cleanUser.isGuest) {
       saveUserProfileToFirestore(cleanUser.uid, cleanUser);
     }
-    showToast('Profile and preferences updated!');
+    showToast(cleanUser?.language === 'uz' ? 'Profil va sozlamalar muvaffaqiyatli saqlandi!' : 'Profile and preferences updated!');
   };
 
   const handleOnboardingComplete = (onboardingData) => {
@@ -439,7 +489,10 @@ export default function App() {
   };
 
   const handleLogout = async () => {
-    if (window.confirm('Are you sure you want to log out of cishya ielts prep?')) {
+    const confirmMsg = language === 'uz' 
+      ? 'Cishya IELTS platformasidan chiqishni xohlaysizmi?' 
+      : 'Are you sure you want to log out of cishya ielts prep?';
+    if (window.confirm(confirmMsg)) {
       try {
         await logoutUser();
       } catch (err) {
@@ -455,7 +508,7 @@ export default function App() {
       // Clear previous user's private notes and practice stats so they are never exposed across sessions
       setPracticeStats(EMPTY_PRACTICE_STATS);
       setNotes(INITIAL_NOTES);
-      showToast('Logged out successfully.');
+      showToast(language === 'uz' ? 'Tizimdan muvaffaqiyatli chiqildi.' : 'Logged out successfully.');
     }
   };
 
@@ -542,7 +595,7 @@ export default function App() {
 
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', margin: 0, padding: 0 }}>
       
       {/* Top Platform Navbar (Only rendered when inside the practice platform) */}
       {viewMode === 'app' && (
@@ -555,20 +608,52 @@ export default function App() {
           practiceStats={practiceStats}
           notesCount={notes.length}
           onOpenInstallModal={() => setInstallModalOpen(true)}
-          onOpenAIPartner={() => {
-            if (user?.plan === 'free') {
-              setPlanGateTrigger('30-Minute Live AI Practice Partner');
-              setPlanModalOpen(true);
-            } else {
-              setAiPartnerModalOpen(true);
-            }
-          }}
+          onOpenAIPartner={handleOpenAIPartner}
           onToggleLanding={handleToggleViewMode}
           onOpenPlans={() => {
             setPlanGateTrigger(null);
             setPlanModalOpen(true);
           }}
         />
+      )}
+
+      {/* Access Check Failed / Retry Banner */}
+      {entitlementsError && (
+        <div 
+          role="alert"
+          style={{
+            background: 'rgba(239, 68, 68, 0.15)',
+            borderBottom: '1px solid rgba(239, 68, 68, 0.4)',
+            color: '#fca5a5',
+            padding: '0.65rem 1rem',
+            fontSize: '0.8rem',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: '0.75rem',
+            position: 'sticky',
+            top: 0,
+            zIndex: 999,
+            backdropFilter: 'blur(10px)'
+          }}
+        >
+          <span>⚠️ Plan access check failed. We could not verify your active subscription.</span>
+          <button
+            onClick={() => fetchEntitlements(user?.uid)}
+            style={{
+              background: 'rgba(239, 68, 68, 0.25)',
+              border: '1px solid rgba(239, 68, 68, 0.5)',
+              color: '#fff',
+              borderRadius: '0.35rem',
+              padding: '0.2rem 0.65rem',
+              fontSize: '0.75rem',
+              fontWeight: 700,
+              cursor: 'pointer'
+            }}
+          >
+            Retry
+          </button>
+        </div>
       )}
 
       {/* Toast Alert */}
@@ -624,14 +709,7 @@ export default function App() {
               {activeTab === 'home' && (
               <HomeView 
                 setActiveTab={setActiveTab}
-                onOpenAIPartner={() => {
-                  if (user?.plan === 'free') {
-                    setPlanGateTrigger('30-Minute Live AI Practice Partner');
-                    setPlanModalOpen(true);
-                  } else {
-                    setAiPartnerModalOpen(true);
-                  }
-                }}
+                onOpenAIPartner={handleOpenAIPartner}
                 onOpenVocabTransformer={() => handleOpenVocabTransformer()}
                 onOpenScratchpad={() => handleOpenScratchpad()}
                 onOpenCertificate={() => handleOpenCertificate()}
@@ -649,6 +727,7 @@ export default function App() {
                 totalCount={totalCount}
                 progressPct={progressPct}
                 onMarkTaskDone={markTaskDone}
+                onOpenFeatureLock={handleOpenFeatureLock}
               />
             )}
 
@@ -661,6 +740,7 @@ export default function App() {
                 onOpenPersona={() => handleOpenPersona()}
                 activePersona={activePersona}
                 onOpenPlans={() => handleOpenPlans('Full Mock Exam')}
+                onOpenFeatureLock={handleOpenFeatureLock}
                 entitlements={entitlements}
                 onRefreshEntitlements={() => fetchEntitlements(user?.uid)}
               />
@@ -673,14 +753,7 @@ export default function App() {
                   practiceStats={practiceStats}
                   onQuickLaunchStudio={() => setActiveTab('mock-exam')}
                   onOpenProfile={() => setProfileModalOpen(true)}
-                  onOpenAIPartner={() => {
-                    if (user?.plan === 'free') {
-                      setPlanGateTrigger('30-Minute Live AI Practice Partner');
-                      setPlanModalOpen(true);
-                    } else {
-                      setAiPartnerModalOpen(true);
-                    }
-                  }}
+                  onOpenAIPartner={handleOpenAIPartner}
                 />
                 <AnalyticsView 
                   user={user}
@@ -689,6 +762,7 @@ export default function App() {
                   onLaunchStudio={() => setActiveTab('speaking-studio')}
                   onOpenCertificate={() => handleOpenCertificate()}
                   onOpenPlans={handleOpenPlans}
+                  onOpenFeatureLock={handleOpenFeatureLock}
                 />
               </div>
             )}
@@ -701,6 +775,7 @@ export default function App() {
                 onIncrementTopicPractice={handleIncrementTopicPractice}
                 user={user}
                 onOpenPlans={handleOpenPlans}
+                onOpenFeatureLock={handleOpenFeatureLock}
               />
             )}
 
@@ -715,6 +790,7 @@ export default function App() {
                 entitlements={entitlements}
                 onRefreshEntitlements={() => fetchEntitlements(user?.uid)}
                 onOpenPlans={handleOpenPlans}
+                onOpenFeatureLock={handleOpenFeatureLock}
               />
             )}
 
@@ -726,6 +802,7 @@ export default function App() {
                 onIncrementTopicPractice={handleIncrementTopicPractice}
                 user={user}
                 onOpenPlans={handleOpenPlans}
+                onOpenFeatureLock={handleOpenFeatureLock}
               />
             )}
 
@@ -742,6 +819,7 @@ export default function App() {
                 onOpenPersona={() => handleOpenPersona()}
                 activePersona={activePersona}
                 onOpenPlans={handleOpenPlans}
+                onOpenFeatureLock={handleOpenFeatureLock}
                 entitlements={entitlements}
                 onRefreshEntitlements={() => fetchEntitlements(user?.uid)}
               />
@@ -753,6 +831,7 @@ export default function App() {
                 onIncrementShadowing={() => handleIncrementTopicPractice('shadowing')}
                 user={user}
                 onOpenPlans={handleOpenPlans}
+                onOpenFeatureLock={handleOpenFeatureLock}
               />
             )}
 
@@ -769,25 +848,27 @@ export default function App() {
         </>
       )}
 
-      {/* Footer */}
-      <footer style={{
-        padding: '2rem 1rem',
-        borderTop: '1px solid var(--glass-border)',
-        background: 'rgba(5, 8, 16, 0.6)',
-        backdropFilter: 'blur(16px)',
-        textAlign: 'center',
-        fontSize: '0.8rem',
-        color: 'var(--text-muted)'
-      }}>
-        <div style={{ maxWidth: '640px', margin: '0 auto' }}>
-          <div style={{ fontWeight: 700, color: 'var(--text-sub)', marginBottom: '0.35rem', textTransform: 'lowercase' }}>
-            cishya ielts prep · band 7.5+ speaking accelerator
+      {/* Footer (Only rendered when inside the practice platform; LandingPage has its own seamless footer) */}
+      {viewMode === 'app' && (
+        <footer style={{
+          padding: '2rem 1rem',
+          borderTop: '1px solid var(--glass-border)',
+          background: 'rgba(5, 8, 16, 0.6)',
+          backdropFilter: 'blur(16px)',
+          textAlign: 'center',
+          fontSize: '0.8rem',
+          color: 'var(--text-muted)'
+        }}>
+          <div style={{ maxWidth: '640px', margin: '0 auto' }}>
+            <div style={{ fontWeight: 700, color: 'var(--text-sub)', marginBottom: '0.35rem', textTransform: 'lowercase' }}>
+              cishya ielts prep · band 7.5+ speaking accelerator
+            </div>
+            <p>
+              Full Mock Exam Room · Performance Analytics · 25 Part 1 Topics · 35+ Part 2 Cue Cards · 15 Part 3 Themes · Video Shadowing
+            </p>
           </div>
-          <p>
-            Full Mock Exam Room · Performance Analytics · 25 Part 1 Topics · 35+ Part 2 Cue Cards · 15 Part 3 Themes · Video Shadowing
-          </p>
-        </div>
-      </footer>
+        </footer>
+      )}
 
       {/* Persistent Auth Modal */}
       <AuthModal 
@@ -796,14 +877,31 @@ export default function App() {
         onLoginSuccess={handleLoginSuccess}
       />
 
+      {/* Feature Lock & Quota Explanation Modal */}
+      <FeatureLockModal
+        isOpen={featureLockModalOpen}
+        onClose={() => setFeatureLockModalOpen(false)}
+        feature={activeLockFeature}
+        userPlan={user?.plan}
+        entitlements={entitlements}
+        onOpenPlans={(targetPlanId) => handleOpenPlans(null, targetPlanId)}
+      />
+
       {/* Choose Plan Modal (Free, Plus, Pro) */}
       <PlanSelectionModal 
         isOpen={planModalOpen}
-        onClose={() => setPlanModalOpen(false)}
+        onClose={() => {
+          setPlanModalOpen(false);
+          setHighlightPlanId(null);
+        }}
         currentPlan={user?.plan || 'free'}
+        user={user}
         onSelectPlan={handleSelectPlan}
         onShowToast={showToast}
         featureGateTrigger={planGateTrigger}
+        highlightPlanId={highlightPlanId}
+        entitlements={entitlements}
+        onRefreshEntitlements={() => fetchEntitlements(user?.uid)}
       />
 
       {/* Profile & Settings Modal */}
@@ -865,6 +963,7 @@ export default function App() {
         practiceStats={practiceStats}
         onShowToast={showToast}
         onOpenPlans={handleOpenPlans}
+        onOpenFeatureLock={handleOpenFeatureLock}
       />
 
       {/* Examiner Persona Gauntlet Modal */}
@@ -876,6 +975,7 @@ export default function App() {
         onShowToast={showToast}
         user={user}
         onOpenPlans={handleOpenPlans}
+        onOpenFeatureLock={handleOpenFeatureLock}
       />
 
       {/* Sudden Death: 60-Second Fluency Survival Arcade Modal */}

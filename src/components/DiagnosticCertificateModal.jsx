@@ -22,7 +22,8 @@ export default function DiagnosticCertificateModal({
   mockScore = null,
   practiceStats = null,
   onShowToast,
-  onOpenPlans
+  onOpenPlans,
+  onOpenFeatureLock
 }) {
   const [candidateName, setCandidateName] = useState(
     user?.nickname || user?.name || 'Cishya Candidate'
@@ -138,11 +139,14 @@ Report ID: ${trfNumber}`;
             </button>
 
             <button
+              type="button"
               onClick={() => {
                 const isPdfDownloadAllowed = user?.plan === 'plus' || user?.plan === 'pro';
                 if (!isPdfDownloadAllowed) {
-                  if (onOpenPlans) {
-                    onOpenPlans('Downloadable Individual Feedback Reports');
+                  if (onOpenFeatureLock) {
+                    onOpenFeatureLock('pdf-reports');
+                  } else if (onOpenPlans) {
+                    onOpenPlans('plus');
                   } else if (onShowToast) {
                     onShowToast('🔒 Downloadable PDF reports are included in Plus and Pro.');
                   }
@@ -154,13 +158,14 @@ Report ID: ${trfNumber}`;
               style={{
                 padding: '0.45rem 1rem',
                 fontSize: '0.75rem',
-                background: (user?.plan === 'plus' || user?.plan === 'pro') ? 'linear-gradient(135deg, #f59e0b, #d97706)' : 'rgba(244, 63, 94, 0.2)',
-                border: (user?.plan === 'plus' || user?.plan === 'pro') ? 'none' : '1px solid rgba(244, 63, 94, 0.4)',
-                color: (user?.plan === 'plus' || user?.plan === 'pro') ? '#fff' : 'var(--accent-rose)'
+                background: (user?.plan === 'plus' || user?.plan === 'pro') ? 'linear-gradient(135deg, #f59e0b, #d97706)' : 'rgba(56, 189, 248, 0.15)',
+                border: (user?.plan === 'plus' || user?.plan === 'pro') ? 'none' : '1px solid rgba(56, 189, 248, 0.4)',
+                color: (user?.plan === 'plus' || user?.plan === 'pro') ? '#fff' : 'var(--accent-cyan)'
               }}
+              aria-label={(user?.plan === 'plus' || user?.plan === 'pro') ? 'Download Progress Report (PDF)' : 'Download Progress Report — Included in Plus'}
             >
               {(user?.plan === 'plus' || user?.plan === 'pro') ? <Download size={14} /> : <Lock size={14} />}
-              <span>{(user?.plan === 'plus' || user?.plan === 'pro') ? 'Download Progress Report (PDF)' : 'Download PDF (Plus & Pro)'}</span>
+              <span>{(user?.plan === 'plus' || user?.plan === 'pro') ? 'Download Progress Report (PDF)' : 'Download PDF · Included in Plus'}</span>
             </button>
 
             <button

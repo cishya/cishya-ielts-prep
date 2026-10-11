@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
 import { Target, Calendar, Brain, ChevronRight, ChevronLeft, Award } from 'lucide-react';
+import { useTranslation } from '../context/LanguageContext';
 
 const BAND_OPTIONS = ['6.0', '6.5', '7.0', '7.5', '8.0', '8.5'];
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const YEARS = ['2026', '2027'];
 
 export default function OnboardingModal({ isOpen, onComplete }) {
+  const { t, language } = useTranslation();
   const [step, setStep] = useState(1);
   const [targetBand, setTargetBand] = useState('7.5');
   const [dateMode, setDateMode] = useState('exact');
@@ -74,10 +76,10 @@ export default function OnboardingModal({ isOpen, onComplete }) {
                 <Target size={28} color="var(--accent-cyan)" />
               </div>
               <h2 style={{ fontSize: '1.55rem', fontWeight: 800, fontFamily: "'Outfit',sans-serif", marginBottom: '0.35rem', color: '#fff' }}>
-                What's your target band?
+                {t('onboarding.step1Title')}
               </h2>
               <p style={{ fontSize: '0.83rem', color: 'var(--text-muted)', lineHeight: 1.55, margin: 0 }}>
-                Your daily plan will close the gap between where you are and where you need to be.
+                {t('onboarding.step1Desc')}
               </p>
             </div>
 
@@ -101,7 +103,7 @@ export default function OnboardingModal({ isOpen, onComplete }) {
 
             <button onClick={() => setStep(2)} className="glass-button glass-button-primary"
               style={{ width: '100%', padding: '1rem', fontSize: '0.95rem', fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.4rem' }}>
-              Continue <ChevronRight size={17} />
+              {t('common.continue')} <ChevronRight size={17} />
             </button>
           </div>
         )}
@@ -118,10 +120,10 @@ export default function OnboardingModal({ isOpen, onComplete }) {
                 <Calendar size={28} color="var(--accent-purple)" />
               </div>
               <h2 style={{ fontSize: '1.55rem', fontWeight: 800, fontFamily: "'Outfit',sans-serif", marginBottom: '0.35rem', color: '#fff' }}>
-                When is your exam?
+                {t('onboarding.step2Title')}
               </h2>
               <p style={{ fontSize: '0.83rem', color: 'var(--text-muted)', lineHeight: 1.55, margin: 0 }}>
-                We'll count down the days and adjust your daily workload accordingly.
+                {t('onboarding.step2Desc')}
               </p>
             </div>
 
@@ -135,7 +137,7 @@ export default function OnboardingModal({ isOpen, onComplete }) {
                   color: dateMode === mode ? 'var(--accent-purple)' : 'var(--text-muted)',
                   fontWeight: 700, fontSize: '0.8rem', cursor: 'pointer', transition: 'all 0.2s ease'
                 }}>
-                  {mode === 'exact' ? '📅 Exact Date' : '🗓️ Approx. Month & Year'}
+                  {mode === 'exact' ? `📅 ${t('onboarding.exactDate')}` : `🗓️ ${t('onboarding.approximate')}`}
                 </button>
               ))}
             </div>
@@ -162,14 +164,14 @@ export default function OnboardingModal({ isOpen, onComplete }) {
             <div style={{ display: 'flex', gap: '0.7rem' }}>
               <button onClick={() => setStep(1)} className="glass-button"
                 style={{ flex: 1, padding: '0.95rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.35rem' }}>
-                <ChevronLeft size={15} /> Back
+                <ChevronLeft size={15} /> {t('common.back')}
               </button>
               <button
                 onClick={() => { if (dateMode === 'exact' && !exactDate) return; setStep(3); }}
                 className="glass-button glass-button-primary"
                 style={{ flex: 2, padding: '0.95rem', fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.35rem',
                   opacity: dateMode === 'exact' && !exactDate ? 0.5 : 1 }}>
-                Continue <ChevronRight size={17} />
+                {t('common.continue')} <ChevronRight size={17} />
               </button>
             </div>
           </div>
@@ -186,21 +188,19 @@ export default function OnboardingModal({ isOpen, onComplete }) {
               <Brain size={32} color="var(--accent-emerald)" />
             </div>
             <h2 style={{ fontSize: '1.55rem', fontWeight: 800, fontFamily: "'Outfit',sans-serif", marginBottom: '0.75rem', color: '#fff' }}>
-              One last thing — your diagnostic
+              {t('onboarding.step3Title')}
             </h2>
             <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', lineHeight: 1.65, marginBottom: '1.75rem' }}>
-              To build a plan that's truly personal to you, we need to hear you speak first.
-              <br /><br />
-              Take a <strong style={{ color: '#fff' }}>15-minute full mock exam</strong> — the AI will analyse your responses across all 4 IELTS criteria and generate a custom daily plan based on exactly where you need to improve.
+              {t('onboarding.step3Desc')}
             </p>
             <div style={{
               background: 'rgba(56,189,248,0.06)', border: '1px solid rgba(56,189,248,0.18)',
               borderRadius: '1rem', padding: '1rem 1.25rem', marginBottom: '1.75rem', textAlign: 'left'
             }}>
               {[
-                { e: '🎙️', t: 'Speak naturally — no pressure' },
-                { e: '🤖', t: 'AI detects your exact weak areas' },
-                { e: '📋', t: 'Personalized daily plan generated instantly' }
+                { e: '🎙️', t: language === 'uz' ? 'Tabiiy gapiring — bosimsiz' : 'Speak naturally — no pressure' },
+                { e: '🤖', t: language === 'uz' ? 'AI zaif tomonlaringizni aniqlaydi' : 'AI detects your exact weak areas' },
+                { e: '📋', t: language === 'uz' ? 'Shaxsiy kundalik reja darhol yaratiladi' : 'Personalized daily plan generated instantly' }
               ].map(item => (
                 <div key={item.t} style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.55rem', fontSize: '0.83rem', color: 'var(--text-sub)' }}>
                   <span>{item.e}</span><span>{item.t}</span>
@@ -209,11 +209,11 @@ export default function OnboardingModal({ isOpen, onComplete }) {
             </div>
             <button onClick={() => handleComplete(false)} className="glass-button glass-button-primary"
               style={{ width: '100%', padding: '1.1rem', fontSize: '0.97rem', fontWeight: 800, marginBottom: '0.75rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}>
-              <Award size={17} /> Take Diagnostic Mock Now
+              <Award size={17} /> {t('onboarding.startDiagnostic')}
             </button>
             <button onClick={() => handleComplete(true)}
               style={{ background: 'transparent', border: 'none', color: 'var(--text-muted)', fontSize: '0.78rem', cursor: 'pointer', padding: '0.5rem' }}>
-              Skip for now — I'll take it later
+              {t('onboarding.skipToDashboard')}
             </button>
           </div>
         )}

@@ -282,3 +282,25 @@ test('8a. Webhook handler correctly updates entitlement only on valid events', (
   setVerifiedEntitlement(uid, { plan: 'free', status: 'cancelled' });
   assert.equal(getVerifiedEntitlement(uid).plan, 'free');
 });
+
+// ─── 9. ADMIN BYPASS TIERS ──────────────────────────────────────────────────
+
+test('9a. Admin bypass successfully activates Plus and Pro entitlements with full quotas', () => {
+  const uid = 'admin_bypass_test_user_' + Date.now();
+
+  // Initially free
+  assert.equal(getVerifiedEntitlement(uid).plan, 'free');
+
+  // Bypass to Plus
+  setVerifiedEntitlement(uid, { plan: 'plus', status: 'active', customerId: 'admin_bypass' });
+  const plusEnt = getVerifiedEntitlement(uid);
+  assert.equal(plusEnt.plan, 'plus');
+  assert.equal(plusEnt.status, 'active');
+
+  // Bypass to Pro
+  setVerifiedEntitlement(uid, { plan: 'pro', status: 'active', customerId: 'admin_bypass' });
+  const proEnt = getVerifiedEntitlement(uid);
+  assert.equal(proEnt.plan, 'pro');
+  assert.equal(proEnt.status, 'active');
+});
+

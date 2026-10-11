@@ -30,6 +30,7 @@ import {
   Target,
   Headphones,
 } from 'lucide-react';
+import { useTranslation } from '../context/LanguageContext';
 
 // ─── Criterion color map ──────────────────────────────────────────────────────
 const CRIT_META = {
@@ -146,12 +147,15 @@ function DisclaimerBanner({ hasPR }) {
 
 // ─── Topic Relevance Banner ───────────────────────────────────────────────────
 function TopicRelevanceBanner({ topicRelevance }) {
-  if (!topicRelevance) return null;
-
-  const { status, relevanceScore, questionAsked, candidateMainTopic, examinerVerdict, penaltyApplied } = topicRelevance;
+  const status = topicRelevance?.status;
+  const relevanceScore = topicRelevance?.relevanceScore;
   const isOffTopic = status === 'off_topic' || status === 'memorised_script' || (relevanceScore != null && relevanceScore < 50);
   const isPartiallyOffTopic = !isOffTopic && (status === 'partially_on_topic' || (relevanceScore != null && relevanceScore < 80));
   const [expanded, setExpanded] = useState(isOffTopic || isPartiallyOffTopic);
+
+  if (!topicRelevance) return null;
+
+  const { questionAsked, candidateMainTopic, examinerVerdict, penaltyApplied } = topicRelevance;
 
   if (!isOffTopic && !isPartiallyOffTopic) {
     return (
@@ -395,7 +399,15 @@ function ProvisionalBandCard({ provisionalBand, provisionalNote, stats, assessme
 // ─── Criterion Card ───────────────────────────────────────────────────────────
 function CriterionCard({ keyName, data, isUnavailable, unavailableReason }) {
   const [expanded, setExpanded] = useState(true);
+  const { language } = useTranslation();
   const meta = CRIT_META[keyName];
+  const uzLabels = {
+    fc: 'Ravonlik va izchillik (FC)',
+    lr: 'Lug‘at boyligi (LR)',
+    gra: 'Grammatik doira va aniqlik (GRA)',
+    pr: 'Talaffuz (PR)',
+  };
+  const label = language === 'uz' ? (uzLabels[keyName] || meta.label) : meta.label;
   const band = data?.score ?? data?.band ?? null;
   const hasBand = band != null && band !== '—';
 
@@ -407,10 +419,10 @@ function CriterionCard({ keyName, data, isUnavailable, unavailableReason }) {
       }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.25rem' }}>
           <span style={{ fontSize: '0.72rem', fontWeight: 800, color: `${meta.color}99`, textTransform: 'uppercase' }}>
-            {meta.abbr} · {meta.label}
+            {meta.abbr} · {label}
           </span>
           <span style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--text-muted)', background: 'rgba(255,255,255,0.06)', padding: '0.15rem 0.5rem', borderRadius: '99px' }}>
-            Not Assessed
+            {language === 'uz' ? 'Baholanmadi' : 'Not Assessed'}
           </span>
         </div>
         <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', margin: 0, lineHeight: 1.45, fontStyle: 'italic' }}>
@@ -446,10 +458,10 @@ function CriterionCard({ keyName, data, isUnavailable, unavailableReason }) {
           <span style={{ fontSize: '0.68rem', fontWeight: 800, color: meta.color, textTransform: 'uppercase' }}>
             {meta.abbr}
           </span>
-          <span style={{ fontSize: '0.78rem', color: 'var(--text-sub)', fontWeight: 600 }}>{meta.label}</span>
+          <span style={{ fontSize: '0.78rem', color: 'var(--text-sub)', fontWeight: 600 }}>{label}</span>
           {limited && (
             <span style={{ fontSize: '0.62rem', color: '#fbbf24', background: 'rgba(251,191,36,0.1)', padding: '0.1rem 0.4rem', borderRadius: '99px', fontWeight: 700 }}>
-              LOW CONFIDENCE
+              {language === 'uz' ? 'PAST ISHONCH' : 'LOW CONFIDENCE'}
             </span>
           )}
         </div>
@@ -494,7 +506,7 @@ function CriterionCard({ keyName, data, isUnavailable, unavailableReason }) {
           {positives.length > 0 && (
             <div style={{ marginBottom: '0.5rem' }}>
               <div style={{ fontSize: '0.65rem', fontWeight: 800, color: 'var(--accent-emerald)', textTransform: 'uppercase', marginBottom: '0.3rem' }}>
-                ✓ Demonstrated Strengths
+                {language === 'uz' ? "✓ Ko‘rsatilgan kuchli tomonlar" : "✓ Demonstrated Strengths"}
               </div>
               {positives.map((p, i) => (
                 <div key={i} style={{ fontSize: '0.76rem', color: 'var(--text-sub)', padding: '0.3rem 0.5rem', background: 'rgba(52,211,153,0.06)', borderRadius: '0.4rem', marginBottom: '0.25rem', lineHeight: 1.4 }}>
@@ -506,7 +518,7 @@ function CriterionCard({ keyName, data, isUnavailable, unavailableReason }) {
           {negatives.length > 0 && (
             <div style={{ marginBottom: prevents ? '0.5rem' : 0 }}>
               <div style={{ fontSize: '0.65rem', fontWeight: 800, color: 'var(--accent-amber)', textTransform: 'uppercase', marginBottom: '0.3rem' }}>
-                ⚠ Limitations Observed
+                {language === 'uz' ? "⚠ Kuzatilgan kamchiliklar" : "⚠ Limitations Observed"}
               </div>
               {negatives.filter(n => !n.startsWith('Note:')).map((n, i) => (
                 <div key={i} style={{ fontSize: '0.76rem', color: 'var(--text-sub)', padding: '0.3rem 0.5rem', background: 'rgba(251,191,36,0.06)', borderRadius: '0.4rem', marginBottom: '0.25rem', lineHeight: 1.4 }}>
@@ -517,7 +529,7 @@ function CriterionCard({ keyName, data, isUnavailable, unavailableReason }) {
           )}
           {prevents && (
             <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', borderTop: '1px solid rgba(255,255,255,0.05)', paddingTop: '0.5rem', lineHeight: 1.45 }}>
-              <strong style={{ color: 'var(--accent-purple)' }}>To move higher: </strong>{prevents}
+              <strong style={{ color: 'var(--accent-purple)' }}>{language === 'uz' ? "Ballni oshirish uchun: " : "To move higher: "}</strong>{prevents}
             </div>
           )}
         </div>
@@ -528,22 +540,23 @@ function CriterionCard({ keyName, data, isUnavailable, unavailableReason }) {
 
 // ─── Delivery Statistics Panel ────────────────────────────────────────────────
 function DeliveryStats({ stats }) {
+  const { language } = useTranslation();
   if (!stats) return null;
   const { wordCount, durationSeconds, speechRate, fillerCount, fillerRate, fillerExamples, discourseMarkersFound, categoriesFound, sentenceCount, avgSentenceLength } = stats;
 
   const items = [
-    { label: 'Words', value: wordCount ?? '—', note: null },
-    { label: 'Duration', value: durationSeconds ? `${durationSeconds}s` : '—', note: null },
-    { label: 'Rate', value: speechRate ? `${speechRate} WPM` : '—', note: 'approximate' },
-    { label: 'Fillers', value: fillerCount ?? '—', note: fillerRate != null ? `${(fillerRate * 100).toFixed(1)}% of words` : null, flagged: fillerCount > 3 },
-    { label: 'Connectors', value: discourseMarkersFound?.length ?? '—', note: categoriesFound ? `${categoriesFound} categories` : null },
-    { label: 'Sentences', value: sentenceCount ?? '—', note: avgSentenceLength ? `avg ${avgSentenceLength} words` : null },
+    { label: language === 'uz' ? 'So‘zlar' : 'Words', value: wordCount ?? '—', note: null },
+    { label: language === 'uz' ? 'Davomiyligi' : 'Duration', value: durationSeconds ? `${durationSeconds}s` : '—', note: null },
+    { label: language === 'uz' ? 'Tezlik' : 'Rate', value: speechRate ? `${speechRate} WPM` : '—', note: language === 'uz' ? 'taxminiy' : 'approximate' },
+    { label: language === 'uz' ? 'Fillers' : 'Fillers', value: fillerCount ?? '—', note: fillerRate != null ? `${(fillerRate * 100).toFixed(1)}% of words` : null, flagged: fillerCount > 3 },
+    { label: language === 'uz' ? 'Bog‘lovchilar' : 'Connectors', value: discourseMarkersFound?.length ?? '—', note: categoriesFound ? `${categoriesFound} categories` : null },
+    { label: language === 'uz' ? 'Gaplar' : 'Sentences', value: sentenceCount ?? '—', note: avgSentenceLength ? `avg ${avgSentenceLength} words` : null },
   ];
 
   return (
     <div style={{ marginBottom: '1.25rem' }}>
       <div style={{ fontSize: '0.7rem', fontWeight: 800, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '0.5rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-        <Activity size={13} /> Delivery Statistics <span style={{ fontWeight: 400, opacity: 0.6 }}>(from transcript · approximate)</span>
+        <Activity size={13} /> {language === 'uz' ? "Yetkazib berish statistikasi" : "Delivery Statistics"} <span style={{ fontWeight: 400, opacity: 0.6 }}>({language === 'uz' ? "transkriptdan olingan · taxminiy" : "from transcript · approximate"})</span>
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '0.45rem' }}>
         {items.map((item, i) => (
@@ -561,7 +574,7 @@ function DeliveryStats({ stats }) {
       {/* Filler examples */}
       {fillerExamples?.length > 0 && (
         <div style={{ marginTop: '0.5rem', fontSize: '0.72rem', color: 'var(--text-muted)', lineHeight: 1.5 }}>
-          <strong style={{ color: 'var(--accent-rose)' }}>Fillers detected: </strong>
+          <strong style={{ color: 'var(--accent-rose)' }}>{language === 'uz' ? "Aniqlangan fillers: " : "Fillers detected: "}</strong>
           {fillerExamples.slice(0, 5).map(f => `"${f.word}" ×${f.count}`).join('  ·  ')}
         </div>
       )}
@@ -569,7 +582,7 @@ function DeliveryStats({ stats }) {
       {/* Discourse markers found */}
       {discourseMarkersFound?.length > 0 && (
         <div style={{ marginTop: '0.35rem', fontSize: '0.72rem', color: 'var(--text-muted)', lineHeight: 1.5 }}>
-          <strong style={{ color: 'var(--accent-cyan)' }}>Connectors found: </strong>
+          <strong style={{ color: 'var(--accent-cyan)' }}>{language === 'uz' ? "Aniqlangan bog‘lovchilar: " : "Connectors found: "}</strong>
           {discourseMarkersFound.slice(0, 6).map(m => `"${m}"`).join('  ·  ')}
         </div>
       )}
@@ -579,11 +592,12 @@ function DeliveryStats({ stats }) {
 
 // ─── Grammar Corrections ──────────────────────────────────────────────────────
 function GrammarCorrections({ corrections }) {
+  const { language } = useTranslation();
   if (!corrections?.length) return null;
   return (
     <div style={{ marginBottom: '1.25rem' }}>
       <div style={{ fontSize: '0.7rem', fontWeight: 800, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '0.5rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-        <BookOpen size={13} /> Confirmed Grammar Issues (from your words)
+        <BookOpen size={13} /> {language === 'uz' ? "Grammatika bo‘yicha tuzatishlar (nutqingizdan)" : "Confirmed Grammar Issues (from your words)"}
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
         {corrections.map((c, i) => (
@@ -597,7 +611,7 @@ function GrammarCorrections({ corrections }) {
                 "{c.corrected}"
               </code>
               <span style={{ fontSize: '0.62rem', color: 'var(--text-muted)', background: 'rgba(255,255,255,0.06)', padding: '0.1rem 0.4rem', borderRadius: '99px' }}>
-                {c.severity === 2 ? 'Major' : 'Minor'}
+                {c.severity === 2 ? (language === 'uz' ? 'Jiddiy' : 'Major') : (language === 'uz' ? 'Kichik' : 'Minor')}
               </span>
             </div>
             <div style={{ fontSize: '0.73rem', color: 'var(--text-muted)', lineHeight: 1.4 }}>{c.explanation}</div>
@@ -611,6 +625,7 @@ function GrammarCorrections({ corrections }) {
 // ─── Priority Actions ─────────────────────────────────────────────────────────
 function PriorityActions({ actions, onSaveAction }) {
   const [saved, setSaved] = useState({});
+  const { language } = useTranslation();
   if (!actions?.length) return null;
 
   const handleSave = (action, i) => {
@@ -621,7 +636,7 @@ function PriorityActions({ actions, onSaveAction }) {
   return (
     <div style={{ marginBottom: '1.25rem' }}>
       <div style={{ fontSize: '0.7rem', fontWeight: 800, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '0.5rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-        <TrendingUp size={13} /> 3 Priority Improvement Actions
+        <TrendingUp size={13} /> {language === 'uz' ? "Keyingi urinish uchun 3 ta ustuvor qadam" : "3 Priority Improvement Actions"}
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
         {actions.slice(0, 3).map((a, i) => {

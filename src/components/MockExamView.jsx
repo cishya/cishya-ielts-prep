@@ -27,6 +27,7 @@ import {
   XCircle,
   Maximize2,
   Minimize2,
+  Lock,
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { aggregateMockExamScore } from '../utils/ieltsFeedbackEngine';
@@ -35,6 +36,8 @@ import ExaminerAvatarScene from './ExaminerAvatarScene';
 import { findPersona, personas } from '../examiner/personas';
 import { findExaminerVoice, splitSpeechClauses } from '../examiner/voice';
 import { getAuthIdToken } from '../firebase';
+import { LOCKED_FEATURE_DETAILS } from '../utils/planConfig';
+import { useTranslation } from '../context/LanguageContext';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // EXAM QUESTION SETS (AUTHENTIC IELTS FORMAT)
@@ -715,15 +718,17 @@ export default function MockExamView({
   onOpenPersona,
   activePersona: customPersona,
   onOpenPlans,
+  onOpenFeatureLock,
   entitlements,
   onRefreshEntitlements,
 }) {
+  const { t, language, formatDate } = useTranslation();
   const planId = user?.plan || 'free';
   const remainingMocks = entitlements?.remaining?.mocks !== undefined
     ? entitlements.remaining.mocks
     : (planId === 'pro' ? 6 : planId === 'plus' ? 2 : 1);
   const resetDateStr = entitlements?.resetDate
-    ? new Date(entitlements.resetDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+    ? formatDate(entitlements.resetDate, { month: 'short', day: 'numeric' })
     : 'the 1st of next month';
 
   const mockSessionIdRef = useRef(null);
@@ -1105,8 +1110,17 @@ export default function MockExamView({
   // Enter examination room into 3D scene without automatically starting audio/questions
   const handleEnterExamRoom = async () => {
     if (remainingMocks <= 0) {
-      alert(`You’ve used your ${planId === 'free' ? '1 introductory' : 'billing month'} full mock assessment. Upgrade to Plus or Pro for regular monthly full mock assessments.`);
-      if (onOpenPlans) onOpenPlans();
+      if (onOpenFeatureLock) {
+        onOpenFeatureLock({
+          ...LOCKED_FEATURE_DETAILS['mock-quota'],
+          isExhausted: true,
+          remainingCount: 0,
+          allowanceUnit: 'mock exams',
+          resetDate: entitlements?.resetDate,
+        });
+      } else if (onOpenPlans) {
+        onOpenPlans('Full Mock Exam');
+      }
       return;
     }
 
@@ -1118,13 +1132,26 @@ export default function MockExamView({
       };
       const res = await fetch('/api/mock-session/start', { method: 'POST', headers });
       if (!res.ok) {
-        const errJson = await res.json().catch(() => ({}));
-        alert(errJson.message || 'You have reached your full mock exam allowance.');
-        if (onOpenPlans) onOpenPlans();
-        return;
+        const errData = await res.json().catch(() => ({}));
+        if (errData.error === 'quota_exceeded') {
+          if (onOpenFeatureLock) {
+            onOpenFeatureLock({
+              ...LOCKED_FEATURE_DETAILS['mock-quota'],
+              isExhausted: true,
+              remainingCount: 0,
+              allowanceUnit: 'mock exams',
+              resetDate: entitlements?.resetDate,
+            });
+          } else if (onOpenPlans) {
+            onOpenPlans('Full Mock Exam');
+          }
+          return;
+        }
+        console.warn('Mock session start non-quota note:', errData);
+      } else {
+        const data = await res.json();
+        mockSessionIdRef.current = data.sessionId;
       }
-      const data = await res.json();
-      mockSessionIdRef.current = data.sessionId;
     } catch (e) {
       console.warn('Mock session start note:', e);
     }
@@ -1454,16 +1481,40 @@ export default function MockExamView({
               <ShieldAlert size={13} /> Official IELTS Simulation
             </span>
             <span className="glass-badge">11 – 14 Minutes</span>
-            <span className="glass-badge" style={{ color: 'var(--accent-emerald)' }}>
-              AI Assessment Engine v2.1
-            </span>
+            {remainingMocks > 0 ? (
+              <span className="glass-badge" style={{ color: 'var(--accent-emerald)' }}>
+                <Sparkles size={13} /> {language === 'uz' ? `${remainingMocks} ta mock imtihon qoldi` : `${remainingMocks} mock exam${remainingMocks === 1 ? '' : 's'} remaining`}
+              </span>
+            ) : (
+              <button
+                type="button"
+                onClick={() => onOpenFeatureLock ? onOpenFeatureLock({
+                  ...LOCKED_FEATURE_DETAILS['mock-quota'],
+                  isExhausted: true,
+                  remainingCount: 0,
+                  allowanceUnit: 'mock exams',
+                  resetDate: entitlements?.resetDate
+                }) : onOpenPlans?.('plus')}
+                className="glass-badge"
+                style={{
+                  color: 'var(--accent-amber)',
+                  borderColor: 'rgba(245, 158, 11, 0.45)',
+                  cursor: 'pointer',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '4px'
+                }}
+                title="Click to view reset date and plan allowance options"
+              >
+                <Lock size={12} /> {t('mockExam.exhaustedMockAlert', { date: resetDateStr })}
+              </button>
+            )}
           </div>
           <h1 style={{ fontSize: '2.4rem', fontWeight: 800, letterSpacing: '-0.02em', lineHeight: 1.2 }}>
-            Full IELTS Speaking Mock Examination
+            {t('mockExam.title')}
           </h1>
           <p style={{ color: 'var(--text-muted)', fontSize: '0.92rem', maxWidth: '580px', margin: '0.6rem auto 0', lineHeight: 1.6 }}>
-            Experience an authentic, end-to-end IELTS Speaking test with real 3D Rocketbox facial animation,
-            timed preparation, and holistic band scoring across all 4 criteria.
+            {t('mockExam.subtitle')}
           </p>
         </div>
 
@@ -1615,21 +1666,47 @@ export default function MockExamView({
         </div>
 
         {/* Enter Exam Room Button */}
-        <button
-          onClick={handleEnterExamRoom}
-          className="glass-button glass-button-primary"
-          style={{
-            width: '100%',
-            padding: '1.1rem 2rem',
-            fontSize: '1.1rem',
-            borderRadius: '1rem',
-            justifyContent: 'center',
-            boxShadow: '0 8px 30px rgba(56,189,248,0.25)',
-          }}
-        >
-          <Play size={20} />
-          <span>Enter Examination Room</span>
-        </button>
+        {remainingMocks > 0 ? (
+          <button
+            onClick={handleEnterExamRoom}
+            className="glass-button glass-button-primary"
+            style={{
+              width: '100%',
+              padding: '1.1rem 2rem',
+              fontSize: '1.1rem',
+              borderRadius: '1rem',
+              justifyContent: 'center',
+              boxShadow: '0 8px 30px rgba(56,189,248,0.25)',
+            }}
+          >
+            <Play size={20} />
+            <span>{t('mockExam.startExam')}</span>
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={handleEnterExamRoom}
+            className="glass-button"
+            style={{
+              width: '100%',
+              padding: '1.1rem 2rem',
+              fontSize: '1rem',
+              fontWeight: 800,
+              borderRadius: '1rem',
+              justifyContent: 'center',
+              borderColor: 'rgba(245, 158, 11, 0.45)',
+              background: 'rgba(245, 158, 11, 0.1)',
+              color: 'var(--accent-amber)',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.6rem'
+            }}
+          >
+            <Lock size={18} />
+            <span>{t('mockExam.exhaustedMockAlert', { date: resetDateStr })}</span>
+          </button>
+        )}
       </div>
     );
   }

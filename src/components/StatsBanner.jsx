@@ -189,10 +189,10 @@ export default function StatsBanner({
                   cursor: 'pointer',
                   transition: 'all 0.2s cubic-bezier(0.16, 1, 0.3, 1)'
                 }}
-                title="Practice live speaking with AI Partner up to 30 minutes"
+                title="Adaptive AI Partner — Coming Soon"
               >
                 <AiPartnerTrackingIcon size={22} color="var(--accent-cyan)" />
-                <span style={{ color: '#ffffff', textShadow: '0 1px 2px rgba(0, 0, 0, 0.6)' }}>Practice with AI (30 Mins)</span>
+                <span style={{ color: '#ffffff', textShadow: '0 1px 2px rgba(0, 0, 0, 0.6)' }}>⚡ AI Partner (Soon)</span>
               </button>
 
               <button

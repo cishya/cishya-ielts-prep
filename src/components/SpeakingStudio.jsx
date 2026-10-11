@@ -25,7 +25,8 @@ import {
   Wand2,
   Gauge,
   Flame,
-  Users
+  Users,
+  Lock
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { PART1_TOPICS } from '../data/part1Data';
@@ -36,7 +37,8 @@ import FeedbackReport from './FeedbackReport';
 import AudioAssessmentPanel, { AudioAssessmentLoading } from './AudioAssessmentPanel';
 import { runFullAudioPipeline, BACKEND_SETUP_INSTRUCTIONS } from '../utils/audioAssessmentClient';
 import { createUnifiedAssessment } from '../utils/assessmentContract';
-import { STARTER_CONTENT, isContentUnlocked } from '../utils/planConfig';
+import { STARTER_CONTENT, isContentUnlocked, LOCKED_FEATURE_DETAILS } from '../utils/planConfig';
+import { useTranslation } from '../context/LanguageContext';
 
 
 const COMMON_FILLERS = [
@@ -62,15 +64,17 @@ export default function SpeakingStudio({
   onOpenPersona,
   activePersona,
   onOpenPlans,
+  onOpenFeatureLock,
   entitlements,
   onRefreshEntitlements,
 }) {
+  const { t, language, formatDate } = useTranslation();
   const planId = user?.plan || 'free';
   const remainingAnswers = entitlements?.remaining?.answers !== undefined
     ? entitlements.remaining.answers
     : (planId === 'pro' ? 150 : planId === 'plus' ? 60 : 5);
   const resetDateFormatted = entitlements?.resetDate
-    ? new Date(entitlements.resetDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+    ? formatDate(entitlements.resetDate, { month: 'short', day: 'numeric' })
     : 'the 1st of next month';
 
   // activePrompt starts as initialPrompt, or null so the user is greeted with "Choose Random Topic"
@@ -806,6 +810,34 @@ export default function SpeakingStudio({
               <span className="glass-badge" style={{ color: 'var(--accent-cyan)' }}>
                 {activePrompt?.section || 'IELTS Prompt'}
               </span>
+              {remainingAnswers > 0 ? (
+                <span className="glass-badge" style={{ color: 'var(--accent-cyan)' }}>
+                  <Sparkles size={11} /> {t('studio.quotaLeft', { count: remainingAnswers })}
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => onOpenFeatureLock ? onOpenFeatureLock({
+                    ...LOCKED_FEATURE_DETAILS['answers-quota'],
+                    isExhausted: true,
+                    remainingCount: 0,
+                    allowanceUnit: 'assessments',
+                    resetDate: entitlements?.resetDate
+                  }) : onOpenPlans?.('plus')}
+                  className="glass-badge"
+                  style={{
+                    color: 'var(--accent-amber)',
+                    borderColor: 'rgba(245, 158, 11, 0.45)',
+                    cursor: 'pointer',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '4px'
+                  }}
+                  title="Click to view reset date and plan allowance options"
+                >
+                  <Lock size={11} /> {t('lockModal.exhaustedAlert', { date: resetDateFormatted })}
+                </button>
+              )}
             </div>
             <h1 style={{ fontSize: '1.5rem', fontWeight: 800, color: '#fff' }}>
               {activePrompt?.title}
@@ -1147,7 +1179,7 @@ export default function SpeakingStudio({
                   }}
                 >
                   <Mic size={18} />
-                  <span>{audioUrl ? "Record Again Aloud" : "Start Answering Aloud"}</span>
+                  <span>{audioUrl ? (language === 'uz' ? "Qaytadan yozish" : "Record Again Aloud") : (language === 'uz' ? "Ovoz yozishni boshlash" : "Start Answering Aloud")}</span>
                 </button>
               ) : (
                 <button
@@ -1163,7 +1195,7 @@ export default function SpeakingStudio({
                   }}
                 >
                   <MicOff size={18} />
-                  <span>Finish Speaking</span>
+                  <span>{language === 'uz' ? "Gapirishni yakunlash" : "Finish Speaking"}</span>
                 </button>
               )}
 
@@ -1226,16 +1258,16 @@ export default function SpeakingStudio({
             <div style={{ textAlign: 'center', padding: '3.5rem 1.5rem', background: 'rgba(0,0,0,0.25)', borderRadius: '1rem', border: '1.5px solid var(--accent-cyan)' }}>
               <Sparkles size={36} color="var(--accent-cyan)" className="animate-spin" style={{ margin: '0 auto 1.25rem' }} />
               <h4 style={{ fontSize: '1.25rem', fontWeight: 800, marginBottom: '0.4rem', color: '#fff' }}>
-                Analyzing Speech & Pronunciation...
+                {t('studio.assessing')}
               </h4>
               <p style={{ color: 'var(--text-sub)', fontSize: '0.85rem', maxWidth: '380px', margin: '0 auto', lineHeight: 1.6 }}>
-                Evaluating fluency flow, lexical resource, grammatical accuracy, and acoustic pronunciation...
+                {language === 'uz' ? "Ravonlik, lug‘at boyligi, grammatik aniqlik va talaffuz baholanmoqda..." : "Evaluating fluency flow, lexical resource, grammatical accuracy, and acoustic pronunciation..."}
               </p>
               <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', marginTop: '1.25rem', color: 'var(--accent-cyan)', fontSize: '0.78rem' }}>
                 <span className="sound-wave-bar" style={{ height: '10px', width: '3px' }} />
                 <span className="sound-wave-bar" style={{ height: '16px', width: '3px', animationDelay: '0.2s' }} />
                 <span className="sound-wave-bar" style={{ height: '12px', width: '3px', animationDelay: '0.4s' }} />
-                <span style={{ marginLeft: '0.25rem' }}>AI Examiner Diagnostic in progress</span>
+                <span style={{ marginLeft: '0.25rem' }}>{language === 'uz' ? "AI baholash jarayoni bormoqda" : "AI Examiner Diagnostic in progress"}</span>
               </div>
             </div>
           )}
@@ -1253,15 +1285,15 @@ export default function SpeakingStudio({
                 <>
                   <Zap size={40} color="var(--accent-cyan)" style={{ margin: '0 auto 1rem', opacity: 0.9 }} />
                   <h4 style={{ fontSize: '1.25rem', fontWeight: 800, marginBottom: '0.4rem', color: '#fff' }}>
-                    Voice Recorded — Ready for Analysis
+                    {language === 'uz' ? "Ovoz yozildi — Baholashga tayyor" : "Voice Recorded — Ready for Analysis"}
                   </h4>
                   <p style={{ color: 'var(--text-sub)', fontSize: '0.875rem', maxWidth: '380px', margin: '0 auto 0.75rem', lineHeight: 1.5 }}>
                     {recordingSeconds}s captured · {capturedTranscript.split(/\s+/).filter(Boolean).length} words transcribed.
-                    The engine will evaluate your performance against all 4 official IELTS criteria.
+                    {language === 'uz' ? " Tizim javobingizni barcha 4 ta rasmiy IELTS mezoni bo‘yicha baholaydi." : " The engine will evaluate your performance against all 4 official IELTS criteria."}
                   </p>
                   <div style={{ marginBottom: '1.25rem' }}>
                     <span className="glass-badge" style={{ color: 'var(--accent-cyan)' }}>
-                      <Sparkles size={12} /> {remainingAnswers} AI assessment{remainingAnswers === 1 ? '' : 's'} remaining this {planId === 'free' ? 'month' : 'billing period'}
+                      <Sparkles size={12} /> {t('studio.quotaLeft', { count: remainingAnswers })}
                     </span>
                   </div>
 
@@ -1276,27 +1308,45 @@ export default function SpeakingStudio({
                     }}
                   >
                     <Award size={18} />
-                    <span>Analyze & Get Band Score</span>
+                    <span>{language === 'uz' ? "Tahlil qilish va ball olish" : "Analyze & Get Band Score"}</span>
                   </button>
                 </>
               ) : (
                 <>
                   <AlertTriangle size={38} color="var(--accent-amber)" style={{ margin: '0 auto 0.75rem' }} />
+                  <div style={{ marginBottom: '0.65rem' }}>
+                    <span className="glass-badge" style={{ color: 'var(--accent-amber)', borderColor: 'rgba(245, 158, 11, 0.45)', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                      <Lock size={12} /> {t('lockModal.exhaustedAlert', { date: resetDateFormatted })}
+                    </span>
+                  </div>
                   <h4 style={{ fontSize: '1.2rem', fontWeight: 800, marginBottom: '0.4rem', color: '#fff' }}>
-                    Monthly AI Assessments Used
+                    {t('lockModal.allowanceExhausted')}
                   </h4>
                   <p style={{ color: 'var(--text-sub)', fontSize: '0.85rem', maxWidth: '420px', margin: '0 auto 1.25rem', lineHeight: 1.5 }}>
-                    You’ve used your {planId === 'free' ? '5 monthly' : 'billing month'} AI assessments. You can still record and replay answers. Your next assessment allowance starts on {resetDateFormatted}.
+                    You’ve used your {planId === 'free' ? '5 monthly' : planId === 'plus' ? '60 monthly' : '150 monthly'} AI individual answer assessments. Local recording and audio replay remain 100% accessible. Your next allowance starts on {resetDateFormatted}.
                   </p>
                   <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'center', flexWrap: 'wrap' }}>
-                    <button
-                      onClick={() => onOpenPlans?.()}
-                      className="glass-button glass-button-primary"
-                      style={{ padding: '0.85rem 1.6rem', fontSize: '0.85rem', fontWeight: 700 }}
-                    >
-                      <Sparkles size={15} />
-                      <span>Upgrade for 60 Assessments/Mo</span>
-                    </button>
+                    {planId !== 'pro' ? (
+                      <button
+                        type="button"
+                        onClick={() => onOpenFeatureLock ? onOpenFeatureLock({
+                          ...LOCKED_FEATURE_DETAILS['answers-quota'],
+                          isExhausted: true,
+                          remainingCount: 0,
+                          allowanceUnit: 'assessments',
+                          resetDate: entitlements?.resetDate
+                        }) : onOpenPlans?.(planId === 'free' ? 'plus' : 'pro')}
+                        className="glass-button glass-button-primary"
+                        style={{ padding: '0.85rem 1.6rem', fontSize: '0.85rem', fontWeight: 700 }}
+                      >
+                        <Sparkles size={15} />
+                        <span>View Higher Tier Allowances</span>
+                      </button>
+                    ) : (
+                      <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', background: 'rgba(255,255,255,0.04)', padding: '0.5rem 1rem', borderRadius: '0.5rem' }}>
+                        All 150 monthly Pro assessments used for this billing cycle. Next allowance begins on {resetDateFormatted}.
+                      </div>
+                    )}
                   </div>
                 </>
               )}
