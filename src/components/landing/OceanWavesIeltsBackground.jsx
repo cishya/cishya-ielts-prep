@@ -72,7 +72,7 @@ export default function OceanWavesIeltsBackground() {
     camera.lookAt(0, 0.35, -5.0);
 
     // -------------------------------------------------------------------------
-    // 2. High-Performance WebGL Renderer
+    // 2. High-Performance WebGL Renderer (PBR quality settings)
     // -------------------------------------------------------------------------
     let renderer;
     try {
@@ -80,17 +80,21 @@ export default function OceanWavesIeltsBackground() {
         alpha: false,
         antialias: true,
         powerPreference: 'high-performance',
+        logarithmicDepthBuffer: false,
       });
       renderer.setSize(window.innerWidth, window.innerHeight);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
+      // AgX tone mapping: best for outdoor HDR ocean scenes (preserves highlight detail)
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.38;
+      renderer.toneMappingExposure = 1.22;
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.setClearColor(initialFog, 1.0);
       container.appendChild(renderer.domElement);
     } catch (err) {
       console.warn('WebGL initialization failed for OceanWaves background:', err);
       return;
     }
+
 
     // -------------------------------------------------------------------------
     // 3. Ethereal Sky & Atmospheric Caustic Backdrop Shader
@@ -112,53 +116,95 @@ export default function OceanWavesIeltsBackground() {
       varying vec2 vUv;
       varying vec3 vWorldPosition;
 
+      // Mie scattering phase function (atmospheric haze near sun/horizon)
+      float miePhase(float cosTheta, float g) {
+        float g2 = g * g;
+        return (1.0 - g2) / (pow(max(1.0 + g2 - 2.0 * g * cosTheta, 0.001), 1.5) * 12.566);
+      }
+
+      // Hash function for pseudo-random star positions
+      float hash21(vec2 p) {
+        return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+      }
+
       void main() {
-        // Vertical sky gradient tiers matching reference image:
-        // Top: Glowing, clean pale cyan-white (#ebf8fe)
-        // Mid-high: Luminous soft ethereal sky cyan (#b5e8fc)
-        // Mid-low: Radiant horizon turquoise mist (#62cff8)
-        // Base: Deep transitional azure (#083b68)
-        vec3 skyTop1 = vec3(0.93, 0.98, 1.0);
-        vec3 skyMid1 = vec3(0.68, 0.90, 0.99);
-        vec3 skyLow1 = vec3(0.32, 0.76, 0.96);
-        vec3 skyDeep1 = vec3(0.04, 0.28, 0.52);
-
-        // Scroll Phase 2: Coastal Emerald Dusk
-        vec3 skyTop2 = vec3(0.78, 0.94, 0.94);
-        vec3 skyMid2 = vec3(0.28, 0.68, 0.72);
-        vec3 skyLow2 = vec3(0.08, 0.45, 0.52);
-        vec3 skyDeep2 = vec3(0.02, 0.18, 0.28);
-
-        // Scroll Phase 3: Midnight Sapphire Twilight
-        vec3 skyTop3 = vec3(0.38, 0.56, 0.82);
-        vec3 skyMid3 = vec3(0.14, 0.30, 0.62);
-        vec3 skyLow3 = vec3(0.05, 0.16, 0.42);
-        vec3 skyDeep3 = vec3(0.01, 0.08, 0.20);
-
+        float y = clamp(vUv.y, 0.0, 1.0);
         float s1 = smoothstep(0.0, 0.52, uScrollProgress);
         float s2 = smoothstep(0.48, 1.0, uScrollProgress);
 
-        vec3 skyTop  = mix(mix(skyTop1, skyTop2, s1), skyTop3, s2);
-        vec3 skyMid  = mix(mix(skyMid1, skyMid2, s1), skyMid3, s2);
-        vec3 skyLow  = mix(mix(skyLow1, skyLow2, s1), skyLow3, s2);
-        vec3 skyDeep = mix(mix(skyDeep1, skyDeep2, s1), skyDeep3, s2);
+        // Scrolling sun arc: high daylight -> low dusk -> below horizon at night
+        vec2 sunUV = vec2(
+          mix(mix(0.66, 0.50, s1), 0.32, s2),
+          mix(mix(0.80, 0.62, s1), 0.48, s2)
+        );
+        float dSun = length(vUv - sunUV);
 
-        // Smooth vertical blend
-        float y = clamp(vUv.y, 0.0, 1.0);
-        vec3 skyColor = mix(skyDeep, skyLow, smoothstep(0.0, 0.36, y));
-        skyColor = mix(skyColor, skyMid, smoothstep(0.32, 0.70, y));
-        skyColor = mix(skyColor, skyTop, smoothstep(0.66, 1.0, y));
+        // === Phase 1: Clear Cerulean Daylight ===
+        vec3 zenith1  = vec3(0.07, 0.24, 0.68);
+        vec3 horiz1   = vec3(0.74, 0.90, 1.00);
+        vec3 sky1 = mix(horiz1, zenith1, pow(y, 0.50));
+        // Warm tint at horizon (low-altitude Rayleigh reddening)
+        sky1 = mix(sky1, sky1 * vec3(1.08, 1.03, 0.94), (1.0 - y) * 0.30);
+        // Mie horizon haze (warm glow low in sky)
+        float cosTheta1 = clamp((vUv.x - sunUV.x) * 3.0, -1.0, 1.0);
+        float mie1 = miePhase(cosTheta1, 0.78) * exp(-y * 5.5) * 18.0;
+        sky1 += vec3(1.00, 0.93, 0.72) * mie1 * (1.0 - s1);
+        // Sun disk + soft corona glow
+        float sunDisk1 = smoothstep(0.042, 0.016, dSun);
+        float sunHalo1 = exp(-dSun * 5.2) * 0.55 + exp(-dSun * 15.0) * 0.28;
+        sky1 += mix(vec3(1.0, 0.97, 0.84), vec3(1.0, 1.0, 1.0), sunDisk1) * (sunDisk1 + sunHalo1) * (1.0 - s1 * 0.75);
 
-        // Subtle, elegant horizontal/diagonal caustic light bands (dancing sunlight)
-        float t = uTime * 0.35 + uScrollProgress * 5.0;
-        float ray1 = sin(vUv.x * 10.0 + sin(vUv.y * 4.5 + t * 0.8) * 2.0 + t);
-        float ray2 = cos(vUv.x * 16.0 - sin(vUv.y * 6.5 - t * 0.6) * 1.5 + t * 1.1);
-        float ray3 = sin(vUv.x * 6.0 + vUv.y * 3.0 + t * 0.45);
-        float caustics = pow(abs(ray1 * 0.45 + ray2 * 0.35 + ray3 * 0.20), 3.2);
+        // === Phase 2: Golden-Hour Champagne-Amber Dusk ===
+        vec3 zenith2  = vec3(0.04, 0.16, 0.44);
+        vec3 horiz2   = vec3(1.00, 0.68, 0.28);   // Deep amber-orange horizon
+        vec3 sky2 = mix(horiz2, zenith2, pow(y, 0.55));
+        // Teal-green afterglow band above horizon
+        vec3 teal2 = vec3(0.09, 0.50, 0.58);
+        float tealMask = smoothstep(0.04, 0.28, y) * smoothstep(0.50, 0.26, y);
+        sky2 = mix(sky2, teal2, tealMask * 0.52);
+        // Dusk sun disk (lower, warmer red-orange)
+        float sunDisk2 = smoothstep(0.060, 0.024, dSun);
+        float sunHalo2 = exp(-dSun * 4.0) * 0.75;
+        sky2 += mix(vec3(1.0, 0.68, 0.26), vec3(1.0, 0.93, 0.75), sunDisk2) * (sunDisk2 + sunHalo2);
+        // First stars appearing
+        float star2 = step(0.988, hash21(floor(vUv * 88.0))) * pow(y, 2.2) * s1 * (1.0 - s2 * 0.5);
+        sky2 += vec3(0.90, 0.94, 1.00) * star2 * 0.75;
 
-        float causticMask = smoothstep(0.18, 0.52, y) * (1.0 - smoothstep(0.86, 1.0, y));
-        vec3 causticColor = mix(vec3(0.88, 0.97, 1.0), vec3(1.0, 1.0, 1.0), 0.6);
-        skyColor += causticColor * (caustics * causticMask * 0.25);
+        // === Phase 3: Deep Midnight Abyssal Sapphire ===
+        vec3 zenith3  = vec3(0.004, 0.015, 0.095);
+        vec3 horiz3   = vec3(0.016, 0.058, 0.19);
+        vec3 sky3 = mix(horiz3, zenith3, pow(y, 0.46));
+        // Bioluminescent electric-cyan glow at waterline
+        sky3 = mix(sky3, vec3(0.00, 0.64, 0.90), smoothstep(0.10, 0.0, y) * 0.60);
+        // Moon — cool silver disk with atmospheric corona
+        vec2 moonUV = vec2(0.70, 0.85);
+        float dMoon = length(vUv - moonUV);
+        float moonDisk = smoothstep(0.035, 0.014, dMoon);
+        float moonGlow = exp(-dMoon * 8.5) * 0.24 + exp(-dMoon * 22.0) * 0.12;
+        sky3 += vec3(0.78, 0.86, 1.00) * (moonDisk + moonGlow) * s2;
+        // Dense twinkling star field
+        float starSeed3 = hash21(floor(vUv * 135.0));
+        float starSize3 = hash21(floor(vUv * 58.0) + 0.5);
+        float stars3 = step(0.966, starSeed3) * pow(y, 1.1);
+        float twinkle = 0.68 + 0.32 * sin(uTime * 2.6 + starSize3 * 62.83);
+        sky3 += vec3(0.82, 0.89, 1.00) * stars3 * twinkle * s2;
+        // Aurora ribbons at high altitude (only at night)
+        float auroraEnv = smoothstep(0.62, 0.92, y) * smoothstep(1.0, 0.80, y) * s2;
+        float aw1 = sin(vUv.x * 7.2 + uTime * 0.36 + 1.4) * 0.5 + 0.5;
+        float aw2 = sin(vUv.x * 3.9 - uTime * 0.21) * 0.5 + 0.5;
+        vec3 auroraCol = mix(vec3(0.00, 0.80, 0.52), vec3(0.32, 0.12, 0.88), aw1 * aw2);
+        sky3 += auroraCol * auroraEnv * (aw1 * 0.45 + 0.12) * 0.28;
+
+        // === Blend 3 phases smoothly ===
+        vec3 skyColor = mix(mix(sky1, sky2, s1), sky3, s2);
+
+        // Underwater caustic light shafts dancing on the sky (daylight only)
+        float t = uTime * 0.26 + uScrollProgress * 3.6;
+        float cr1 = sin(vUv.x * 7.0 + sin(vUv.y * 2.8 + t * 0.62) * 1.5 + t);
+        float cr2 = cos(vUv.x * 11.0 - sin(vUv.y * 4.5 - t * 0.44) * 1.0 + t * 0.82);
+        float caustics = pow(max(0.0, cr1 * 0.55 + cr2 * 0.45), 3.8) * 0.10;
+        float causticMask = smoothstep(0.10, 0.40, y) * (1.0 - smoothstep(0.70, 1.0, y)) * (1.0 - s1 * 0.96);
+        skyColor += vec3(1.0, 0.97, 0.88) * caustics * causticMask;
 
         gl_FragColor = vec4(skyColor, 1.0);
       }
@@ -276,90 +322,207 @@ export default function OceanWavesIeltsBackground() {
       varying float vWaveHeight;
       varying float vWaveCrest;
 
+      // === Physically-Based Rendering Utilities ===
+
+      // Schlick Fresnel approximation (F0 = reflectance at normal incidence)
+      vec3 schlickFresnel(float cosTheta, vec3 F0) {
+        return F0 + (1.0 - F0) * pow(clamp(1.0 - cosTheta, 0.0, 1.0), 5.0);
+      }
+
+      // GGX / Trowbridge-Reitz Normal Distribution Function
+      float distributionGGX(float NdotH, float roughness) {
+        float a = roughness * roughness;
+        float a2 = a * a;
+        float NdotH2 = NdotH * NdotH;
+        float denom = (NdotH2 * (a2 - 1.0) + 1.0);
+        return a2 / (3.14159265 * denom * denom + 0.0001);
+      }
+
+      // Smith GGX Geometry function (self-shadowing between micro-facets)
+      float geometrySmith(float NdotV, float NdotL, float roughness) {
+        float r = roughness + 1.0;
+        float k = (r * r) / 8.0;
+        float gV = NdotV / (NdotV * (1.0 - k) + k);
+        float gL = NdotL / (NdotL * (1.0 - k) + k);
+        return gV * gL;
+      }
+
+      // Realistic subsurface scattering through wave crest translucency
+      float realSSS(vec3 V, vec3 N, vec3 Lback, float crestStrength) {
+        // Backscatter: view looking INTO the lit wave crest from behind
+        float backDot = max(0.0, dot(V, -Lback));
+        // Forward peaking through thin water
+        float forwDot = max(0.0, dot(N, Lback));
+        float scatter = pow(backDot, 2.2) * (0.55 + forwDot * 0.45);
+        return scatter * smoothstep(0.12, 0.88, crestStrength) * 1.35;
+      }
+
+      // Voronoi-like caustic network (overlapping sinusoidal interference)
+      float causticNet(vec3 worldPos, float time) {
+        float c1 = sin(worldPos.x * 0.55 + sin(worldPos.z * 0.42 + time * 0.55) * 2.8);
+        float c2 = sin(worldPos.z * 0.48 + sin(worldPos.x * 0.38 + time * 0.42) * 2.5);
+        float c3 = sin((worldPos.x + worldPos.z) * 0.32 + time * 0.35);
+        return pow(max(0.0, c1 * 0.42 + c2 * 0.38 + c3 * 0.20), 2.8);
+      }
+
       void main() {
         vec3 N = normalize(vNormal);
         vec3 V = normalize(cameraPosition - vWorldPosition);
         vec3 L = normalize(uSunPosition - vWorldPosition);
+        vec3 H = normalize(L + V);
 
-        // Dynamic Fresnel reflectance
-        float fresnelPower = mix(2.8, 3.8, uScrollProgress);
-        float fresnel = pow(1.0 - max(dot(N, V), 0.0), fresnelPower);
-
-        // Exact Color Palette matching reference image (media_1791651206379_f7301487.jpg):
-        // Deep Sapphire/Navy troughs (#0c2b48 -> #164268)
-        // Electric Cyan/Turquoise subsurface scattering glow (#00e5ff -> #0096c7)
-        // Brilliant, silky white liquid highlights along crests (#ffffff)
-        vec3 deepTeal1   = vec3(0.045, 0.17, 0.28); // Deep oceanic sapphire/teal
-        vec3 brightCyan1 = vec3(0.01, 0.55, 0.74);  // Clear tropical cyan mid-tone
-        vec3 crestSSS1   = vec3(0.00, 0.90, 1.00);  // Luminous electric turquoise translucency
-
-        // Scroll Phase 2: Emerald Abyss
-        vec3 deepTeal2   = vec3(0.02, 0.14, 0.20);
-        vec3 brightCyan2 = vec3(0.03, 0.58, 0.60);
-        vec3 crestSSS2   = vec3(0.12, 0.92, 0.85);
-
-        // Scroll Phase 3: Midnight Sapphire
-        vec3 deepTeal3   = vec3(0.015, 0.06, 0.18);
-        vec3 brightCyan3 = vec3(0.09, 0.35, 0.78);
-        vec3 crestSSS3   = vec3(0.28, 0.78, 0.98);
+        float NdotV = max(dot(N, V), 0.001);
+        float NdotL = max(dot(N, L), 0.001);
+        float NdotH = max(dot(N, H), 0.0);
+        float LdotH = max(dot(L, H), 0.0);
 
         float s1 = smoothstep(0.0, 0.52, uScrollProgress);
         float s2 = smoothstep(0.48, 1.0, uScrollProgress);
 
-        vec3 deepWater  = mix(mix(deepTeal1, deepTeal2, s1), deepTeal3, s2);
-        vec3 midWater   = mix(mix(brightCyan1, brightCyan2, s1), brightCyan3, s2);
-        vec3 crestWater = mix(mix(crestSSS1, crestSSS2, s1), crestSSS3, s2);
+        // -----------------------------------------------------------------------
+        // WATER COLOR PALETTE — 3-Phase PBR Voyage
+        // Phase 1: Clear Tropical Daylight (deep cerulean trough, bright cyan body)
+        // Phase 2: Golden-Hour Emerald Champagne (warm teal-green mid-tones)
+        // Phase 3: Bioluminescent Abyssal Midnight Sapphire (deep navy, electric glow)
+        // -----------------------------------------------------------------------
+        // Deep trough base colors
+        vec3 deep1 = vec3(0.022, 0.098, 0.24);   // Deep tropical cerulean
+        vec3 deep2 = vec3(0.016, 0.082, 0.18);   // Deep emerald-teal
+        vec3 deep3 = vec3(0.008, 0.032, 0.14);   // Deep abyssal navy
 
-        // Volumetric height mapping
+        // Mid-body scatter color
+        vec3 mid1 = vec3(0.008, 0.42, 0.66);     // Bright tropical cyan
+        vec3 mid2 = vec3(0.028, 0.45, 0.52);     // Emerald green-teal
+        vec3 mid3 = vec3(0.062, 0.26, 0.62);     // Electric royal blue
+
+        // Subsurface scattering crest translucency color
+        vec3 sss1 = vec3(0.00, 0.82, 0.95);      // Luminous aqua-cyan
+        vec3 sss2 = vec3(0.08, 0.88, 0.76);      // Emerald bioluminescent
+        vec3 sss3 = vec3(0.22, 0.68, 1.00);      // Electric sapphire
+
+        vec3 deepWater  = mix(mix(deep1, deep2, s1), deep3, s2);
+        vec3 midWater   = mix(mix(mid1,  mid2,  s1), mid3,  s2);
+        vec3 crestColor = mix(mix(sss1,  sss2,  s1), sss3,  s2);
+
+        // -----------------------------------------------------------------------
+        // 1. BASE WATER BODY COLOR — Depth-weighted trough-to-surface gradient
+        // -----------------------------------------------------------------------
         float midPeak = sin(uScrollProgress * 3.14159265);
-        float heightMin = mix(-0.48, -0.72, midPeak);
-        float heightMax = mix(0.55, 1.0, midPeak);
+        float heightMin = mix(-0.50, -0.76, midPeak);
+        float heightMax = mix(0.58, 1.05, midPeak);
         float heightFactor = smoothstep(heightMin, heightMax, vWaveHeight);
-
-        // Subsurface Scattering Term (Light glowing through the thin liquid crest)
-        vec3 lightBack = normalize(vec3(0.0, 4.0, -16.0) - vWorldPosition);
-        float sss = pow(max(0.0, dot(V, -lightBack)), 2.8) * smoothstep(0.15, 0.85, vWaveCrest);
-
         vec3 waterBase = mix(deepWater, midWater, heightFactor);
-        waterBase = mix(waterBase, crestWater, sss * 0.85 + smoothstep(0.30, 0.85, vWaveCrest) * 0.70);
 
-        // Silky, brilliant white liquid caustic ribbons along the crests
-        float crestCaustic = smoothstep(0.30, 0.90, vWaveCrest);
-        float ribbon = pow(crestCaustic, 2.2);
+        // -----------------------------------------------------------------------
+        // 2. SUBSURFACE SCATTERING — Light glowing through translucent wave crests
+        //    (The green-cyan glow visible through breaking wave lips)
+        // -----------------------------------------------------------------------
+        float sunElev = mix(mix(0.82, 0.44, s1), 0.15, s2);
+        vec3 backLightDir = normalize(vec3(
+          mix(mix(14.0, 0.0, s1), -10.0, s2),
+          mix(mix(20.0, 12.0, s1), 4.0, s2),
+          -18.0
+        ) - vWorldPosition);
+        float sssStrength = realSSS(V, N, backLightDir, vWaveCrest);
+        // SSS attenuates based on how much sunlight is available
+        float sunAvail = mix(1.0, mix(0.62, 0.18, s2), s1);
+        waterBase = mix(waterBase, crestColor, sssStrength * 0.90 * sunAvail);
+        // Extra crest brightening (foam pre-cursor) near the tip of waves
+        waterBase = mix(waterBase, crestColor * 1.12, smoothstep(0.40, 0.90, vWaveCrest) * 0.65);
 
-        // Fluid caustic ripple dancing on the wave crests, synchronized with scroll
-        float causticNoise = sin(vWorldPosition.x * 0.45 + sin(vWorldPosition.z * 0.35 + (uTime * 0.45 + uScrollProgress * 8.0)) * 2.2);
-        float fluidShimmer = pow(max(0.0, causticNoise), 3.0) * smoothstep(0.15, 0.75, vWaveCrest) * 0.45;
+        // -----------------------------------------------------------------------
+        // 3. WATER SURFACE SPECULAR — Cook-Torrance PBR Microfacet Model
+        // -----------------------------------------------------------------------
+        // Water refraction index ~1.33 → F0 ≈ 0.02
+        vec3 F0water = vec3(0.020);
+        // Two roughness layers: glass-smooth specular glints + broad surface sheen
+        float roughnessGlint  = mix(0.04, 0.10, uScrollProgress);  // Near-mirror for diamond glints
+        float roughnessSheen  = mix(0.28, 0.42, uScrollProgress);   // Broader liquid sheen
 
-        vec3 silkyWhite = mix(crestWater, vec3(0.98, 1.0, 1.0), 0.92);
-        vec3 surfaceColor = mix(waterBase, silkyWhite, clamp(ribbon * 0.85 + fluidShimmer, 0.0, 1.0));
+        // GGX Specular — sharp high-frequency diamond sun glints
+        float D_glint = distributionGGX(NdotH, roughnessGlint);
+        float G_glint = geometrySmith(NdotV, NdotL, roughnessGlint);
+        vec3  F_glint = schlickFresnel(LdotH, F0water);
+        vec3 specGlint = (D_glint * G_glint * F_glint) / max(4.0 * NdotV * NdotL, 0.001);
+        specGlint *= NdotL * 4.5;
 
-        // Dual Specular Highlights: Broad liquid sheen + sharp crystalline sun glints
-        vec3 H = normalize(L + V);
-        float broadSheen = pow(max(dot(N, H), 0.0), 38.0) * 0.90;
-        float sharpGlint = pow(max(dot(N, H), 0.0), 160.0) * 2.8;
-        vec3 specularGlint = vec3(0.98, 1.0, 1.0) * (broadSheen + sharpGlint);
+        // GGX Specular — broad soft liquid sheen
+        float D_sheen = distributionGGX(NdotH, roughnessSheen);
+        float G_sheen = geometrySmith(NdotV, NdotL, roughnessSheen);
+        vec3  F_sheen = schlickFresnel(LdotH, F0water);
+        vec3 specSheen = (D_sheen * G_sheen * F_sheen) / max(4.0 * NdotV * NdotL, 0.001);
+        specSheen *= NdotL * 1.8;
 
-        // Sky reflection
-        vec3 skyTop = mix(
-          vec3(0.85, 0.95, 1.0),
-          mix(vec3(0.55, 0.84, 0.88), vec3(0.68, 0.80, 0.98), s2),
-          s1
+        // Sun color shifts with scroll phase (white daylight → warm gold dusk → cool moonlight)
+        vec3 sunColor = mix(mix(vec3(1.0, 0.97, 0.88), vec3(1.0, 0.82, 0.48), s1), vec3(0.75, 0.83, 1.00), s2);
+        vec3 specularTotal = sunColor * (specGlint + specSheen);
+
+        // -----------------------------------------------------------------------
+        // 4. SCHLICK FRESNEL SKY REFLECTION
+        // -----------------------------------------------------------------------
+        vec3 F_fresnel = schlickFresnel(NdotV, vec3(0.02));
+        float fresnelFactor = F_fresnel.x;
+        // Grazing angle reflection is much stronger for water
+        fresnelFactor = mix(fresnelFactor, 1.0, pow(1.0 - NdotV, 3.5) * 0.85);
+
+        // Sky color to reflect (matches sky shader phases)
+        vec3 skyRefl1 = mix(vec3(0.48, 0.78, 0.98), vec3(0.82, 0.92, 1.00), N.y * 0.5 + 0.5);
+        vec3 skyRefl2 = mix(vec3(0.22, 0.52, 0.58), vec3(0.88, 0.72, 0.42), N.y * 0.3 + 0.3);
+        vec3 skyRefl3 = mix(vec3(0.02, 0.05, 0.14), vec3(0.12, 0.18, 0.35), N.y * 0.5 + 0.5);
+        vec3 skyReflColor = mix(mix(skyRefl1, skyRefl2, s1), skyRefl3, s2);
+
+        vec3 surfaceColor = mix(waterBase, skyReflColor, fresnelFactor * 0.52);
+        surfaceColor += specularTotal;
+
+        // -----------------------------------------------------------------------
+        // 5. VOLUMETRIC CAUSTIC NETWORK — dancing light patterns on wave surface
+        // -----------------------------------------------------------------------
+        float causticTime = uTime * 0.42 + uScrollProgress * 7.5;
+        float caustic = causticNet(vWorldPosition, causticTime);
+        float causticMask = smoothstep(0.12, 0.70, vWaveCrest) * sunAvail;
+        vec3 causticCol = mix(
+          crestColor * 1.5,
+          vec3(1.0, 0.98, 0.92) * sunColor,
+          0.65
         );
-        vec3 skyReflection = mix(skyTop, vec3(0.97, 1.0, 1.0), N.y * 0.5 + 0.5);
-        vec3 finalColor = mix(surfaceColor, skyReflection, fresnel * 0.46) + specularGlint;
+        surfaceColor += causticCol * caustic * causticMask * 0.55;
 
-        // Far horizon distance fade
+        // -----------------------------------------------------------------------
+        // 6. WHITECAP FOAM — thin aerated water layer on breaking crest tips
+        //    (White foam appears on steep breaking waves, very realistic)
+        // -----------------------------------------------------------------------
+        float foamBase = smoothstep(0.65, 0.95, vWaveCrest);
+        // Foam has broken texture — turbulent micro-surface noise
+        float foamNoise = sin(vWorldPosition.x * 2.8 + uTime * 0.90) * 0.5 + 0.5;
+        foamNoise *= sin(vWorldPosition.z * 2.2 - uTime * 0.72) * 0.5 + 0.5;
+        float foam = foamBase * (0.6 + foamNoise * 0.4);
+        vec3 foamColor = mix(vec3(0.96, 0.98, 1.00), vec3(0.85, 0.94, 0.98), 0.25);
+        surfaceColor = mix(surfaceColor, foamColor, foam * 0.88);
+
+        // -----------------------------------------------------------------------
+        // 7. ATMOSPHERIC HORIZON FOG — realistic light scattering at distance
+        // -----------------------------------------------------------------------
         float dist = length(vWorldPosition - cameraPosition);
-        float fogFactor = clamp((dist - 14.0) / 60.0, 0.0, 0.85);
-        vec3 fogHorizon = mix(
-          vec3(0.78, 0.92, 0.99),
-          mix(vec3(0.72, 0.90, 0.92), vec3(0.78, 0.85, 0.98), s2),
-          s1
-        );
-        finalColor = mix(finalColor, fogHorizon, fogFactor);
+        // Exponential-squared fog for realistic scattering falloff
+        float fogDensity = mix(0.0085, 0.012, s1 * (1.0 - s2));
+        float fogFactor = 1.0 - exp(-fogDensity * dist * dist * 0.12 - fogDensity * dist * 0.45);
+        fogFactor = clamp(fogFactor, 0.0, 0.88);
 
-        gl_FragColor = vec4(finalColor, 0.98);
+        vec3 fogCol1 = vec3(0.74, 0.90, 0.99);   // Daylight ice-cyan
+        vec3 fogCol2 = vec3(0.62, 0.82, 0.72);   // Dusk emerald haze
+        vec3 fogCol3 = vec3(0.02, 0.05, 0.14);   // Midnight dark navy
+        vec3 fogColor = mix(mix(fogCol1, fogCol2, s1), fogCol3, s2);
+        surfaceColor = mix(surfaceColor, fogColor, fogFactor);
+
+        // -----------------------------------------------------------------------
+        // 8. BIOLUMINESCENCE — phase 3 glowing plankton in wave troughs (night)
+        // -----------------------------------------------------------------------
+        float bioStrength = s2 * smoothstep(0.25, 0.60, 1.0 - vWaveCrest) * 0.45;
+        float bioNoise = sin(vWorldPosition.x * 1.2 + uTime * 0.65) * 0.5 + 0.5;
+        bioNoise *= sin(vWorldPosition.z * 0.95 - uTime * 0.50) * 0.5 + 0.5;
+        surfaceColor += vec3(0.00, 0.72, 0.94) * bioNoise * bioStrength;
+
+        gl_FragColor = vec4(surfaceColor, 0.98);
       }
     `;
 
@@ -486,78 +649,125 @@ export default function OceanWavesIeltsBackground() {
 
         if (vType < 0.5) {
           // =========================================================================
-          // TYPE 0: 3D Crystal Water Bubbles (Exact 1:1 Match to Reference Image 2)
-          // Features:
-          // 1. Razor-sharp round perimeter (sub-pixel anti-aliasing)
-          // 2. Crystal transparent body letting background ocean/sky show through
-          // 3. Crisp luminous cyan/white perimeter meniscus rim
-          // 4. Prominent bright white specular sun reflection spot at upper-left (~10 o'clock)
-          // 5. Subtle secondary inner rim sheen at lower-right
+          // PHYSICALLY-ACCURATE 3D WATER BUBBLE — Optical physics model
+          //
+          // What makes a real bubble look real:
+          //  1. Near-transparent interior (very thin water shell ~100nm)
+          //  2. Strong Fresnel rim: highly reflective at grazing angles
+          //  3. Two specular glints: sun (upper-left white) + sky (soft blue upper-right)
+          //  4. Chromatic aberration on rim edge (red/blue fringe from thin-film dispersion)
+          //  5. Internal lens caustic: refracted light forms a bright spot inside
+          //  6. Thin-film iridescence: soap-film rainbow interference on rim
+          //  7. Perfectly sharp sub-pixel anti-aliased edge circle
           // =========================================================================
-          float dist = length(coord);
           if (dist > 0.5) discard;
 
-          // Razor-sharp sub-pixel anti-aliased edge mask (clean round circle)
-          float edgeSoftness = 0.020;
-          float sphereMask = smoothstep(0.50, 0.50 - edgeSoftness, dist);
+          // Sub-pixel anti-aliased sphere edge
+          float edgeSoftness = 0.016;
+          float sphereMask = smoothstep(0.500, 0.500 - edgeSoftness, dist);
 
-          // Normalized sphere radius [0, 1] and 3D surface depth
-          float r = dist * 2.0;
-          float zNorm = sqrt(max(0.0, 1.0 - r * r));
+          // 3D sphere parameterization
+          float r = dist * 2.0;               // normalized radius [0, 2]
+          float r2 = r * r;
+          float zNorm = sqrt(max(0.0, 1.0 - r2 * 0.25)); // surface z [0,1] = depth into sphere
 
-          // 1. Luminous Meniscus Rim (Defines the 3D sphere perimeter)
-          float fresnel = pow(1.0 - zNorm, 2.2);
-          float rimRing = smoothstep(0.68, 0.97, r);
-          vec3 rimColor = mix(vec3(0.52, 0.92, 1.0), vec3(1.0, 1.0, 1.0), rimRing * 0.80);
+          // Fresnel reflectance: water n=1.33 → F0 ≈ 0.020
+          // Schlick: R = F0 + (1-F0)*(1-cosTheta)^5
+          float cosTheta = zNorm;
+          float F0 = 0.020;
+          float fresnel = F0 + (1.0 - F0) * pow(clamp(1.0 - cosTheta, 0.0, 1.0), 5.0);
 
-          // 2. Prominent Specular Sun Glint Spot (Upper-Left at ~10:30 o'clock, exactly like Image 2)
-          vec2 glintPos = vec2(-0.20, -0.20);
-          float dGlint = length(coord - glintPos);
-          // Solid brilliant white core dot (like in Image 2!)
-          float glintSpot = smoothstep(0.085, 0.02, dGlint);
-          // Delicate soft halo around the dot
-          float glintHalo = exp(-dGlint * 18.0) * 0.40;
-          float totalGlint = glintSpot + glintHalo;
+          // Rim region (outermost 30% of sphere radius)
+          float rimR = smoothstep(0.58, 0.97, r);
+          // Rim is very reflective — boost fresnel strongly at edge
+          float rimFresnel = fresnel + rimR * (1.0 - fresnel) * 0.95;
 
-          // 3. Secondary subtle inner reflection on lower-right (matching Image 2)
-          vec2 bouncePos = vec2(0.18, 0.20);
-          float dBounce = length(coord - bouncePos);
-          float bounceSheen = smoothstep(0.30, 0.04, dBounce) * smoothstep(0.55, 0.94, r) * 0.60;
+          // --- 1. PRIMARY SUN SPECULAR GLINT (upper-left, ~10:30 o'clock position) ---
+          // Simulates a sharp reflected sun disk
+          vec2 sunGlintPos = vec2(-0.185, -0.185);
+          float dSun = length(coord - sunGlintPos);
+          float sunCore  = smoothstep(0.072, 0.008, dSun);          // razor-sharp white core
+          float sunHalo  = exp(-dSun * 22.0) * 0.38;                // soft glow ring
+          float sunGlint = sunCore + sunHalo;
 
-          // 4. Transparent Aqueous Core (Background shines through the center!)
-          float coreAlpha = mix(0.06, 0.16, zNorm);
-          float rimAlpha = pow(fresnel, 1.8) * 0.76 + rimRing * 0.35;
-          float glintAlpha = clamp(glintSpot * 1.0 + glintHalo * 0.45, 0.0, 1.0);
+          // --- 2. SECONDARY SKY REFLECTION HIGHLIGHT (upper-right, soft blue tint) ---
+          // Simulates sky dome reflected in upper hemisphere of bubble
+          vec2 skyGlintPos = vec2(0.14, -0.16);
+          float dSky = length(coord - skyGlintPos);
+          float skyGlint = exp(-dSky * 14.0) * 0.28 * rimFresnel;
+          vec3  skyGlintColor = vec3(0.72, 0.90, 1.00);
+
+          // --- 3. LENS CAUSTIC — refracted light bright spot inside bubble center ---
+          // Real bubbles act as a concave lens focusing light to a spot behind the glint
+          vec2 causticPos = vec2(0.06, 0.08);  // slightly below and right of center
+          float dCaustic = length(coord - causticPos);
+          float internalCaustic = exp(-dCaustic * 28.0) * 0.18 * (1.0 - rimR);
+
+          // --- 4. THIN-FILM IRIDESCENCE (chromatic interference on the bubble wall) ---
+          // Real soap bubbles show rainbow fringes due to ~100nm water film
+          // Model: hue varies with angular position + vSeed (each bubble has different film thickness)
+          float filmAngle = atan(coord.y, coord.x);                 // angle around bubble [-π, π]
+          float filmPhase = filmAngle * 2.2 + vSeed * 12.56 + uTime * 0.28;
+          // Iridescent hue: red → green → blue cycling
+          vec3 filmRGB;
+          filmRGB.r = 0.50 + 0.50 * sin(filmPhase);
+          filmRGB.g = 0.50 + 0.50 * sin(filmPhase + 2.094);         // +120°
+          filmRGB.b = 0.50 + 0.50 * sin(filmPhase + 4.189);         // +240°
+          // Iridescence is only visible in the rim (thin-film only at grazing angle)
+          float iridStrength = rimR * (1.0 - rimR * 0.3) * 0.28;
+          // Make iridescence subtle at rim only — not in interior
+          vec3 iridColor = mix(vec3(0.70, 0.88, 1.0), filmRGB, 0.60);
+
+          // --- 5. CHROMATIC ABERRATION ON RIM EDGE (physical optics at boundary) ---
+          // Red channel slightly larger radius than blue → color fringe at bubble edge
+          float rEdge  = smoothstep(0.490, 0.500 - edgeSoftness * 1.5, dist);  // red bleeds out more
+          float bEdge  = smoothstep(0.500 - edgeSoftness * 0.4, 0.510, dist);  // blue bleeds in less
+          float chromaFringe = (rEdge - bEdge) * 0.35 * rimR;
+
+          // --- 6. TRANSPARENT AQUEOUS CORE (background shines through) ---
+          // The interior is nearly invisible — water is clear
+          // Only very slight cyan tint from water absorption of red wavelengths
+          float coreVis = (1.0 - rimR) * (1.0 - rimR) * 0.12;    // nearly zero transparency-tint
+          vec3 waterTint = vec3(0.72, 0.92, 1.00);                  // water absorbs red, transmits cyan
+
+          // --- COMPOSITE ---
+          // Alpha: rim has strong fresnel reflection opacity, core is near-invisible
+          float rimAlpha   = rimFresnel * 0.90 + rimR * 0.25;
+          float glintAlpha = clamp(sunCore * 1.0 + sunHalo * 0.55 + internalCaustic, 0.0, 1.0);
+          float coreAlpha  = coreVis;
 
           float bubbleAlpha = clamp(
-            coreAlpha + rimAlpha + glintAlpha + bounceSheen * 0.40,
-            0.08,
-            0.98
+            rimAlpha + glintAlpha + coreAlpha,
+            0.06, 0.97
           ) * sphereMask * vAlpha;
 
-          // 5. Composite Final Color
-          vec3 coreTint = vec3(0.65, 0.90, 1.0);
-          vec3 finalColor = coreTint * coreAlpha
-                          + rimColor * (rimRing * 0.95 + fresnel * 0.70)
-                          + vec3(1.0, 1.0, 1.0) * totalGlint
-                          + vec3(0.60, 0.94, 1.0) * bounceSheen;
+          // Color assembly
+          vec3 finalColor = vec3(0.0);
+          // Core: subtle water tint (very low weight)
+          finalColor += waterTint * coreVis;
+          // Rim: white/cyan Fresnel + iridescent film
+          finalColor += mix(vec3(0.80, 0.94, 1.00), iridColor, iridStrength) * rimFresnel;
+          // Sun glint: brilliant white
+          finalColor += vec3(1.00, 1.00, 0.98) * sunGlint * 1.2;
+          // Sky highlight: soft blue
+          finalColor += skyGlintColor * skyGlint;
+          // Internal caustic: warm white
+          finalColor += vec3(0.96, 0.98, 1.00) * internalCaustic * 1.4;
+          // Chromatic fringe: shifts toward warm red at rim boundary
+          finalColor += vec3(1.0, 0.50, 0.20) * chromaFringe;
 
-          if (bubbleAlpha < 0.008) discard;
+          if (bubbleAlpha < 0.005) discard;
           gl_FragColor = vec4(finalColor, bubbleAlpha);
 
         } else {
-          // Circular edge mask for horizon embers
+          // Glowing golden sparks (horizon embers)
           if (dist > 0.5) discard;
-          float discMask = smoothstep(0.5, 0.46, dist);
-
-          // Tiny Glowing Golden & Orange Sparks (Horizon embers only)
-          float twinkle = 0.85 + 0.15 * sin(uTime * 3.8 + vSeed * 6.28);
-          float glow = exp(-dist * 5.2) * twinkle;
-          float core = exp(-dist * 24.0);
-
-          float sparkAlpha = clamp(0.70 * glow + 1.3 * core, 0.0, 1.0) * discMask * vAlpha;
-          vec3 sparkCol = mix(vColor, vec3(1.0, 0.98, 0.90), core * 0.92);
-
+          float discMask = smoothstep(0.5, 0.44, dist);
+          float twinkle = 0.82 + 0.18 * sin(uTime * 3.6 + vSeed * 6.28);
+          float glow = exp(-dist * 5.0) * twinkle;
+          float core = exp(-dist * 22.0);
+          float sparkAlpha = clamp(0.68 * glow + 1.2 * core, 0.0, 1.0) * discMask * vAlpha;
+          vec3 sparkCol = mix(vColor, vec3(1.0, 0.98, 0.88), core * 0.90);
           if (sparkAlpha < 0.01) discard;
           gl_FragColor = vec4(sparkCol, sparkAlpha);
         }
