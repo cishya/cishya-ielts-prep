@@ -64,7 +64,7 @@ If any test fails, your change has introduced a regression. Key protected test a
    - **Scroll Velocity Boost:** Rapid scrolling dynamically raises swell amplitude (`swellAmp` scales with `uScrollVelocity`).
    - Responsive dampener: `easeDampener = 0.082`; camera dampener: `1.0 - Math.exp(-6.5 * delta)`.
 2. **Particle System (Round Bubbles & Sparks):**
-   - **Type 0 (Crystal Water Droplets / Bubbles):** Pure round 3D spheres with Fresnel rim, specular sunlight glints, and anti-aliased subpixel edges. Base sizes: close droplets `1.9–3.4px`, mid/far droplets `1.1–2.4px`. Projection multiplier `90.0`, clamped to max `32.0px`.
+   - **Type 0 (Crystal Water Droplets / Bubbles):** Pure round 3D spheres with photorealistic liquid glass optics: razor-sharp anti-aliased subpixel outline (`edgeSoftness = mix(0.016, 0.14, vNearBokeh)`), ultra-clear transparent core (`0.15` base alpha so background waves show through with pristine clarity), high-definition 3D Fresnel meniscus rim (`pow(1.0 - zNorm, 2.8)`), subtle thin-film chromatic iridescence, dual diamond specular glints (power 96.0 primary + 130.0 inner wall), and internal caustic focus lens. Base sizes: close droplets `1.9–3.4px`, mid/far droplets `1.1–2.4px`. Projection multiplier `90.0`, clamped to max `32.0px`.
    - **Type 1 (Fiery Orange Sparks):** Warm bioluminescent embers along the horizon.
    - **Type 2 (Atmospheric Bokeh):** Soft out-of-focus discs in foreground and sky.
    - **Type 3 (Micro-Dots):** Tiny shimmering rain/mist specks in upper sky.

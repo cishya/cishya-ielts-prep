@@ -497,65 +497,96 @@ export default function OceanWavesIeltsBackground() {
         if (vType < 0.5) {
           // =========================================================================
           // TYPE 0: Perfectly Round 3D Crystal Bubbles / Spherical Water Droplets
-          // Pure round spheres with crystalline optical clarity, glowing Fresnel rim, and crisp sun glints
+          // Photorealistic liquid glass optics:
+          // 1. Crystal transparent core allowing the waves/sky to shine through
+          // 2. Razor-sharp, high-definition 3D Fresnel spherical perimeter ring
+          // 3. Faint thin-film chromatic iridescence along glancing curvature
+          // 4. Pinpoint diamond specular sunlight glint + inner film secondary glint
+          // 5. Opposite internal caustic focus lens + ocean bounce reflection
           // =========================================================================
           float dist = length(coord);
           if (dist > 0.5) discard;
 
-          // Smooth sub-pixel anti-aliased edge mask (zero jagged artifacts)
-          float edgeSoftness = mix(0.032, 0.22, vNearBokeh);
+          // Razor-sharp sub-pixel anti-aliased edge mask (crystal-clear spherical outline)
+          float edgeSoftness = mix(0.016, 0.14, vNearBokeh);
           float sphereMask = smoothstep(0.50, 0.50 - edgeSoftness, dist);
 
-          // Normalized sphere radius [0, 1] and true 3D spherical surface depth
+          // Normalized sphere radius [0, 1] and 3D spherical surface depth
           float r = dist * 2.0;
           float zNorm = sqrt(max(0.0, 1.0 - r * r));
           vec3 normal = normalize(vec3(coord * 2.0, zNorm));
 
-          // 1. Clean, Luminous Ice-Cyan & White Fresnel Rim
-          // Smooth power falloff along the perimeter of the sphere (pure glass bead rim)
-          float fresnel = pow(1.0 - zNorm, 2.2);
-          vec3 rimColor = mix(vec3(0.55, 0.94, 1.0), vec3(1.0, 1.0, 1.0), fresnel * 0.75);
+          // 1. High-Definition 3D Fresnel Meniscus Rim
+          // Sharply concentrates at glancing angles (r -> 1.0), defining the sphere with crisp clarity
+          float fresnel = pow(1.0 - zNorm, 2.8);
+          float rimConcentration = smoothstep(0.68, 0.98, r) * fresnel;
 
-          // 2. Translucent Aqueous Core (Pure liquid optical clarity)
-          // Clean gradient from deep aqua body to luminous central light transmission
-          vec3 sphereBody = mix(vec3(0.38, 0.84, 0.98), vec3(0.88, 0.98, 1.0), zNorm * 0.60 + 0.20);
+          // 2. Thin-Film Pearlescent / Iridescent Sheen along the rim
+          float fAngle = acos(clamp(zNorm, 0.0, 1.0));
+          vec3 iridColor = vec3(
+            0.50 + 0.50 * cos(fAngle * 4.4 + 0.3),
+            0.50 + 0.50 * cos(fAngle * 4.4 + 2.2),
+            0.50 + 0.50 * cos(fAngle * 4.4 + 4.1)
+          );
+          vec3 iceCyanRim = vec3(0.50, 0.92, 1.0);
+          vec3 pureWhite = vec3(1.0, 1.0, 1.0);
+          vec3 rimColor = mix(iceCyanRim, pureWhite, fresnel * 0.72);
+          rimColor = mix(rimColor, iridColor, fresnel * 0.28);
 
-          // 3. Crisp Specular Sunlight Glint on the upper-left crest of the round sphere
-          vec3 sunDir = normalize(vec3(-0.40, -0.65, 0.65));
+          // 3. Ultra-Clear Aqueous Core (Light and transparent, not milky)
+          vec3 coreColor = mix(vec3(0.65, 0.90, 0.99), vec3(0.92, 0.98, 1.0), zNorm * 0.5 + 0.3);
+
+          // 4. Dual Specular Sunlight Glints (Brilliant pinpoint reflections)
+          vec3 sunDir = normalize(vec3(-0.42, -0.62, 0.66));
           vec3 viewDir = vec3(0.0, 0.0, 1.0);
           vec3 halfSun = normalize(sunDir + viewDir);
-          float specSun = pow(max(0.0, dot(normal, halfSun)), 44.0) * 2.5 * (1.0 - vNearBokeh * 0.7);
 
-          // 4. Subtle Sea Bounce Reflection on the lower-right curve
-          vec3 bounceDir = normalize(vec3(0.35, 0.60, 0.50));
-          vec3 halfBounce = normalize(bounceDir + viewDir);
-          float specBounce = pow(max(0.0, dot(normal, halfBounce)), 22.0) * 0.75 * (1.0 - vNearBokeh * 0.7);
+          // Primary diamond pinpoint glint (razor-sharp, pure white)
+          float specSunSharp = pow(max(0.0, dot(normal, halfSun)), 96.0) * 3.6 * (1.0 - vNearBokeh * 0.7);
+          // Secondary soft sunlight glow around the glint
+          float specSunSoft = pow(max(0.0, dot(normal, halfSun)), 22.0) * 0.45 * (1.0 - vNearBokeh * 0.7);
+          // Inner wall bubble reflection (slightly offset dual reflection)
+          vec3 innerHalf = normalize(sunDir + viewDir * 1.08 + vec3(0.035, 0.035, 0.0));
+          float specInner = pow(max(0.0, dot(normal, innerHalf)), 130.0) * 1.6 * (1.0 - vNearBokeh * 0.7);
 
-          // 5. Delicate Internal Caustic Lens Core (Smooth, soft, non-concentric)
-          float causticCore = pow(zNorm, 0.8) * 0.35;
+          // 5. Internal Caustic Lens Hotspot on bottom-right inside wall (opposite sun)
+          vec3 causticDir = normalize(vec3(0.38, 0.58, 0.52));
+          float causticFocus = pow(max(0.0, dot(normal, causticDir)), 16.0) * 0.65 * (1.0 - r * 0.35);
 
-          // 6. Base Opacity & Composite
-          float baseOpacity = 0.62;
+          // 6. Upward Ocean Bounce Sheen on bottom curve
+          vec3 bounceDir = normalize(vec3(0.18, 0.82, 0.50));
+          float specBounce = pow(max(0.0, dot(normal, bounceDir)), 26.0) * 0.60 * (1.0 - vNearBokeh * 0.7);
+
+          // 7. Photorealistic Optical Alpha Composition
+          // Center is mostly transparent (0.16) so the ocean/sky shows through clearly!
+          // Outer rim is crisp and bright (up to 0.88), creating a razor-sharp 3D bubble outline!
+          // Glints add 100% white specular opacity.
+          float coreAlpha = mix(0.15, 0.28, zNorm);
+          float rimAlpha = pow(fresnel, 1.6) * 0.72 + rimConcentration * 0.45;
+          float glintAlpha = clamp((specSunSharp + specInner) * 0.85 + specSunSoft * 0.5 + specBounce * 0.4, 0.0, 0.85);
+
           float sphereAlpha = clamp(
-            baseOpacity + fresnel * 0.32 + (specSun + specBounce) * 0.50,
-            0.60,
-            1.0
+            coreAlpha + rimAlpha + glintAlpha,
+            0.15,
+            0.98
           ) * sphereMask * vAlpha;
 
-          vec3 finalColor = mix(sphereBody, rimColor, fresnel * 0.78)
-                          + vec3(1.0) * specSun
-                          + vec3(0.65, 0.92, 1.0) * specBounce
-                          + vec3(0.25, 0.60, 0.90) * causticCore;
+          vec3 finalColor = coreColor * coreAlpha
+                          + rimColor * (fresnel * 1.15 + rimConcentration * 0.8)
+                          + pureWhite * (specSunSharp + specInner)
+                          + iceCyanRim * specSunSoft
+                          + vec3(0.35, 0.85, 1.0) * causticFocus
+                          + vec3(0.65, 0.94, 1.0) * specBounce;
 
           // Cinematic Depth-of-Field Bokeh for particles close to camera
           if (vNearBokeh > 0.02) {
             float bokehOrb = pow(smoothstep(0.50, 0.02, dist), 1.25);
             vec3 bokehDiscColor = mix(vec3(0.78, 0.95, 1.0), vec3(1.0, 1.0, 1.0), 0.55);
             finalColor = mix(finalColor, bokehDiscColor, vNearBokeh * 0.85);
-            sphereAlpha = mix(sphereAlpha, 0.65 * bokehOrb * vAlpha, vNearBokeh * 0.80);
+            sphereAlpha = mix(sphereAlpha, 0.55 * bokehOrb * vAlpha, vNearBokeh * 0.80);
           }
 
-          if (sphereAlpha < 0.01) discard;
+          if (sphereAlpha < 0.008) discard;
           gl_FragColor = vec4(finalColor, sphereAlpha);
 
         } else {
