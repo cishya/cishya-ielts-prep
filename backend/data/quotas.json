@@ -545,7 +545,10 @@
         "chats": 1
       },
       "guest___1": {
-        "chats": 1
+        "chats": 9,
+        "answers": 0,
+        "transcriptions": 0,
+        "vad": 0
       },
       "user_free_boundary_1791523230914": {
         "answers": 5
@@ -1605,6 +1608,1122 @@
       },
       "idempotent_user_1791709153185": {
         "chats": 1
+      },
+      "user_free_boundary_1791734372163": {
+        "answers": 5
+      },
+      "user_refund_test_1791734372312": {
+        "answers": 0
+      },
+      "user_concurrent_test_1791734372323": {
+        "answers": 5
+      },
+      "user_transition_exploit_1791734372349": {
+        "answers": 3
+      },
+      "user_tamper_test_1791734383225": {
+        "answers": 1
+      },
+      "concurrency_test_user_1791734383249": {
+        "answers": 2
+      },
+      "idempotent_user_1791734383309": {
+        "chats": 1
+      },
+      "user_free_boundary_1791735715052": {
+        "answers": 5
+      },
+      "user_refund_test_1791735715268": {
+        "answers": 0
+      },
+      "user_concurrent_test_1791735715281": {
+        "answers": 5
+      },
+      "user_transition_exploit_1791735715316": {
+        "answers": 3
+      },
+      "user_tamper_test_1791735715427": {
+        "answers": 1
+      },
+      "concurrency_test_user_1791735715444": {
+        "answers": 2
+      },
+      "idempotent_user_1791735715475": {
+        "chats": 1
+      },
+      "user_free_boundary_1791736299086": {
+        "answers": 5
+      },
+      "user_refund_test_1791736299190": {
+        "answers": 0
+      },
+      "user_concurrent_test_1791736299197": {
+        "answers": 5
+      },
+      "user_transition_exploit_1791736299216": {
+        "answers": 3
+      },
+      "user_tamper_test_1791736299285": {
+        "answers": 1
+      },
+      "concurrency_test_user_1791736299293": {
+        "answers": 2
+      },
+      "idempotent_user_1791736299314": {
+        "chats": 1
+      },
+      "user_free_boundary_1791738173930": {
+        "answers": 5
+      },
+      "user_refund_test_1791738174031": {
+        "answers": 0
+      },
+      "user_concurrent_test_1791738174038": {
+        "answers": 5
+      },
+      "user_transition_exploit_1791738174053": {
+        "answers": 3
+      },
+      "user_tamper_test_1791738174123": {
+        "answers": 1
+      },
+      "concurrency_test_user_1791738174133": {
+        "answers": 2
+      },
+      "idempotent_user_1791738174151": {
+        "chats": 1
+      },
+      "user_free_boundary_1791741664843": {
+        "answers": 5
+      },
+      "user_refund_test_1791741664968": {
+        "answers": 0
+      },
+      "user_concurrent_test_1791741664981": {
+        "answers": 5
+      },
+      "user_transition_exploit_1791741665001": {
+        "answers": 3
+      },
+      "user_tamper_test_1791741665040": {
+        "answers": 1
+      },
+      "concurrency_test_user_1791741665049": {
+        "answers": 2
+      },
+      "idempotent_user_1791741665065": {
+        "chats": 1
+      },
+      "user_free_boundary_1791742297224": {
+        "answers": 5
+      },
+      "user_refund_test_1791742297335": {
+        "answers": 0
+      },
+      "user_concurrent_test_1791742297341": {
+        "answers": 5
+      },
+      "user_transition_exploit_1791742297357": {
+        "answers": 3
+      },
+      "user_tamper_test_1791742297408": {
+        "answers": 1
+      },
+      "concurrency_test_user_1791742297415": {
+        "answers": 2
+      },
+      "idempotent_user_1791742297431": {
+        "chats": 1
+      },
+      "user_free_boundary_1791794965917": {
+        "answers": 5
+      },
+      "user_refund_test_1791794966039": {
+        "answers": 0
+      },
+      "user_concurrent_test_1791794966045": {
+        "answers": 5
+      },
+      "user_transition_exploit_1791794966060": {
+        "answers": 3
+      },
+      "user_tamper_test_1791794966271": {
+        "answers": 1
+      },
+      "concurrency_test_user_1791794966279": {
+        "answers": 2
+      },
+      "idempotent_user_1791794966296": {
+        "chats": 1
+      },
+      "user_free_boundary_1791795609001": {
+        "answers": 5
+      },
+      "user_refund_test_1791795609170": {
+        "answers": 0
+      },
+      "user_concurrent_test_1791795609181": {
+        "answers": 5
+      },
+      "user_transition_exploit_1791795609211": {
+        "answers": 3
+      },
+      "user_tamper_test_1791795609318": {
+        "answers": 1
+      },
+      "concurrency_test_user_1791795609329": {
+        "answers": 2
+      },
+      "idempotent_user_1791795609357": {
+        "chats": 1
+      },
+      "user_free_boundary_1791795694864": {
+        "answers": 5
+      },
+      "user_refund_test_1791795695046": {
+        "answers": 0
+      },
+      "user_concurrent_test_1791795695056": {
+        "answers": 5
+      },
+      "user_transition_exploit_1791795695086": {
+        "answers": 3
+      },
+      "user_tamper_test_1791795695185": {
+        "answers": 1
+      },
+      "concurrency_test_user_1791795695199": {
+        "answers": 2
+      },
+      "idempotent_user_1791795695231": {
+        "chats": 1
+      },
+      "user_free_boundary_1791795818207": {
+        "answers": 5
+      },
+      "user_refund_test_1791795818385": {
+        "answers": 0
+      },
+      "user_concurrent_test_1791795818395": {
+        "answers": 5
+      },
+      "user_transition_exploit_1791795818425": {
+        "answers": 3
+      },
+      "user_tamper_test_1791795818495": {
+        "answers": 1
+      },
+      "concurrency_test_user_1791795818507": {
+        "answers": 2
+      },
+      "idempotent_user_1791795818535": {
+        "chats": 1
+      },
+      "user_free_boundary_1791796895675": {
+        "answers": 5
+      },
+      "user_refund_test_1791796895904": {
+        "answers": 0
+      },
+      "user_concurrent_test_1791796895918": {
+        "answers": 5
+      },
+      "user_transition_exploit_1791796895956": {
+        "answers": 3
+      },
+      "user_tamper_test_1791796896071": {
+        "answers": 1
+      },
+      "concurrency_test_user_1791796896086": {
+        "answers": 2
+      },
+      "idempotent_user_1791796896118": {
+        "chats": 1
+      },
+      "user_free_boundary_1791797748537": {
+        "answers": 5
+      },
+      "user_refund_test_1791797748734": {
+        "answers": 0
+      },
+      "user_concurrent_test_1791797748750": {
+        "answers": 5
+      },
+      "user_transition_exploit_1791797748786": {
+        "answers": 3
+      },
+      "user_tamper_test_1791797748871": {
+        "answers": 1
+      },
+      "concurrency_test_user_1791797748882": {
+        "answers": 2
+      },
+      "idempotent_user_1791797748914": {
+        "chats": 1
+      },
+      "user_free_boundary_1791799530042": {
+        "answers": 5
+      },
+      "user_refund_test_1791799530351": {
+        "answers": 0
+      },
+      "user_concurrent_test_1791799530375": {
+        "answers": 5
+      },
+      "user_transition_exploit_1791799530426": {
+        "answers": 3
+      },
+      "user_tamper_test_1791799530655": {
+        "answers": 1
+      },
+      "concurrency_test_user_1791799530681": {
+        "answers": 2
+      },
+      "idempotent_user_1791799530734": {
+        "chats": 1
+      },
+      "user_free_boundary_1791800621548": {
+        "answers": 5
+      },
+      "user_refund_test_1791800621739": {
+        "answers": 0
+      },
+      "user_concurrent_test_1791800621751": {
+        "answers": 5
+      },
+      "user_transition_exploit_1791800621788": {
+        "answers": 3
+      },
+      "user_tamper_test_1791800621900": {
+        "answers": 1
+      },
+      "concurrency_test_user_1791800621913": {
+        "answers": 2
+      },
+      "idempotent_user_1791800621945": {
+        "chats": 1
+      },
+      "user_free_boundary_1791801514818": {
+        "answers": 5
+      },
+      "user_refund_test_1791801514924": {
+        "answers": 0
+      },
+      "user_concurrent_test_1791801514933": {
+        "answers": 5
+      },
+      "user_transition_exploit_1791801514953": {
+        "answers": 3
+      },
+      "user_tamper_test_1791801515000": {
+        "answers": 1
+      },
+      "concurrency_test_user_1791801515008": {
+        "answers": 2
+      },
+      "idempotent_user_1791801515026": {
+        "chats": 1
+      },
+      "user_free_boundary_1791803545087": {
+        "answers": 5
+      },
+      "user_refund_test_1791803545185": {
+        "answers": 0
+      },
+      "user_concurrent_test_1791803545192": {
+        "answers": 5
+      },
+      "user_transition_exploit_1791803545208": {
+        "answers": 3
+      },
+      "user_tamper_test_1791803545271": {
+        "answers": 1
+      },
+      "concurrency_test_user_1791803545277": {
+        "answers": 2
+      },
+      "idempotent_user_1791803545292": {
+        "chats": 1
+      },
+      "user_free_boundary_1791803948702": {
+        "answers": 5
+      },
+      "user_refund_test_1791803948891": {
+        "answers": 0
+      },
+      "user_concurrent_test_1791803948906": {
+        "answers": 5
+      },
+      "user_transition_exploit_1791803948946": {
+        "answers": 3
+      },
+      "user_tamper_test_1791803955422": {
+        "answers": 1
+      },
+      "concurrency_test_user_1791803955439": {
+        "answers": 2
+      },
+      "idempotent_user_1791803955476": {
+        "chats": 1
+      },
+      "user_free_boundary_1791809074304": {
+        "answers": 5
+      },
+      "user_refund_test_1791809074598": {
+        "answers": 0
+      },
+      "user_concurrent_test_1791809074619": {
+        "answers": 5
+      },
+      "user_transition_exploit_1791809074665": {
+        "answers": 3
+      },
+      "user_tamper_test_1791809074906": {
+        "answers": 1
+      },
+      "concurrency_test_user_1791809074935": {
+        "answers": 2
+      },
+      "idempotent_user_1791809074985": {
+        "chats": 1
+      },
+      "user_free_boundary_1791809856677": {
+        "answers": 5
+      },
+      "user_refund_test_1791809856865": {
+        "answers": 0
+      },
+      "user_concurrent_test_1791809856880": {
+        "answers": 5
+      },
+      "user_transition_exploit_1791809856912": {
+        "answers": 3
+      },
+      "user_tamper_test_1791809857015": {
+        "answers": 1
+      },
+      "concurrency_test_user_1791809857029": {
+        "answers": 2
+      },
+      "idempotent_user_1791809857059": {
+        "chats": 1
+      },
+      "user_free_boundary_1791810340302": {
+        "answers": 5
+      },
+      "user_refund_test_1791810340482": {
+        "answers": 0
+      },
+      "user_concurrent_test_1791810340492": {
+        "answers": 5
+      },
+      "user_transition_exploit_1791810340521": {
+        "answers": 3
+      },
+      "user_tamper_test_1791810340641": {
+        "answers": 1
+      },
+      "concurrency_test_user_1791810340653": {
+        "answers": 2
+      },
+      "idempotent_user_1791810340685": {
+        "chats": 1
+      },
+      "user_free_boundary_1791817903160": {
+        "answers": 5
+      },
+      "user_refund_test_1791817903325": {
+        "answers": 0
+      },
+      "user_concurrent_test_1791817903340": {
+        "answers": 5
+      },
+      "user_transition_exploit_1791817903374": {
+        "answers": 3
+      },
+      "user_tamper_test_1791817903709": {
+        "answers": 1
+      },
+      "concurrency_test_user_1791817903726": {
+        "answers": 2
+      },
+      "idempotent_user_1791817903754": {
+        "chats": 1
+      },
+      "user_free_boundary_1791818871064": {
+        "answers": 5
+      },
+      "user_refund_test_1791818871238": {
+        "answers": 0
+      },
+      "user_concurrent_test_1791818871249": {
+        "answers": 5
+      },
+      "user_transition_exploit_1791818871281": {
+        "answers": 3
+      },
+      "user_tamper_test_1791818871445": {
+        "answers": 1
+      },
+      "concurrency_test_user_1791818871459": {
+        "answers": 2
+      },
+      "idempotent_user_1791818871493": {
+        "chats": 1
+      },
+      "user_free_boundary_1791819600702": {
+        "answers": 5
+      },
+      "user_refund_test_1791819600884": {
+        "answers": 0
+      },
+      "user_concurrent_test_1791819600896": {
+        "answers": 5
+      },
+      "user_transition_exploit_1791819600926": {
+        "answers": 3
+      },
+      "user_tamper_test_1791819601013": {
+        "answers": 1
+      },
+      "concurrency_test_user_1791819601026": {
+        "answers": 2
+      },
+      "idempotent_user_1791819601053": {
+        "chats": 1
+      },
+      "user_free_boundary_1791819694512": {
+        "answers": 5
+      },
+      "user_refund_test_1791819694700": {
+        "answers": 0
+      },
+      "user_concurrent_test_1791819694710": {
+        "answers": 5
+      },
+      "user_transition_exploit_1791819694743": {
+        "answers": 3
+      },
+      "user_tamper_test_1791819694840": {
+        "answers": 1
+      },
+      "concurrency_test_user_1791819694852": {
+        "answers": 2
+      },
+      "idempotent_user_1791819694881": {
+        "chats": 1
+      },
+      "user_free_boundary_1791820524198": {
+        "answers": 5
+      },
+      "user_refund_test_1791820524373": {
+        "answers": 0
+      },
+      "user_concurrent_test_1791820524384": {
+        "answers": 5
+      },
+      "user_transition_exploit_1791820524412": {
+        "answers": 3
+      },
+      "user_tamper_test_1791820524508": {
+        "answers": 1
+      },
+      "concurrency_test_user_1791820524521": {
+        "answers": 2
+      },
+      "idempotent_user_1791820524555": {
+        "chats": 1
+      },
+      "user_free_boundary_1791821022080": {
+        "answers": 5
+      },
+      "user_refund_test_1791821022265": {
+        "answers": 0
+      },
+      "user_concurrent_test_1791821022277": {
+        "answers": 5
+      },
+      "user_transition_exploit_1791821022309": {
+        "answers": 3
+      },
+      "user_tamper_test_1791821022402": {
+        "answers": 1
+      },
+      "concurrency_test_user_1791821022415": {
+        "answers": 2
+      },
+      "idempotent_user_1791821022444": {
+        "chats": 1
+      },
+      "user_free_boundary_1791821759385": {
+        "answers": 5
+      },
+      "user_refund_test_1791821759616": {
+        "answers": 0
+      },
+      "user_concurrent_test_1791821759634": {
+        "answers": 5
+      },
+      "user_transition_exploit_1791821759678": {
+        "answers": 3
+      },
+      "user_tamper_test_1791821759798": {
+        "answers": 1
+      },
+      "concurrency_test_user_1791821759812": {
+        "answers": 2
+      },
+      "idempotent_user_1791821759848": {
+        "chats": 1
+      },
+      "user_free_boundary_1791822241071": {
+        "answers": 5
+      },
+      "user_refund_test_1791822241256": {
+        "answers": 0
+      },
+      "user_concurrent_test_1791822241269": {
+        "answers": 5
+      },
+      "user_transition_exploit_1791822241312": {
+        "answers": 3
+      },
+      "user_tamper_test_1791822241377": {
+        "answers": 1
+      },
+      "concurrency_test_user_1791822241391": {
+        "answers": 2
+      },
+      "idempotent_user_1791822241421": {
+        "chats": 1
+      },
+      "user_free_boundary_1791822808879": {
+        "answers": 5
+      },
+      "user_refund_test_1791822809066": {
+        "answers": 0
+      },
+      "user_concurrent_test_1791822809079": {
+        "answers": 5
+      },
+      "user_transition_exploit_1791822809111": {
+        "answers": 3
+      },
+      "user_tamper_test_1791822809183": {
+        "answers": 1
+      },
+      "concurrency_test_user_1791822809197": {
+        "answers": 2
+      },
+      "idempotent_user_1791822809227": {
+        "chats": 1
+      },
+      "user_free_boundary_1791823555933": {
+        "answers": 5
+      },
+      "user_refund_test_1791823556034": {
+        "answers": 0
+      },
+      "user_concurrent_test_1791823556042": {
+        "answers": 5
+      },
+      "user_transition_exploit_1791823556061": {
+        "answers": 3
+      },
+      "user_tamper_test_1791823556107": {
+        "answers": 1
+      },
+      "concurrency_test_user_1791823556114": {
+        "answers": 2
+      },
+      "idempotent_user_1791823556130": {
+        "chats": 1
+      },
+      "user_free_boundary_1791824208836": {
+        "answers": 5
+      },
+      "user_refund_test_1791824208942": {
+        "answers": 0
+      },
+      "user_concurrent_test_1791824208949": {
+        "answers": 5
+      },
+      "user_transition_exploit_1791824208968": {
+        "answers": 3
+      },
+      "user_tamper_test_1791824209074": {
+        "answers": 1
+      },
+      "concurrency_test_user_1791824209081": {
+        "answers": 2
+      },
+      "idempotent_user_1791824209102": {
+        "chats": 1
+      },
+      "user_free_boundary_1791824755558": {
+        "answers": 5
+      },
+      "user_refund_test_1791824755689": {
+        "answers": 0
+      },
+      "user_concurrent_test_1791824755697": {
+        "answers": 5
+      },
+      "user_transition_exploit_1791824755720": {
+        "answers": 3
+      },
+      "user_tamper_test_1791824755757": {
+        "answers": 1
+      },
+      "concurrency_test_user_1791824755765": {
+        "answers": 2
+      },
+      "idempotent_user_1791824755787": {
+        "chats": 1
+      },
+      "user_free_boundary_1791825173027": {
+        "answers": 5
+      },
+      "user_refund_test_1791825173156": {
+        "answers": 0
+      },
+      "user_concurrent_test_1791825173164": {
+        "answers": 5
+      },
+      "user_transition_exploit_1791825173183": {
+        "answers": 3
+      },
+      "user_tamper_test_1791825173232": {
+        "answers": 1
+      },
+      "concurrency_test_user_1791825173242": {
+        "answers": 2
+      },
+      "idempotent_user_1791825173263": {
+        "chats": 1
+      },
+      "user_free_boundary_1791825862805": {
+        "answers": 5
+      },
+      "user_refund_test_1791825862906": {
+        "answers": 0
+      },
+      "user_concurrent_test_1791825862913": {
+        "answers": 5
+      },
+      "user_transition_exploit_1791825862931": {
+        "answers": 3
+      },
+      "user_tamper_test_1791825863055": {
+        "answers": 1
+      },
+      "concurrency_test_user_1791825863063": {
+        "answers": 2
+      },
+      "idempotent_user_1791825863081": {
+        "chats": 1
+      },
+      "user_free_boundary_1791826215972": {
+        "answers": 5
+      },
+      "user_refund_test_1791826216101": {
+        "answers": 0
+      },
+      "user_concurrent_test_1791826216108": {
+        "answers": 5
+      },
+      "user_transition_exploit_1791826216128": {
+        "answers": 3
+      },
+      "user_tamper_test_1791826216181": {
+        "answers": 1
+      },
+      "concurrency_test_user_1791826216189": {
+        "answers": 2
+      },
+      "idempotent_user_1791826216207": {
+        "chats": 1
+      },
+      "user_free_boundary_1791826568507": {
+        "answers": 5
+      },
+      "user_refund_test_1791826568715": {
+        "answers": 0
+      },
+      "user_concurrent_test_1791826568728": {
+        "answers": 5
+      },
+      "user_transition_exploit_1791826568760": {
+        "answers": 3
+      },
+      "user_tamper_test_1791826568842": {
+        "answers": 1
+      },
+      "concurrency_test_user_1791826568855": {
+        "answers": 2
+      },
+      "idempotent_user_1791826568886": {
+        "chats": 1
+      },
+      "user_free_boundary_1791827861607": {
+        "answers": 5
+      },
+      "user_refund_test_1791827861806": {
+        "answers": 0
+      },
+      "user_concurrent_test_1791827861820": {
+        "answers": 5
+      },
+      "user_transition_exploit_1791827861859": {
+        "answers": 3
+      },
+      "user_tamper_test_1791827862084": {
+        "answers": 1
+      },
+      "concurrency_test_user_1791827862097": {
+        "answers": 2
+      },
+      "idempotent_user_1791827862129": {
+        "chats": 1
+      },
+      "user_free_boundary_1791828350122": {
+        "answers": 5
+      },
+      "user_refund_test_1791828350326": {
+        "answers": 0
+      },
+      "user_concurrent_test_1791828350338": {
+        "answers": 5
+      },
+      "user_transition_exploit_1791828350372": {
+        "answers": 3
+      },
+      "user_tamper_test_1791828350434": {
+        "answers": 1
+      },
+      "concurrency_test_user_1791828350448": {
+        "answers": 2
+      },
+      "idempotent_user_1791828350479": {
+        "chats": 1
+      },
+      "user_free_boundary_1791829025966": {
+        "answers": 5
+      },
+      "user_refund_test_1791829026182": {
+        "answers": 0
+      },
+      "user_concurrent_test_1791829026196": {
+        "answers": 5
+      },
+      "user_transition_exploit_1791829026234": {
+        "answers": 3
+      },
+      "user_tamper_test_1791829026319": {
+        "answers": 1
+      },
+      "concurrency_test_user_1791829026332": {
+        "answers": 2
+      },
+      "idempotent_user_1791829026368": {
+        "chats": 1
+      },
+      "user_free_boundary_1791829418168": {
+        "answers": 5
+      },
+      "user_refund_test_1791829418378": {
+        "answers": 0
+      },
+      "user_concurrent_test_1791829418393": {
+        "answers": 5
+      },
+      "user_transition_exploit_1791829418432": {
+        "answers": 3
+      },
+      "user_tamper_test_1791829418485": {
+        "answers": 1
+      },
+      "concurrency_test_user_1791829418500": {
+        "answers": 2
+      },
+      "idempotent_user_1791829418539": {
+        "chats": 1
+      },
+      "user_free_boundary_1791831332390": {
+        "answers": 5
+      },
+      "user_refund_test_1791831332604": {
+        "answers": 0
+      },
+      "user_concurrent_test_1791831332619": {
+        "answers": 5
+      },
+      "user_transition_exploit_1791831332665": {
+        "answers": 3
+      },
+      "user_tamper_test_1791831332874": {
+        "answers": 1
+      },
+      "concurrency_test_user_1791831332889": {
+        "answers": 2
+      },
+      "idempotent_user_1791831332931": {
+        "chats": 1
+      },
+      "user_free_boundary_1791834119612": {
+        "answers": 5
+      },
+      "user_refund_test_1791834119740": {
+        "answers": 0
+      },
+      "user_concurrent_test_1791834119748": {
+        "answers": 5
+      },
+      "user_transition_exploit_1791834119770": {
+        "answers": 3
+      },
+      "user_tamper_test_1791834127427": {
+        "answers": 1
+      },
+      "concurrency_test_user_1791834127437": {
+        "answers": 2
+      },
+      "idempotent_user_1791834127461": {
+        "chats": 1
+      },
+      "user_free_boundary_1791837263266": {
+        "answers": 5
+      },
+      "user_refund_test_1791837263383": {
+        "answers": 0
+      },
+      "user_concurrent_test_1791837263392": {
+        "answers": 5
+      },
+      "user_transition_exploit_1791837263417": {
+        "answers": 3
+      },
+      "user_tamper_test_1791837266002": {
+        "answers": 1
+      },
+      "concurrency_test_user_1791837266013": {
+        "answers": 2
+      },
+      "idempotent_user_1791837266043": {
+        "chats": 1
+      },
+      "user_tamper_test_1791837892962": {
+        "answers": 1
+      },
+      "concurrency_test_user_1791837892973": {
+        "answers": 2
+      },
+      "idempotent_user_1791837893000": {
+        "chats": 1
+      },
+      "user_free_boundary_1791837904546": {
+        "answers": 5
+      },
+      "user_refund_test_1791837904677": {
+        "answers": 0
+      },
+      "user_concurrent_test_1791837904687": {
+        "answers": 5
+      },
+      "user_tamper_test_1791837904729": {
+        "answers": 1
+      },
+      "concurrency_test_user_1791837904737": {
+        "answers": 2
+      },
+      "idempotent_user_1791837904758": {
+        "chats": 1
+      },
+      "user_free_boundary_1791837953188": {
+        "answers": 5
+      },
+      "user_refund_test_1791837953311": {
+        "answers": 0
+      },
+      "user_concurrent_test_1791837953319": {
+        "answers": 5
+      },
+      "user_transition_exploit_1791837953341": {
+        "answers": 1
+      },
+      "user_tamper_test_1791837953360": {
+        "answers": 1
+      },
+      "concurrency_test_user_1791837953368": {
+        "answers": 2
+      },
+      "idempotent_user_1791837953392": {
+        "chats": 1
+      },
+      "user_free_boundary_1791877865046": {
+        "answers": 5
+      },
+      "user_refund_test_1791877865149": {
+        "answers": 0
+      },
+      "user_concurrent_test_1791877865157": {
+        "answers": 5
+      },
+      "user_transition_exploit_1791877865178": {
+        "answers": 3
+      },
+      "user_tamper_test_1791877868189": {
+        "answers": 1
+      },
+      "concurrency_test_user_1791877868201": {
+        "answers": 2
+      },
+      "idempotent_user_1791877868219": {
+        "chats": 1
+      },
+      "user_free_boundary_1791878557166": {
+        "answers": 5
+      },
+      "user_refund_test_1791878557273": {
+        "answers": 0
+      },
+      "user_concurrent_test_1791878557279": {
+        "answers": 5
+      },
+      "user_transition_exploit_1791878557300": {
+        "answers": 3
+      },
+      "user_tamper_test_1791878564509": {
+        "answers": 1
+      },
+      "concurrency_test_user_1791878564523": {
+        "answers": 2
+      },
+      "idempotent_user_1791878564551": {
+        "chats": 1
+      },
+      "user_free_boundary_1791879260006": {
+        "answers": 5
+      },
+      "user_refund_test_1791879260112": {
+        "answers": 0
+      },
+      "user_concurrent_test_1791879260119": {
+        "answers": 5
+      },
+      "user_transition_exploit_1791879260140": {
+        "answers": 3
+      },
+      "user_tamper_test_1791879260177": {
+        "answers": 1
+      },
+      "concurrency_test_user_1791879260184": {
+        "answers": 2
+      },
+      "idempotent_user_1791879260202": {
+        "chats": 1
+      },
+      "user_free_boundary_1791879809353": {
+        "answers": 5
+      },
+      "user_refund_test_1791879809469": {
+        "answers": 0
+      },
+      "user_concurrent_test_1791879809477": {
+        "answers": 5
+      },
+      "user_transition_exploit_1791879809497": {
+        "answers": 3
+      },
+      "user_tamper_test_1791879809531": {
+        "answers": 1
+      },
+      "concurrency_test_user_1791879809539": {
+        "answers": 2
+      },
+      "idempotent_user_1791879809560": {
+        "chats": 1
+      },
+      "user_free_boundary_1791881389323": {
+        "answers": 5
+      },
+      "user_refund_test_1791881389444": {
+        "answers": 0
+      },
+      "user_concurrent_test_1791881389454": {
+        "answers": 3
+      },
+      "user_tamper_test_1791881389483": {
+        "answers": 1
+      },
+      "concurrency_test_user_1791881389491": {
+        "answers": 2
+      },
+      "idempotent_user_1791881389514": {
+        "chats": 1
+      },
+      "user_free_boundary_1791884724404": {
+        "answers": 5
+      },
+      "user_refund_test_1791884724632": {
+        "answers": 0
+      },
+      "user_concurrent_test_1791884724647": {
+        "answers": 5
+      },
+      "user_transition_exploit_1791884724685": {
+        "answers": 3
+      },
+      "user_tamper_test_1791884724745": {
+        "answers": 1
+      },
+      "concurrency_test_user_1791884724761": {
+        "answers": 2
+      },
+      "idempotent_user_1791884724797": {
+        "chats": 1
+      },
+      "user_free_boundary_1791884943693": {
+        "answers": 5
+      },
+      "user_refund_test_1791884944053": {
+        "answers": 0
+      },
+      "user_concurrent_test_1791884944075": {
+        "answers": 5
+      },
+      "user_transition_exploit_1791884944133": {
+        "answers": 2
+      },
+      "user_tamper_test_1791884944199": {
+        "answers": 1
+      },
+      "concurrency_test_user_1791884944225": {
+        "answers": 2
+      },
+      "idempotent_user_1791884944282": {
+        "chats": 1
+      },
+      "user_free_boundary_1791894173332": {
+        "answers": 5
+      },
+      "user_refund_test_1791894173542": {
+        "answers": 0
+      },
+      "user_concurrent_test_1791894173556": {
+        "answers": 5
+      },
+      "user_transition_exploit_1791894173594": {
+        "answers": 3
+      },
+      "user_tamper_test_1791894173804": {
+        "answers": 1
+      },
+      "concurrency_test_user_1791894173820": {
+        "answers": 2
+      },
+      "idempotent_user_1791894173862": {
+        "chats": 1
       }
     },
     "billing_2026-10_cycle_0": {
@@ -2387,6 +3506,636 @@
       },
       "refund_test_user_1791709153174": {
         "stories": 1
+      },
+      "user_plus_mock_session_1791734372233": {
+        "mocks": 1
+      },
+      "user_bounded_mock_1791734372262": {
+        "mocks": 1
+      },
+      "user_transition_exploit_1791734372349": {
+        "answers": 3
+      },
+      "refund_test_user_1791734383272": {
+        "stories": 1
+      },
+      "user_plus_mock_session_1791735715165": {
+        "mocks": 1
+      },
+      "user_bounded_mock_1791735715202": {
+        "mocks": 1
+      },
+      "user_transition_exploit_1791735715316": {
+        "answers": 3
+      },
+      "refund_test_user_1791735715457": {
+        "stories": 1
+      },
+      "user_plus_mock_session_1791736299140": {
+        "mocks": 1
+      },
+      "user_bounded_mock_1791736299160": {
+        "mocks": 1
+      },
+      "user_transition_exploit_1791736299216": {
+        "answers": 3
+      },
+      "refund_test_user_1791736299301": {
+        "stories": 1
+      },
+      "user_plus_mock_session_1791738173985": {
+        "mocks": 1
+      },
+      "user_bounded_mock_1791738174001": {
+        "mocks": 1
+      },
+      "user_transition_exploit_1791738174053": {
+        "answers": 3
+      },
+      "refund_test_user_1791738174141": {
+        "stories": 1
+      },
+      "user_plus_mock_session_1791741664899": {
+        "mocks": 1
+      },
+      "user_bounded_mock_1791741664923": {
+        "mocks": 1
+      },
+      "user_transition_exploit_1791741665001": {
+        "answers": 3
+      },
+      "refund_test_user_1791741665055": {
+        "stories": 1
+      },
+      "user_plus_mock_session_1791742297280": {
+        "mocks": 1
+      },
+      "user_bounded_mock_1791742297302": {
+        "mocks": 1
+      },
+      "user_transition_exploit_1791742297357": {
+        "answers": 3
+      },
+      "refund_test_user_1791742297421": {
+        "stories": 1
+      },
+      "user_plus_mock_session_1791794965991": {
+        "mocks": 1
+      },
+      "user_bounded_mock_1791794966011": {
+        "mocks": 1
+      },
+      "user_transition_exploit_1791794966060": {
+        "answers": 3
+      },
+      "refund_test_user_1791794966286": {
+        "stories": 1
+      },
+      "user_plus_mock_session_1791795609090": {
+        "mocks": 1
+      },
+      "user_bounded_mock_1791795609121": {
+        "mocks": 1
+      },
+      "user_transition_exploit_1791795609211": {
+        "answers": 3
+      },
+      "refund_test_user_1791795609341": {
+        "stories": 1
+      },
+      "user_plus_mock_session_1791795694957": {
+        "mocks": 1
+      },
+      "user_bounded_mock_1791795694991": {
+        "mocks": 1
+      },
+      "user_transition_exploit_1791795695086": {
+        "answers": 3
+      },
+      "refund_test_user_1791795695212": {
+        "stories": 1
+      },
+      "user_plus_mock_session_1791795818301": {
+        "mocks": 1
+      },
+      "user_bounded_mock_1791795818334": {
+        "mocks": 1
+      },
+      "user_transition_exploit_1791795818425": {
+        "answers": 3
+      },
+      "refund_test_user_1791795818519": {
+        "stories": 1
+      },
+      "user_plus_mock_session_1791796895784": {
+        "mocks": 1
+      },
+      "user_bounded_mock_1791796895835": {
+        "mocks": 1
+      },
+      "user_transition_exploit_1791796895956": {
+        "answers": 3
+      },
+      "refund_test_user_1791796896096": {
+        "stories": 1
+      },
+      "user_plus_mock_session_1791797748637": {
+        "mocks": 1
+      },
+      "user_bounded_mock_1791797748675": {
+        "mocks": 1
+      },
+      "user_transition_exploit_1791797748786": {
+        "answers": 3
+      },
+      "refund_test_user_1791797748895": {
+        "stories": 1
+      },
+      "user_plus_mock_session_1791799530178": {
+        "mocks": 1
+      },
+      "user_bounded_mock_1791799530243": {
+        "mocks": 1
+      },
+      "user_transition_exploit_1791799530426": {
+        "answers": 3
+      },
+      "refund_test_user_1791799530701": {
+        "stories": 1
+      },
+      "user_plus_mock_session_1791800621642": {
+        "mocks": 1
+      },
+      "user_bounded_mock_1791800621681": {
+        "mocks": 1
+      },
+      "user_transition_exploit_1791800621788": {
+        "answers": 3
+      },
+      "refund_test_user_1791800621928": {
+        "stories": 1
+      },
+      "user_plus_mock_session_1791801514872": {
+        "mocks": 1
+      },
+      "user_bounded_mock_1791801514892": {
+        "mocks": 1
+      },
+      "user_transition_exploit_1791801514953": {
+        "answers": 3
+      },
+      "refund_test_user_1791801515015": {
+        "stories": 1
+      },
+      "user_plus_mock_session_1791803545137": {
+        "mocks": 1
+      },
+      "user_bounded_mock_1791803545155": {
+        "mocks": 1
+      },
+      "user_transition_exploit_1791803545208": {
+        "answers": 3
+      },
+      "refund_test_user_1791803545283": {
+        "stories": 1
+      },
+      "user_plus_mock_session_1791803948786": {
+        "mocks": 1
+      },
+      "user_bounded_mock_1791803948826": {
+        "mocks": 1
+      },
+      "user_transition_exploit_1791803948946": {
+        "answers": 3
+      },
+      "refund_test_user_1791803955453": {
+        "stories": 1
+      },
+      "user_plus_mock_session_1791809074437": {
+        "mocks": 1
+      },
+      "user_bounded_mock_1791809074493": {
+        "mocks": 1
+      },
+      "user_transition_exploit_1791809074665": {
+        "answers": 3
+      },
+      "refund_test_user_1791809074955": {
+        "stories": 1
+      },
+      "user_plus_mock_session_1791809856773": {
+        "mocks": 1
+      },
+      "user_bounded_mock_1791809856807": {
+        "mocks": 1
+      },
+      "user_transition_exploit_1791809856912": {
+        "answers": 3
+      },
+      "refund_test_user_1791809857041": {
+        "stories": 1
+      },
+      "user_plus_mock_session_1791810340393": {
+        "mocks": 1
+      },
+      "user_bounded_mock_1791810340430": {
+        "mocks": 1
+      },
+      "user_transition_exploit_1791810340521": {
+        "answers": 3
+      },
+      "refund_test_user_1791810340667": {
+        "stories": 1
+      },
+      "user_plus_mock_session_1791817903241": {
+        "mocks": 1
+      },
+      "user_bounded_mock_1791817903273": {
+        "mocks": 1
+      },
+      "user_transition_exploit_1791817903374": {
+        "answers": 3
+      },
+      "refund_test_user_1791817903737": {
+        "stories": 1
+      },
+      "user_plus_mock_session_1791818871149": {
+        "mocks": 1
+      },
+      "user_bounded_mock_1791818871184": {
+        "mocks": 1
+      },
+      "user_transition_exploit_1791818871281": {
+        "answers": 3
+      },
+      "refund_test_user_1791818871473": {
+        "stories": 1
+      },
+      "user_plus_mock_session_1791819600794": {
+        "mocks": 1
+      },
+      "user_bounded_mock_1791819600834": {
+        "mocks": 1
+      },
+      "user_transition_exploit_1791819600926": {
+        "answers": 3
+      },
+      "refund_test_user_1791819601037": {
+        "stories": 1
+      },
+      "user_plus_mock_session_1791819694609": {
+        "mocks": 1
+      },
+      "user_bounded_mock_1791819694645": {
+        "mocks": 1
+      },
+      "user_transition_exploit_1791819694743": {
+        "answers": 3
+      },
+      "refund_test_user_1791819694863": {
+        "stories": 1
+      },
+      "user_plus_mock_session_1791820524286": {
+        "mocks": 1
+      },
+      "user_bounded_mock_1791820524323": {
+        "mocks": 1
+      },
+      "user_transition_exploit_1791820524412": {
+        "answers": 3
+      },
+      "refund_test_user_1791820524533": {
+        "stories": 1
+      },
+      "user_plus_mock_session_1791821022179": {
+        "mocks": 1
+      },
+      "user_bounded_mock_1791821022212": {
+        "mocks": 1
+      },
+      "user_transition_exploit_1791821022309": {
+        "answers": 3
+      },
+      "refund_test_user_1791821022426": {
+        "stories": 1
+      },
+      "user_plus_mock_session_1791821759501": {
+        "mocks": 1
+      },
+      "user_bounded_mock_1791821759550": {
+        "mocks": 1
+      },
+      "user_transition_exploit_1791821759678": {
+        "answers": 3
+      },
+      "refund_test_user_1791821759828": {
+        "stories": 1
+      },
+      "user_plus_mock_session_1791822241163": {
+        "mocks": 1
+      },
+      "user_bounded_mock_1791822241197": {
+        "mocks": 1
+      },
+      "user_transition_exploit_1791822241312": {
+        "answers": 3
+      },
+      "refund_test_user_1791822241402": {
+        "stories": 1
+      },
+      "user_plus_mock_session_1791822808973": {
+        "mocks": 1
+      },
+      "user_bounded_mock_1791822809007": {
+        "mocks": 1
+      },
+      "user_transition_exploit_1791822809111": {
+        "answers": 3
+      },
+      "refund_test_user_1791822809209": {
+        "stories": 1
+      },
+      "user_plus_mock_session_1791823555983": {
+        "mocks": 1
+      },
+      "user_bounded_mock_1791823556001": {
+        "mocks": 1
+      },
+      "user_transition_exploit_1791823556061": {
+        "answers": 3
+      },
+      "refund_test_user_1791823556121": {
+        "stories": 1
+      },
+      "user_plus_mock_session_1791824208890": {
+        "mocks": 1
+      },
+      "user_bounded_mock_1791824208909": {
+        "mocks": 1
+      },
+      "user_transition_exploit_1791824208968": {
+        "answers": 3
+      },
+      "refund_test_user_1791824209088": {
+        "stories": 1
+      },
+      "user_plus_mock_session_1791824755619": {
+        "mocks": 1
+      },
+      "user_bounded_mock_1791824755648": {
+        "mocks": 1
+      },
+      "user_transition_exploit_1791824755720": {
+        "answers": 3
+      },
+      "refund_test_user_1791824755775": {
+        "stories": 1
+      },
+      "user_plus_mock_session_1791825173093": {
+        "mocks": 1
+      },
+      "user_bounded_mock_1791825173117": {
+        "mocks": 1
+      },
+      "user_transition_exploit_1791825173183": {
+        "answers": 3
+      },
+      "refund_test_user_1791825173250": {
+        "stories": 1
+      },
+      "user_plus_mock_session_1791825862854": {
+        "mocks": 1
+      },
+      "user_bounded_mock_1791825862873": {
+        "mocks": 1
+      },
+      "user_transition_exploit_1791825862931": {
+        "answers": 3
+      },
+      "refund_test_user_1791825863070": {
+        "stories": 1
+      },
+      "user_plus_mock_session_1791826216048": {
+        "mocks": 1
+      },
+      "user_bounded_mock_1791826216069": {
+        "mocks": 1
+      },
+      "user_transition_exploit_1791826216128": {
+        "answers": 3
+      },
+      "refund_test_user_1791826216196": {
+        "stories": 1
+      },
+      "user_plus_mock_session_1791826568618": {
+        "mocks": 1
+      },
+      "user_bounded_mock_1791826568657": {
+        "mocks": 1
+      },
+      "user_transition_exploit_1791826568760": {
+        "answers": 3
+      },
+      "refund_test_user_1791826568867": {
+        "stories": 1
+      },
+      "user_plus_mock_session_1791827861708": {
+        "mocks": 1
+      },
+      "user_bounded_mock_1791827861748": {
+        "mocks": 1
+      },
+      "user_transition_exploit_1791827861859": {
+        "answers": 3
+      },
+      "refund_test_user_1791827862109": {
+        "stories": 1
+      },
+      "user_plus_mock_session_1791828350219": {
+        "mocks": 1
+      },
+      "user_bounded_mock_1791828350256": {
+        "mocks": 1
+      },
+      "user_transition_exploit_1791828350372": {
+        "answers": 3
+      },
+      "refund_test_user_1791828350462": {
+        "stories": 1
+      },
+      "user_plus_mock_session_1791829026076": {
+        "mocks": 1
+      },
+      "user_bounded_mock_1791829026113": {
+        "mocks": 1
+      },
+      "user_transition_exploit_1791829026234": {
+        "answers": 3
+      },
+      "refund_test_user_1791829026348": {
+        "stories": 1
+      },
+      "user_plus_mock_session_1791829418270": {
+        "mocks": 1
+      },
+      "user_bounded_mock_1791829418308": {
+        "mocks": 1
+      },
+      "refund_test_user_1791829418517": {
+        "stories": 1
+      },
+      "user_plus_mock_session_1791831332491": {
+        "mocks": 1
+      },
+      "user_bounded_mock_1791831332534": {
+        "mocks": 1
+      },
+      "user_transition_exploit_1791831332665": {
+        "answers": 3
+      },
+      "refund_test_user_1791831332909": {
+        "stories": 1
+      },
+      "user_plus_mock_session_1791834119670": {
+        "mocks": 1
+      },
+      "user_bounded_mock_1791834119697": {
+        "mocks": 1
+      },
+      "user_transition_exploit_1791834119770": {
+        "answers": 3
+      },
+      "refund_test_user_1791834127448": {
+        "stories": 1
+      },
+      "user_plus_mock_session_1791837263318": {
+        "mocks": 1
+      },
+      "user_bounded_mock_1791837263342": {
+        "mocks": 1
+      },
+      "user_transition_exploit_1791837263417": {
+        "answers": 3
+      },
+      "refund_test_user_1791837266026": {
+        "stories": 1
+      },
+      "refund_test_user_1791837892983": {
+        "stories": 1
+      },
+      "user_plus_mock_session_1791837904613": {
+        "mocks": 1
+      },
+      "user_bounded_mock_1791837904636": {
+        "mocks": 1
+      },
+      "refund_test_user_1791837904745": {
+        "stories": 1
+      },
+      "user_plus_mock_session_1791837953250": {
+        "mocks": 1
+      },
+      "user_bounded_mock_1791837953274": {
+        "mocks": 1
+      },
+      "refund_test_user_1791837953377": {
+        "stories": 1
+      },
+      "user_plus_mock_session_1791877865096": {
+        "mocks": 1
+      },
+      "user_bounded_mock_1791877865115": {
+        "mocks": 1
+      },
+      "user_transition_exploit_1791877865178": {
+        "answers": 3
+      },
+      "refund_test_user_1791877868209": {
+        "stories": 1
+      },
+      "user_plus_mock_session_1791878557215": {
+        "mocks": 1
+      },
+      "user_bounded_mock_1791878557235": {
+        "mocks": 1
+      },
+      "user_transition_exploit_1791878557300": {
+        "answers": 3
+      },
+      "refund_test_user_1791878564536": {
+        "stories": 1
+      },
+      "user_plus_mock_session_1791879260062": {
+        "mocks": 1
+      },
+      "user_bounded_mock_1791879260081": {
+        "mocks": 1
+      },
+      "user_transition_exploit_1791879260140": {
+        "answers": 3
+      },
+      "refund_test_user_1791879260192": {
+        "stories": 1
+      },
+      "user_plus_mock_session_1791879809411": {
+        "mocks": 1
+      },
+      "user_bounded_mock_1791879809430": {
+        "mocks": 1
+      },
+      "user_transition_exploit_1791879809497": {
+        "answers": 3
+      },
+      "refund_test_user_1791879809548": {
+        "stories": 1
+      },
+      "user_plus_mock_session_1791881389381": {
+        "mocks": 1
+      },
+      "user_bounded_mock_1791881389404": {
+        "mocks": 1
+      },
+      "refund_test_user_1791881389500": {
+        "stories": 1
+      },
+      "guest___1": {
+        "answers": 30,
+        "transcriptions": 0,
+        "vad": 0,
+        "chats": 7
+      },
+      "user_plus_mock_session_1791884724520": {
+        "mocks": 1
+      },
+      "user_bounded_mock_1791884724565": {
+        "mocks": 1
+      },
+      "user_transition_exploit_1791884724685": {
+        "answers": 3
+      },
+      "refund_test_user_1791884724776": {
+        "stories": 1
+      },
+      "user_plus_mock_session_1791884943847": {
+        "mocks": 1
+      },
+      "user_bounded_mock_1791884943922": {
+        "mocks": 1
+      },
+      "refund_test_user_1791884944246": {
+        "stories": 1
+      },
+      "user_plus_mock_session_1791894173438": {
+        "mocks": 1
+      },
+      "user_bounded_mock_1791894173477": {
+        "mocks": 1
+      },
+      "user_transition_exploit_1791894173594": {
+        "answers": 3
+      },
+      "refund_test_user_1791894173837": {
+        "stories": 1
       }
     }
   },
@@ -2904,7 +4653,7 @@
       "conversationMinutes": 0
     },
     "guest___1": {
-      "mocks": 0,
+      "mocks": 1,
       "conversationMinutes": 0
     },
     "user_free_boundary_1791523230914": {
@@ -4510,6 +6259,1706 @@
     "idempotent_user_1791709153185": {
       "mocks": 0,
       "conversationMinutes": 0
+    },
+    "user_free_boundary_1791734372163": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_mock_1791734372223": {
+      "mocks": 1,
+      "conversationMinutes": 0
+    },
+    "user_refund_test_1791734372312": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_concurrent_test_1791734372323": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_transition_exploit_1791734372349": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_tamper_test_1791734383225": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "concurrency_test_user_1791734383249": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "idempotent_user_1791734383309": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_boundary_1791735715052": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_mock_1791735715148": {
+      "mocks": 1,
+      "conversationMinutes": 0
+    },
+    "user_refund_test_1791735715268": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_concurrent_test_1791735715281": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_transition_exploit_1791735715316": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_tamper_test_1791735715427": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "concurrency_test_user_1791735715444": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "idempotent_user_1791735715475": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_boundary_1791736299086": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_mock_1791736299131": {
+      "mocks": 1,
+      "conversationMinutes": 0
+    },
+    "user_refund_test_1791736299190": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_concurrent_test_1791736299197": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_transition_exploit_1791736299216": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_tamper_test_1791736299285": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "concurrency_test_user_1791736299293": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "idempotent_user_1791736299314": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_boundary_1791738173930": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_mock_1791738173977": {
+      "mocks": 1,
+      "conversationMinutes": 0
+    },
+    "user_refund_test_1791738174031": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_concurrent_test_1791738174038": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_transition_exploit_1791738174053": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_tamper_test_1791738174123": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "concurrency_test_user_1791738174133": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "idempotent_user_1791738174151": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_boundary_1791741664843": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_mock_1791741664891": {
+      "mocks": 1,
+      "conversationMinutes": 0
+    },
+    "user_refund_test_1791741664968": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_concurrent_test_1791741664981": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_transition_exploit_1791741665001": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_tamper_test_1791741665040": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "concurrency_test_user_1791741665049": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "idempotent_user_1791741665065": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_boundary_1791742297224": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_mock_1791742297271": {
+      "mocks": 1,
+      "conversationMinutes": 0
+    },
+    "user_refund_test_1791742297335": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_concurrent_test_1791742297341": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_transition_exploit_1791742297357": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_tamper_test_1791742297408": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "concurrency_test_user_1791742297415": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "idempotent_user_1791742297431": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_boundary_1791794965917": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_mock_1791794965985": {
+      "mocks": 1,
+      "conversationMinutes": 0
+    },
+    "user_refund_test_1791794966039": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_concurrent_test_1791794966045": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_transition_exploit_1791794966060": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_tamper_test_1791794966271": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "concurrency_test_user_1791794966279": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "idempotent_user_1791794966296": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_boundary_1791795609001": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_mock_1791795609076": {
+      "mocks": 1,
+      "conversationMinutes": 0
+    },
+    "user_refund_test_1791795609170": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_concurrent_test_1791795609181": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_transition_exploit_1791795609211": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_tamper_test_1791795609318": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "concurrency_test_user_1791795609329": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "idempotent_user_1791795609357": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_boundary_1791795694864": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_mock_1791795694945": {
+      "mocks": 1,
+      "conversationMinutes": 0
+    },
+    "user_refund_test_1791795695046": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_concurrent_test_1791795695056": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_transition_exploit_1791795695086": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_tamper_test_1791795695185": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "concurrency_test_user_1791795695199": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "idempotent_user_1791795695231": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_boundary_1791795818207": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_mock_1791795818287": {
+      "mocks": 1,
+      "conversationMinutes": 0
+    },
+    "user_refund_test_1791795818385": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_concurrent_test_1791795818395": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_transition_exploit_1791795818425": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_tamper_test_1791795818495": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "concurrency_test_user_1791795818507": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "idempotent_user_1791795818535": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_boundary_1791796895675": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_mock_1791796895767": {
+      "mocks": 1,
+      "conversationMinutes": 0
+    },
+    "user_refund_test_1791796895904": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_concurrent_test_1791796895918": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_transition_exploit_1791796895956": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_tamper_test_1791796896071": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "concurrency_test_user_1791796896086": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "idempotent_user_1791796896118": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_boundary_1791797748537": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_mock_1791797748620": {
+      "mocks": 1,
+      "conversationMinutes": 0
+    },
+    "user_refund_test_1791797748734": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_concurrent_test_1791797748750": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_transition_exploit_1791797748786": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_tamper_test_1791797748871": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "concurrency_test_user_1791797748882": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "idempotent_user_1791797748914": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_boundary_1791799530042": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_mock_1791799530154": {
+      "mocks": 1,
+      "conversationMinutes": 0
+    },
+    "user_refund_test_1791799530351": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_concurrent_test_1791799530375": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_transition_exploit_1791799530426": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_tamper_test_1791799530655": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "concurrency_test_user_1791799530681": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "idempotent_user_1791799530734": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_boundary_1791800621548": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_mock_1791800621630": {
+      "mocks": 1,
+      "conversationMinutes": 0
+    },
+    "user_refund_test_1791800621739": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_concurrent_test_1791800621751": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_transition_exploit_1791800621788": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_tamper_test_1791800621900": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "concurrency_test_user_1791800621913": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "idempotent_user_1791800621945": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_boundary_1791801514818": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_mock_1791801514863": {
+      "mocks": 1,
+      "conversationMinutes": 0
+    },
+    "user_refund_test_1791801514924": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_concurrent_test_1791801514933": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_transition_exploit_1791801514953": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_tamper_test_1791801515000": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "concurrency_test_user_1791801515008": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "idempotent_user_1791801515026": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_boundary_1791803545087": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_mock_1791803545130": {
+      "mocks": 1,
+      "conversationMinutes": 0
+    },
+    "user_refund_test_1791803545185": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_concurrent_test_1791803545192": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_transition_exploit_1791803545208": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_tamper_test_1791803545271": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "concurrency_test_user_1791803545277": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "idempotent_user_1791803545292": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_boundary_1791803948702": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_mock_1791803948772": {
+      "mocks": 1,
+      "conversationMinutes": 0
+    },
+    "user_refund_test_1791803948891": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_concurrent_test_1791803948906": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_transition_exploit_1791803948946": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_tamper_test_1791803955422": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "concurrency_test_user_1791803955439": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "idempotent_user_1791803955476": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_boundary_1791809074304": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_mock_1791809074413": {
+      "mocks": 1,
+      "conversationMinutes": 0
+    },
+    "user_refund_test_1791809074598": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_concurrent_test_1791809074619": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_transition_exploit_1791809074665": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_tamper_test_1791809074906": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "concurrency_test_user_1791809074935": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "idempotent_user_1791809074985": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_boundary_1791809856677": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_mock_1791809856757": {
+      "mocks": 1,
+      "conversationMinutes": 0
+    },
+    "user_refund_test_1791809856865": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_concurrent_test_1791809856880": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_transition_exploit_1791809856912": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_tamper_test_1791809857015": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "concurrency_test_user_1791809857029": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "idempotent_user_1791809857059": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_boundary_1791810340302": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_mock_1791810340379": {
+      "mocks": 1,
+      "conversationMinutes": 0
+    },
+    "user_refund_test_1791810340482": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_concurrent_test_1791810340492": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_transition_exploit_1791810340521": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_tamper_test_1791810340641": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "concurrency_test_user_1791810340653": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "idempotent_user_1791810340685": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_boundary_1791817903160": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_mock_1791817903229": {
+      "mocks": 1,
+      "conversationMinutes": 0
+    },
+    "user_refund_test_1791817903325": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_concurrent_test_1791817903340": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_transition_exploit_1791817903374": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_tamper_test_1791817903709": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "concurrency_test_user_1791817903726": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "idempotent_user_1791817903754": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_boundary_1791818871064": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_mock_1791818871135": {
+      "mocks": 1,
+      "conversationMinutes": 0
+    },
+    "user_refund_test_1791818871238": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_concurrent_test_1791818871249": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_transition_exploit_1791818871281": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_tamper_test_1791818871445": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "concurrency_test_user_1791818871459": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "idempotent_user_1791818871493": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_boundary_1791819600702": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_mock_1791819600780": {
+      "mocks": 1,
+      "conversationMinutes": 0
+    },
+    "user_refund_test_1791819600884": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_concurrent_test_1791819600896": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_transition_exploit_1791819600926": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_tamper_test_1791819601013": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "concurrency_test_user_1791819601026": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "idempotent_user_1791819601053": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_boundary_1791819694512": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_mock_1791819694594": {
+      "mocks": 1,
+      "conversationMinutes": 0
+    },
+    "user_refund_test_1791819694700": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_concurrent_test_1791819694710": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_transition_exploit_1791819694743": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_tamper_test_1791819694840": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "concurrency_test_user_1791819694852": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "idempotent_user_1791819694881": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_boundary_1791820524198": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_mock_1791820524274": {
+      "mocks": 1,
+      "conversationMinutes": 0
+    },
+    "user_refund_test_1791820524373": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_concurrent_test_1791820524384": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_transition_exploit_1791820524412": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_tamper_test_1791820524508": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "concurrency_test_user_1791820524521": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "idempotent_user_1791820524555": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_boundary_1791821022080": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_mock_1791821022165": {
+      "mocks": 1,
+      "conversationMinutes": 0
+    },
+    "user_refund_test_1791821022265": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_concurrent_test_1791821022277": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_transition_exploit_1791821022309": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_tamper_test_1791821022402": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "concurrency_test_user_1791821022415": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "idempotent_user_1791821022444": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_boundary_1791821759385": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_mock_1791821759482": {
+      "mocks": 1,
+      "conversationMinutes": 0
+    },
+    "user_refund_test_1791821759616": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_concurrent_test_1791821759634": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_transition_exploit_1791821759678": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_tamper_test_1791821759798": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "concurrency_test_user_1791821759812": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "idempotent_user_1791821759848": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_boundary_1791822241071": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_mock_1791822241148": {
+      "mocks": 1,
+      "conversationMinutes": 0
+    },
+    "user_refund_test_1791822241256": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_concurrent_test_1791822241269": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_transition_exploit_1791822241312": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_tamper_test_1791822241377": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "concurrency_test_user_1791822241391": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "idempotent_user_1791822241421": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_boundary_1791822808879": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_mock_1791822808959": {
+      "mocks": 1,
+      "conversationMinutes": 0
+    },
+    "user_refund_test_1791822809066": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_concurrent_test_1791822809079": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_transition_exploit_1791822809111": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_tamper_test_1791822809183": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "concurrency_test_user_1791822809197": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "idempotent_user_1791822809227": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_boundary_1791823555933": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_mock_1791823555975": {
+      "mocks": 1,
+      "conversationMinutes": 0
+    },
+    "user_refund_test_1791823556034": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_concurrent_test_1791823556042": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_transition_exploit_1791823556061": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_tamper_test_1791823556107": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "concurrency_test_user_1791823556114": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "idempotent_user_1791823556130": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_boundary_1791824208836": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_mock_1791824208882": {
+      "mocks": 1,
+      "conversationMinutes": 0
+    },
+    "user_refund_test_1791824208942": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_concurrent_test_1791824208949": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_transition_exploit_1791824208968": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_tamper_test_1791824209074": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "concurrency_test_user_1791824209081": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "idempotent_user_1791824209102": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_boundary_1791824755558": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_mock_1791824755610": {
+      "mocks": 1,
+      "conversationMinutes": 0
+    },
+    "user_refund_test_1791824755689": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_concurrent_test_1791824755697": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_transition_exploit_1791824755720": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_tamper_test_1791824755757": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "concurrency_test_user_1791824755765": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "idempotent_user_1791824755787": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_boundary_1791825173027": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_mock_1791825173084": {
+      "mocks": 1,
+      "conversationMinutes": 0
+    },
+    "user_refund_test_1791825173156": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_concurrent_test_1791825173164": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_transition_exploit_1791825173183": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_tamper_test_1791825173232": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "concurrency_test_user_1791825173242": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "idempotent_user_1791825173263": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_boundary_1791825862805": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_mock_1791825862845": {
+      "mocks": 1,
+      "conversationMinutes": 0
+    },
+    "user_refund_test_1791825862906": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_concurrent_test_1791825862913": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_transition_exploit_1791825862931": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_tamper_test_1791825863055": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "concurrency_test_user_1791825863063": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "idempotent_user_1791825863081": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_boundary_1791826215972": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_mock_1791826216040": {
+      "mocks": 1,
+      "conversationMinutes": 0
+    },
+    "user_refund_test_1791826216101": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_concurrent_test_1791826216108": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_transition_exploit_1791826216128": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_tamper_test_1791826216181": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "concurrency_test_user_1791826216189": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "idempotent_user_1791826216207": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_boundary_1791826568507": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_mock_1791826568600": {
+      "mocks": 1,
+      "conversationMinutes": 0
+    },
+    "user_refund_test_1791826568715": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_concurrent_test_1791826568728": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_transition_exploit_1791826568760": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_tamper_test_1791826568842": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "concurrency_test_user_1791826568855": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "idempotent_user_1791826568886": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_boundary_1791827861607": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_mock_1791827861691": {
+      "mocks": 1,
+      "conversationMinutes": 0
+    },
+    "user_refund_test_1791827861806": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_concurrent_test_1791827861820": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_transition_exploit_1791827861859": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_tamper_test_1791827862084": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "concurrency_test_user_1791827862097": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "idempotent_user_1791827862129": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_boundary_1791828350122": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_mock_1791828350204": {
+      "mocks": 1,
+      "conversationMinutes": 0
+    },
+    "user_refund_test_1791828350326": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_concurrent_test_1791828350338": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_transition_exploit_1791828350372": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_tamper_test_1791828350434": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "concurrency_test_user_1791828350448": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "idempotent_user_1791828350479": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_boundary_1791829025966": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_mock_1791829026056": {
+      "mocks": 1,
+      "conversationMinutes": 0
+    },
+    "user_refund_test_1791829026182": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_concurrent_test_1791829026196": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_transition_exploit_1791829026234": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_tamper_test_1791829026319": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "concurrency_test_user_1791829026332": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "idempotent_user_1791829026368": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_boundary_1791829418168": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_mock_1791829418256": {
+      "mocks": 1,
+      "conversationMinutes": 0
+    },
+    "user_refund_test_1791829418378": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_concurrent_test_1791829418393": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_transition_exploit_1791829418432": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_tamper_test_1791829418485": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "concurrency_test_user_1791829418500": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "idempotent_user_1791829418539": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_boundary_1791831332390": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_mock_1791831332474": {
+      "mocks": 1,
+      "conversationMinutes": 0
+    },
+    "user_refund_test_1791831332604": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_concurrent_test_1791831332619": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_transition_exploit_1791831332665": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_tamper_test_1791831332874": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "concurrency_test_user_1791831332889": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "idempotent_user_1791831332931": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_boundary_1791834119612": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_mock_1791834119657": {
+      "mocks": 1,
+      "conversationMinutes": 0
+    },
+    "user_refund_test_1791834119740": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_concurrent_test_1791834119748": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_transition_exploit_1791834119770": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_tamper_test_1791834127427": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "concurrency_test_user_1791834127437": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "idempotent_user_1791834127461": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_boundary_1791837263266": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_mock_1791837263308": {
+      "mocks": 1,
+      "conversationMinutes": 0
+    },
+    "user_refund_test_1791837263383": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_concurrent_test_1791837263392": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_transition_exploit_1791837263417": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_tamper_test_1791837266002": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "concurrency_test_user_1791837266013": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "idempotent_user_1791837266043": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_tamper_test_1791837892962": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "concurrency_test_user_1791837892973": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "idempotent_user_1791837893000": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_boundary_1791837904546": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_mock_1791837904603": {
+      "mocks": 1,
+      "conversationMinutes": 0
+    },
+    "user_refund_test_1791837904677": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_concurrent_test_1791837904687": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_tamper_test_1791837904729": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "concurrency_test_user_1791837904737": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "idempotent_user_1791837904758": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_boundary_1791837953188": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_mock_1791837953241": {
+      "mocks": 1,
+      "conversationMinutes": 0
+    },
+    "user_refund_test_1791837953311": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_concurrent_test_1791837953319": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_transition_exploit_1791837953341": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_tamper_test_1791837953360": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "concurrency_test_user_1791837953368": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "idempotent_user_1791837953392": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_boundary_1791877865046": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_mock_1791877865088": {
+      "mocks": 1,
+      "conversationMinutes": 0
+    },
+    "user_refund_test_1791877865149": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_concurrent_test_1791877865157": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_transition_exploit_1791877865178": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_tamper_test_1791877868189": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "concurrency_test_user_1791877868201": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "idempotent_user_1791877868219": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_boundary_1791878557166": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_mock_1791878557207": {
+      "mocks": 1,
+      "conversationMinutes": 0
+    },
+    "user_refund_test_1791878557273": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_concurrent_test_1791878557279": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_transition_exploit_1791878557300": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_tamper_test_1791878564509": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "concurrency_test_user_1791878564523": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "idempotent_user_1791878564551": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_boundary_1791879260006": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_mock_1791879260054": {
+      "mocks": 1,
+      "conversationMinutes": 0
+    },
+    "user_refund_test_1791879260112": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_concurrent_test_1791879260119": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_transition_exploit_1791879260140": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_tamper_test_1791879260177": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "concurrency_test_user_1791879260184": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "idempotent_user_1791879260202": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_boundary_1791879809353": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_mock_1791879809403": {
+      "mocks": 1,
+      "conversationMinutes": 0
+    },
+    "user_refund_test_1791879809469": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_concurrent_test_1791879809477": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_transition_exploit_1791879809497": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_tamper_test_1791879809531": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "concurrency_test_user_1791879809539": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "idempotent_user_1791879809560": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_boundary_1791881389323": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_mock_1791881389371": {
+      "mocks": 1,
+      "conversationMinutes": 0
+    },
+    "user_refund_test_1791881389444": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_concurrent_test_1791881389454": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_tamper_test_1791881389483": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "concurrency_test_user_1791881389491": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "idempotent_user_1791881389514": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_boundary_1791884724404": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_mock_1791884724501": {
+      "mocks": 1,
+      "conversationMinutes": 0
+    },
+    "user_refund_test_1791884724632": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_concurrent_test_1791884724647": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_transition_exploit_1791884724685": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_tamper_test_1791884724745": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "concurrency_test_user_1791884724761": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "idempotent_user_1791884724797": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_boundary_1791884943693": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_mock_1791884943820": {
+      "mocks": 1,
+      "conversationMinutes": 0
+    },
+    "user_refund_test_1791884944053": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_concurrent_test_1791884944075": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_transition_exploit_1791884944133": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_tamper_test_1791884944199": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "concurrency_test_user_1791884944225": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "idempotent_user_1791884944282": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_boundary_1791894173332": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_free_mock_1791894173421": {
+      "mocks": 1,
+      "conversationMinutes": 0
+    },
+    "user_refund_test_1791894173542": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_concurrent_test_1791894173556": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_transition_exploit_1791894173594": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "user_tamper_test_1791894173804": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "concurrency_test_user_1791894173820": {
+      "mocks": 0,
+      "conversationMinutes": 0
+    },
+    "idempotent_user_1791894173862": {
+      "mocks": 0,
+      "conversationMinutes": 0
     }
   },
   "idempotency": {
@@ -5083,6 +8532,384 @@
     "idempotent_user_1791709153185": {
       "req_idempotent_key_12345": {
         "timestamp": 1791709153185,
+        "resource": "chats",
+        "status": "completed"
+      }
+    },
+    "idempotent_user_1791734383309": {
+      "req_idempotent_key_12345": {
+        "timestamp": 1791734383309,
+        "resource": "chats",
+        "status": "completed"
+      }
+    },
+    "idempotent_user_1791735715475": {
+      "req_idempotent_key_12345": {
+        "timestamp": 1791735715475,
+        "resource": "chats",
+        "status": "completed"
+      }
+    },
+    "idempotent_user_1791736299314": {
+      "req_idempotent_key_12345": {
+        "timestamp": 1791736299314,
+        "resource": "chats",
+        "status": "completed"
+      }
+    },
+    "idempotent_user_1791738174151": {
+      "req_idempotent_key_12345": {
+        "timestamp": 1791738174151,
+        "resource": "chats",
+        "status": "completed"
+      }
+    },
+    "idempotent_user_1791741665065": {
+      "req_idempotent_key_12345": {
+        "timestamp": 1791741665065,
+        "resource": "chats",
+        "status": "completed"
+      }
+    },
+    "idempotent_user_1791742297431": {
+      "req_idempotent_key_12345": {
+        "timestamp": 1791742297431,
+        "resource": "chats",
+        "status": "completed"
+      }
+    },
+    "idempotent_user_1791794966296": {
+      "req_idempotent_key_12345": {
+        "timestamp": 1791794966296,
+        "resource": "chats",
+        "status": "completed"
+      }
+    },
+    "idempotent_user_1791795609357": {
+      "req_idempotent_key_12345": {
+        "timestamp": 1791795609357,
+        "resource": "chats",
+        "status": "completed"
+      }
+    },
+    "idempotent_user_1791795695231": {
+      "req_idempotent_key_12345": {
+        "timestamp": 1791795695231,
+        "resource": "chats",
+        "status": "completed"
+      }
+    },
+    "idempotent_user_1791795818535": {
+      "req_idempotent_key_12345": {
+        "timestamp": 1791795818535,
+        "resource": "chats",
+        "status": "completed"
+      }
+    },
+    "idempotent_user_1791796896118": {
+      "req_idempotent_key_12345": {
+        "timestamp": 1791796896118,
+        "resource": "chats",
+        "status": "completed"
+      }
+    },
+    "idempotent_user_1791797748914": {
+      "req_idempotent_key_12345": {
+        "timestamp": 1791797748914,
+        "resource": "chats",
+        "status": "completed"
+      }
+    },
+    "idempotent_user_1791799530734": {
+      "req_idempotent_key_12345": {
+        "timestamp": 1791799530735,
+        "resource": "chats",
+        "status": "completed"
+      }
+    },
+    "idempotent_user_1791800621945": {
+      "req_idempotent_key_12345": {
+        "timestamp": 1791800621945,
+        "resource": "chats",
+        "status": "completed"
+      }
+    },
+    "idempotent_user_1791801515026": {
+      "req_idempotent_key_12345": {
+        "timestamp": 1791801515026,
+        "resource": "chats",
+        "status": "completed"
+      }
+    },
+    "idempotent_user_1791803545292": {
+      "req_idempotent_key_12345": {
+        "timestamp": 1791803545292,
+        "resource": "chats",
+        "status": "completed"
+      }
+    },
+    "idempotent_user_1791803955476": {
+      "req_idempotent_key_12345": {
+        "timestamp": 1791803955476,
+        "resource": "chats",
+        "status": "completed"
+      }
+    },
+    "idempotent_user_1791809074985": {
+      "req_idempotent_key_12345": {
+        "timestamp": 1791809074985,
+        "resource": "chats",
+        "status": "completed"
+      }
+    },
+    "idempotent_user_1791809857059": {
+      "req_idempotent_key_12345": {
+        "timestamp": 1791809857059,
+        "resource": "chats",
+        "status": "completed"
+      }
+    },
+    "idempotent_user_1791810340685": {
+      "req_idempotent_key_12345": {
+        "timestamp": 1791810340685,
+        "resource": "chats",
+        "status": "completed"
+      }
+    },
+    "idempotent_user_1791817903754": {
+      "req_idempotent_key_12345": {
+        "timestamp": 1791817903754,
+        "resource": "chats",
+        "status": "completed"
+      }
+    },
+    "idempotent_user_1791818871493": {
+      "req_idempotent_key_12345": {
+        "timestamp": 1791818871493,
+        "resource": "chats",
+        "status": "completed"
+      }
+    },
+    "idempotent_user_1791819601053": {
+      "req_idempotent_key_12345": {
+        "timestamp": 1791819601054,
+        "resource": "chats",
+        "status": "completed"
+      }
+    },
+    "idempotent_user_1791819694881": {
+      "req_idempotent_key_12345": {
+        "timestamp": 1791819694881,
+        "resource": "chats",
+        "status": "completed"
+      }
+    },
+    "idempotent_user_1791820524555": {
+      "req_idempotent_key_12345": {
+        "timestamp": 1791820524555,
+        "resource": "chats",
+        "status": "completed"
+      }
+    },
+    "idempotent_user_1791821022444": {
+      "req_idempotent_key_12345": {
+        "timestamp": 1791821022444,
+        "resource": "chats",
+        "status": "completed"
+      }
+    },
+    "idempotent_user_1791821759848": {
+      "req_idempotent_key_12345": {
+        "timestamp": 1791821759848,
+        "resource": "chats",
+        "status": "completed"
+      }
+    },
+    "idempotent_user_1791822241421": {
+      "req_idempotent_key_12345": {
+        "timestamp": 1791822241421,
+        "resource": "chats",
+        "status": "completed"
+      }
+    },
+    "idempotent_user_1791822809227": {
+      "req_idempotent_key_12345": {
+        "timestamp": 1791822809227,
+        "resource": "chats",
+        "status": "completed"
+      }
+    },
+    "idempotent_user_1791823556130": {
+      "req_idempotent_key_12345": {
+        "timestamp": 1791823556130,
+        "resource": "chats",
+        "status": "completed"
+      }
+    },
+    "idempotent_user_1791824209102": {
+      "req_idempotent_key_12345": {
+        "timestamp": 1791824209103,
+        "resource": "chats",
+        "status": "completed"
+      }
+    },
+    "idempotent_user_1791824755787": {
+      "req_idempotent_key_12345": {
+        "timestamp": 1791824755787,
+        "resource": "chats",
+        "status": "completed"
+      }
+    },
+    "idempotent_user_1791825173263": {
+      "req_idempotent_key_12345": {
+        "timestamp": 1791825173263,
+        "resource": "chats",
+        "status": "completed"
+      }
+    },
+    "idempotent_user_1791825863081": {
+      "req_idempotent_key_12345": {
+        "timestamp": 1791825863081,
+        "resource": "chats",
+        "status": "completed"
+      }
+    },
+    "idempotent_user_1791826216207": {
+      "req_idempotent_key_12345": {
+        "timestamp": 1791826216207,
+        "resource": "chats",
+        "status": "completed"
+      }
+    },
+    "idempotent_user_1791826568886": {
+      "req_idempotent_key_12345": {
+        "timestamp": 1791826568886,
+        "resource": "chats",
+        "status": "completed"
+      }
+    },
+    "idempotent_user_1791827862129": {
+      "req_idempotent_key_12345": {
+        "timestamp": 1791827862129,
+        "resource": "chats",
+        "status": "completed"
+      }
+    },
+    "idempotent_user_1791828350479": {
+      "req_idempotent_key_12345": {
+        "timestamp": 1791828350479,
+        "resource": "chats",
+        "status": "completed"
+      }
+    },
+    "idempotent_user_1791829026368": {
+      "req_idempotent_key_12345": {
+        "timestamp": 1791829026368,
+        "resource": "chats",
+        "status": "completed"
+      }
+    },
+    "idempotent_user_1791829418539": {
+      "req_idempotent_key_12345": {
+        "timestamp": 1791829418540,
+        "resource": "chats",
+        "status": "completed"
+      }
+    },
+    "idempotent_user_1791831332931": {
+      "req_idempotent_key_12345": {
+        "timestamp": 1791831332931,
+        "resource": "chats",
+        "status": "completed"
+      }
+    },
+    "idempotent_user_1791834127461": {
+      "req_idempotent_key_12345": {
+        "timestamp": 1791834127461,
+        "resource": "chats",
+        "status": "completed"
+      }
+    },
+    "idempotent_user_1791837266043": {
+      "req_idempotent_key_12345": {
+        "timestamp": 1791837266043,
+        "resource": "chats",
+        "status": "completed"
+      }
+    },
+    "idempotent_user_1791837893000": {
+      "req_idempotent_key_12345": {
+        "timestamp": 1791837893000,
+        "resource": "chats",
+        "status": "completed"
+      }
+    },
+    "idempotent_user_1791837904758": {
+      "req_idempotent_key_12345": {
+        "timestamp": 1791837904758,
+        "resource": "chats",
+        "status": "completed"
+      }
+    },
+    "idempotent_user_1791837953392": {
+      "req_idempotent_key_12345": {
+        "timestamp": 1791837953392,
+        "resource": "chats",
+        "status": "completed"
+      }
+    },
+    "idempotent_user_1791877868219": {
+      "req_idempotent_key_12345": {
+        "timestamp": 1791877868220,
+        "resource": "chats",
+        "status": "completed"
+      }
+    },
+    "idempotent_user_1791878564551": {
+      "req_idempotent_key_12345": {
+        "timestamp": 1791878564551,
+        "resource": "chats",
+        "status": "completed"
+      }
+    },
+    "idempotent_user_1791879260202": {
+      "req_idempotent_key_12345": {
+        "timestamp": 1791879260202,
+        "resource": "chats",
+        "status": "completed"
+      }
+    },
+    "idempotent_user_1791879809560": {
+      "req_idempotent_key_12345": {
+        "timestamp": 1791879809560,
+        "resource": "chats",
+        "status": "completed"
+      }
+    },
+    "idempotent_user_1791881389514": {
+      "req_idempotent_key_12345": {
+        "timestamp": 1791881389514,
+        "resource": "chats",
+        "status": "completed"
+      }
+    },
+    "idempotent_user_1791884724797": {
+      "req_idempotent_key_12345": {
+        "timestamp": 1791884724797,
+        "resource": "chats",
+        "status": "completed"
+      }
+    },
+    "idempotent_user_1791884944282": {
+      "req_idempotent_key_12345": {
+        "timestamp": 1791884944282,
+        "resource": "chats",
+        "status": "completed"
+      }
+    },
+    "idempotent_user_1791894173862": {
+      "req_idempotent_key_12345": {
+        "timestamp": 1791894173862,
         "resource": "chats",
         "status": "completed"
       }
@@ -6367,6 +10194,1022 @@
       "maxRecordings": 15,
       "status": "active",
       "startedAt": "2026-10-11T08:59:07.184Z"
+    },
+    "mock_1791734372241_f347fa49": {
+      "sessionId": "mock_1791734372241_f347fa49",
+      "uid": "user_plus_mock_session_1791734372233",
+      "plan": "plus",
+      "recordingsUsed": 5,
+      "maxRecordings": 15,
+      "status": "completed",
+      "startedAt": "2026-10-11T15:59:32.242Z",
+      "completedAt": "2026-10-11T15:59:32.257Z"
+    },
+    "mock_1791734372269_624cfd80": {
+      "sessionId": "mock_1791734372269_624cfd80",
+      "uid": "user_bounded_mock_1791734372262",
+      "plan": "plus",
+      "recordingsUsed": 15,
+      "maxRecordings": 15,
+      "status": "active",
+      "startedAt": "2026-10-11T15:59:32.269Z"
+    },
+    "mock_1791735715174_eab5dc35": {
+      "sessionId": "mock_1791735715174_eab5dc35",
+      "uid": "user_plus_mock_session_1791735715165",
+      "plan": "plus",
+      "recordingsUsed": 5,
+      "maxRecordings": 15,
+      "status": "completed",
+      "startedAt": "2026-10-11T16:21:55.174Z",
+      "completedAt": "2026-10-11T16:21:55.195Z"
+    },
+    "mock_1791735715211_35bc037a": {
+      "sessionId": "mock_1791735715211_35bc037a",
+      "uid": "user_bounded_mock_1791735715202",
+      "plan": "plus",
+      "recordingsUsed": 15,
+      "maxRecordings": 15,
+      "status": "active",
+      "startedAt": "2026-10-11T16:21:55.211Z"
+    },
+    "mock_1791736299146_2925975e": {
+      "sessionId": "mock_1791736299146_2925975e",
+      "uid": "user_plus_mock_session_1791736299140",
+      "plan": "plus",
+      "recordingsUsed": 5,
+      "maxRecordings": 15,
+      "status": "completed",
+      "startedAt": "2026-10-11T16:31:39.146Z",
+      "completedAt": "2026-10-11T16:31:39.156Z"
+    },
+    "mock_1791736299164_d9086f68": {
+      "sessionId": "mock_1791736299164_d9086f68",
+      "uid": "user_bounded_mock_1791736299160",
+      "plan": "plus",
+      "recordingsUsed": 15,
+      "maxRecordings": 15,
+      "status": "active",
+      "startedAt": "2026-10-11T16:31:39.164Z"
+    },
+    "mock_1791738173989_b4eff42f": {
+      "sessionId": "mock_1791738173989_b4eff42f",
+      "uid": "user_plus_mock_session_1791738173985",
+      "plan": "plus",
+      "recordingsUsed": 5,
+      "maxRecordings": 15,
+      "status": "completed",
+      "startedAt": "2026-10-11T17:02:53.989Z",
+      "completedAt": "2026-10-11T17:02:53.998Z"
+    },
+    "mock_1791738174006_6fd64cd1": {
+      "sessionId": "mock_1791738174006_6fd64cd1",
+      "uid": "user_bounded_mock_1791738174001",
+      "plan": "plus",
+      "recordingsUsed": 15,
+      "maxRecordings": 15,
+      "status": "active",
+      "startedAt": "2026-10-11T17:02:54.006Z"
+    },
+    "mock_1791741664905_ab009a1c": {
+      "sessionId": "mock_1791741664905_ab009a1c",
+      "uid": "user_plus_mock_session_1791741664899",
+      "plan": "plus",
+      "recordingsUsed": 5,
+      "maxRecordings": 15,
+      "status": "completed",
+      "startedAt": "2026-10-11T18:01:04.905Z",
+      "completedAt": "2026-10-11T18:01:04.919Z"
+    },
+    "mock_1791741664932_20f0d7ba": {
+      "sessionId": "mock_1791741664932_20f0d7ba",
+      "uid": "user_bounded_mock_1791741664923",
+      "plan": "plus",
+      "recordingsUsed": 15,
+      "maxRecordings": 15,
+      "status": "active",
+      "startedAt": "2026-10-11T18:01:04.932Z"
+    },
+    "mock_1791742297287_15876f56": {
+      "sessionId": "mock_1791742297287_15876f56",
+      "uid": "user_plus_mock_session_1791742297280",
+      "plan": "plus",
+      "recordingsUsed": 5,
+      "maxRecordings": 15,
+      "status": "completed",
+      "startedAt": "2026-10-11T18:11:37.287Z",
+      "completedAt": "2026-10-11T18:11:37.298Z"
+    },
+    "mock_1791742297307_a07cdbe6": {
+      "sessionId": "mock_1791742297307_a07cdbe6",
+      "uid": "user_bounded_mock_1791742297302",
+      "plan": "plus",
+      "recordingsUsed": 15,
+      "maxRecordings": 15,
+      "status": "active",
+      "startedAt": "2026-10-11T18:11:37.307Z"
+    },
+    "mock_1791786418022_21b137b2": {
+      "sessionId": "mock_1791786418022_21b137b2",
+      "uid": "guest___1",
+      "plan": "free",
+      "recordingsUsed": 0,
+      "maxRecordings": 15,
+      "status": "active",
+      "startedAt": "2026-10-12T06:26:58.023Z"
+    },
+    "mock_1791794965996_c9c8e0f8": {
+      "sessionId": "mock_1791794965996_c9c8e0f8",
+      "uid": "user_plus_mock_session_1791794965991",
+      "plan": "plus",
+      "recordingsUsed": 5,
+      "maxRecordings": 15,
+      "status": "completed",
+      "startedAt": "2026-10-12T08:49:25.997Z",
+      "completedAt": "2026-10-12T08:49:26.007Z"
+    },
+    "mock_1791794966015_61d5ead4": {
+      "sessionId": "mock_1791794966015_61d5ead4",
+      "uid": "user_bounded_mock_1791794966011",
+      "plan": "plus",
+      "recordingsUsed": 15,
+      "maxRecordings": 15,
+      "status": "active",
+      "startedAt": "2026-10-12T08:49:26.015Z"
+    },
+    "mock_1791795609099_45e5b9bc": {
+      "sessionId": "mock_1791795609099_45e5b9bc",
+      "uid": "user_plus_mock_session_1791795609090",
+      "plan": "plus",
+      "recordingsUsed": 5,
+      "maxRecordings": 15,
+      "status": "completed",
+      "startedAt": "2026-10-12T09:00:09.099Z",
+      "completedAt": "2026-10-12T09:00:09.116Z"
+    },
+    "mock_1791795609129_5cddd2ce": {
+      "sessionId": "mock_1791795609129_5cddd2ce",
+      "uid": "user_bounded_mock_1791795609121",
+      "plan": "plus",
+      "recordingsUsed": 15,
+      "maxRecordings": 15,
+      "status": "active",
+      "startedAt": "2026-10-12T09:00:09.129Z"
+    },
+    "mock_1791795694964_4a95006b": {
+      "sessionId": "mock_1791795694964_4a95006b",
+      "uid": "user_plus_mock_session_1791795694957",
+      "plan": "plus",
+      "recordingsUsed": 5,
+      "maxRecordings": 15,
+      "status": "completed",
+      "startedAt": "2026-10-12T09:01:34.964Z",
+      "completedAt": "2026-10-12T09:01:34.984Z"
+    },
+    "mock_1791795694998_5c218824": {
+      "sessionId": "mock_1791795694998_5c218824",
+      "uid": "user_bounded_mock_1791795694991",
+      "plan": "plus",
+      "recordingsUsed": 15,
+      "maxRecordings": 15,
+      "status": "active",
+      "startedAt": "2026-10-12T09:01:34.999Z"
+    },
+    "mock_1791795818308_3ed95815": {
+      "sessionId": "mock_1791795818308_3ed95815",
+      "uid": "user_plus_mock_session_1791795818301",
+      "plan": "plus",
+      "recordingsUsed": 5,
+      "maxRecordings": 15,
+      "status": "completed",
+      "startedAt": "2026-10-12T09:03:38.309Z",
+      "completedAt": "2026-10-12T09:03:38.328Z"
+    },
+    "mock_1791795818342_65295b45": {
+      "sessionId": "mock_1791795818342_65295b45",
+      "uid": "user_bounded_mock_1791795818334",
+      "plan": "plus",
+      "recordingsUsed": 15,
+      "maxRecordings": 15,
+      "status": "active",
+      "startedAt": "2026-10-12T09:03:38.342Z"
+    },
+    "mock_1791796895797_96986dbe": {
+      "sessionId": "mock_1791796895797_96986dbe",
+      "uid": "user_plus_mock_session_1791796895784",
+      "plan": "plus",
+      "recordingsUsed": 5,
+      "maxRecordings": 15,
+      "status": "completed",
+      "startedAt": "2026-10-12T09:21:35.797Z",
+      "completedAt": "2026-10-12T09:21:35.824Z"
+    },
+    "mock_1791796895845_c6e71adb": {
+      "sessionId": "mock_1791796895845_c6e71adb",
+      "uid": "user_bounded_mock_1791796895835",
+      "plan": "plus",
+      "recordingsUsed": 15,
+      "maxRecordings": 15,
+      "status": "active",
+      "startedAt": "2026-10-12T09:21:35.845Z"
+    },
+    "mock_1791797748648_23fd6a91": {
+      "sessionId": "mock_1791797748648_23fd6a91",
+      "uid": "user_plus_mock_session_1791797748637",
+      "plan": "plus",
+      "recordingsUsed": 5,
+      "maxRecordings": 15,
+      "status": "completed",
+      "startedAt": "2026-10-12T09:35:48.648Z",
+      "completedAt": "2026-10-12T09:35:48.668Z"
+    },
+    "mock_1791797748684_45319733": {
+      "sessionId": "mock_1791797748684_45319733",
+      "uid": "user_bounded_mock_1791797748675",
+      "plan": "plus",
+      "recordingsUsed": 15,
+      "maxRecordings": 15,
+      "status": "active",
+      "startedAt": "2026-10-12T09:35:48.684Z"
+    },
+    "mock_1791799530194_d4cf6f07": {
+      "sessionId": "mock_1791799530194_d4cf6f07",
+      "uid": "user_plus_mock_session_1791799530178",
+      "plan": "plus",
+      "recordingsUsed": 5,
+      "maxRecordings": 15,
+      "status": "completed",
+      "startedAt": "2026-10-12T10:05:30.195Z",
+      "completedAt": "2026-10-12T10:05:30.231Z"
+    },
+    "mock_1791799530263_3cc775d2": {
+      "sessionId": "mock_1791799530263_3cc775d2",
+      "uid": "user_bounded_mock_1791799530243",
+      "plan": "plus",
+      "recordingsUsed": 15,
+      "maxRecordings": 15,
+      "status": "active",
+      "startedAt": "2026-10-12T10:05:30.263Z"
+    },
+    "mock_1791800621651_63e5f6de": {
+      "sessionId": "mock_1791800621651_63e5f6de",
+      "uid": "user_plus_mock_session_1791800621642",
+      "plan": "plus",
+      "recordingsUsed": 5,
+      "maxRecordings": 15,
+      "status": "completed",
+      "startedAt": "2026-10-12T10:23:41.652Z",
+      "completedAt": "2026-10-12T10:23:41.674Z"
+    },
+    "mock_1791800621692_378a7eac": {
+      "sessionId": "mock_1791800621692_378a7eac",
+      "uid": "user_bounded_mock_1791800621681",
+      "plan": "plus",
+      "recordingsUsed": 15,
+      "maxRecordings": 15,
+      "status": "active",
+      "startedAt": "2026-10-12T10:23:41.692Z"
+    },
+    "mock_1791801514878_b4d910fc": {
+      "sessionId": "mock_1791801514878_b4d910fc",
+      "uid": "user_plus_mock_session_1791801514872",
+      "plan": "plus",
+      "recordingsUsed": 5,
+      "maxRecordings": 15,
+      "status": "completed",
+      "startedAt": "2026-10-12T10:38:34.878Z",
+      "completedAt": "2026-10-12T10:38:34.888Z"
+    },
+    "mock_1791801514897_fa73eef3": {
+      "sessionId": "mock_1791801514897_fa73eef3",
+      "uid": "user_bounded_mock_1791801514892",
+      "plan": "plus",
+      "recordingsUsed": 15,
+      "maxRecordings": 15,
+      "status": "active",
+      "startedAt": "2026-10-12T10:38:34.897Z"
+    },
+    "mock_1791803545142_df9f8967": {
+      "sessionId": "mock_1791803545142_df9f8967",
+      "uid": "user_plus_mock_session_1791803545137",
+      "plan": "plus",
+      "recordingsUsed": 5,
+      "maxRecordings": 15,
+      "status": "completed",
+      "startedAt": "2026-10-12T11:12:25.142Z",
+      "completedAt": "2026-10-12T11:12:25.152Z"
+    },
+    "mock_1791803545160_24b97c7b": {
+      "sessionId": "mock_1791803545160_24b97c7b",
+      "uid": "user_bounded_mock_1791803545155",
+      "plan": "plus",
+      "recordingsUsed": 15,
+      "maxRecordings": 15,
+      "status": "active",
+      "startedAt": "2026-10-12T11:12:25.160Z"
+    },
+    "mock_1791803948796_3fa1a736": {
+      "sessionId": "mock_1791803948796_3fa1a736",
+      "uid": "user_plus_mock_session_1791803948786",
+      "plan": "plus",
+      "recordingsUsed": 5,
+      "maxRecordings": 15,
+      "status": "completed",
+      "startedAt": "2026-10-12T11:19:08.797Z",
+      "completedAt": "2026-10-12T11:19:08.818Z"
+    },
+    "mock_1791803948838_cbb883cd": {
+      "sessionId": "mock_1791803948838_cbb883cd",
+      "uid": "user_bounded_mock_1791803948826",
+      "plan": "plus",
+      "recordingsUsed": 15,
+      "maxRecordings": 15,
+      "status": "active",
+      "startedAt": "2026-10-12T11:19:08.838Z"
+    },
+    "mock_1791809074451_d964ba35": {
+      "sessionId": "mock_1791809074451_d964ba35",
+      "uid": "user_plus_mock_session_1791809074437",
+      "plan": "plus",
+      "recordingsUsed": 5,
+      "maxRecordings": 15,
+      "status": "completed",
+      "startedAt": "2026-10-12T12:44:34.452Z",
+      "completedAt": "2026-10-12T12:44:34.483Z"
+    },
+    "mock_1791809074510_f9cae044": {
+      "sessionId": "mock_1791809074510_f9cae044",
+      "uid": "user_bounded_mock_1791809074493",
+      "plan": "plus",
+      "recordingsUsed": 15,
+      "maxRecordings": 15,
+      "status": "active",
+      "startedAt": "2026-10-12T12:44:34.510Z"
+    },
+    "mock_1791809856783_c5f123bb": {
+      "sessionId": "mock_1791809856783_c5f123bb",
+      "uid": "user_plus_mock_session_1791809856773",
+      "plan": "plus",
+      "recordingsUsed": 5,
+      "maxRecordings": 15,
+      "status": "completed",
+      "startedAt": "2026-10-12T12:57:36.783Z",
+      "completedAt": "2026-10-12T12:57:36.802Z"
+    },
+    "mock_1791809856817_b6b16fc1": {
+      "sessionId": "mock_1791809856817_b6b16fc1",
+      "uid": "user_bounded_mock_1791809856807",
+      "plan": "plus",
+      "recordingsUsed": 15,
+      "maxRecordings": 15,
+      "status": "active",
+      "startedAt": "2026-10-12T12:57:36.817Z"
+    },
+    "mock_1791810340403_e9475d6a": {
+      "sessionId": "mock_1791810340403_e9475d6a",
+      "uid": "user_plus_mock_session_1791810340393",
+      "plan": "plus",
+      "recordingsUsed": 5,
+      "maxRecordings": 15,
+      "status": "completed",
+      "startedAt": "2026-10-12T13:05:40.403Z",
+      "completedAt": "2026-10-12T13:05:40.423Z"
+    },
+    "mock_1791810340438_798680c0": {
+      "sessionId": "mock_1791810340438_798680c0",
+      "uid": "user_bounded_mock_1791810340430",
+      "plan": "plus",
+      "recordingsUsed": 15,
+      "maxRecordings": 15,
+      "status": "active",
+      "startedAt": "2026-10-12T13:05:40.438Z"
+    },
+    "mock_1791817903249_889c36f7": {
+      "sessionId": "mock_1791817903249_889c36f7",
+      "uid": "user_plus_mock_session_1791817903241",
+      "plan": "plus",
+      "recordingsUsed": 5,
+      "maxRecordings": 15,
+      "status": "completed",
+      "startedAt": "2026-10-12T15:11:43.250Z",
+      "completedAt": "2026-10-12T15:11:43.266Z"
+    },
+    "mock_1791817903279_0512abcf": {
+      "sessionId": "mock_1791817903279_0512abcf",
+      "uid": "user_bounded_mock_1791817903273",
+      "plan": "plus",
+      "recordingsUsed": 15,
+      "maxRecordings": 15,
+      "status": "active",
+      "startedAt": "2026-10-12T15:11:43.279Z"
+    },
+    "mock_1791818871159_36ff9e42": {
+      "sessionId": "mock_1791818871159_36ff9e42",
+      "uid": "user_plus_mock_session_1791818871149",
+      "plan": "plus",
+      "recordingsUsed": 5,
+      "maxRecordings": 15,
+      "status": "completed",
+      "startedAt": "2026-10-12T15:27:51.159Z",
+      "completedAt": "2026-10-12T15:27:51.177Z"
+    },
+    "mock_1791818871192_2a447ced": {
+      "sessionId": "mock_1791818871192_2a447ced",
+      "uid": "user_bounded_mock_1791818871184",
+      "plan": "plus",
+      "recordingsUsed": 15,
+      "maxRecordings": 15,
+      "status": "active",
+      "startedAt": "2026-10-12T15:27:51.192Z"
+    },
+    "mock_1791819600802_da25e91d": {
+      "sessionId": "mock_1791819600802_da25e91d",
+      "uid": "user_plus_mock_session_1791819600794",
+      "plan": "plus",
+      "recordingsUsed": 5,
+      "maxRecordings": 15,
+      "status": "completed",
+      "startedAt": "2026-10-12T15:40:00.803Z",
+      "completedAt": "2026-10-12T15:40:00.826Z"
+    },
+    "mock_1791819600843_7983ee10": {
+      "sessionId": "mock_1791819600843_7983ee10",
+      "uid": "user_bounded_mock_1791819600834",
+      "plan": "plus",
+      "recordingsUsed": 15,
+      "maxRecordings": 15,
+      "status": "active",
+      "startedAt": "2026-10-12T15:40:00.843Z"
+    },
+    "mock_1791819694621_a12955ac": {
+      "sessionId": "mock_1791819694621_a12955ac",
+      "uid": "user_plus_mock_session_1791819694609",
+      "plan": "plus",
+      "recordingsUsed": 5,
+      "maxRecordings": 15,
+      "status": "completed",
+      "startedAt": "2026-10-12T15:41:34.622Z",
+      "completedAt": "2026-10-12T15:41:34.638Z"
+    },
+    "mock_1791819694653_35306b8e": {
+      "sessionId": "mock_1791819694653_35306b8e",
+      "uid": "user_bounded_mock_1791819694645",
+      "plan": "plus",
+      "recordingsUsed": 15,
+      "maxRecordings": 15,
+      "status": "active",
+      "startedAt": "2026-10-12T15:41:34.654Z"
+    },
+    "mock_1791820524294_35e6bc60": {
+      "sessionId": "mock_1791820524294_35e6bc60",
+      "uid": "user_plus_mock_session_1791820524286",
+      "plan": "plus",
+      "recordingsUsed": 5,
+      "maxRecordings": 15,
+      "status": "completed",
+      "startedAt": "2026-10-12T15:55:24.295Z",
+      "completedAt": "2026-10-12T15:55:24.310Z"
+    },
+    "mock_1791820524332_577ef88e": {
+      "sessionId": "mock_1791820524332_577ef88e",
+      "uid": "user_bounded_mock_1791820524323",
+      "plan": "plus",
+      "recordingsUsed": 15,
+      "maxRecordings": 15,
+      "status": "active",
+      "startedAt": "2026-10-12T15:55:24.332Z"
+    },
+    "mock_1791821022188_72c41474": {
+      "sessionId": "mock_1791821022188_72c41474",
+      "uid": "user_plus_mock_session_1791821022179",
+      "plan": "plus",
+      "recordingsUsed": 5,
+      "maxRecordings": 15,
+      "status": "completed",
+      "startedAt": "2026-10-12T16:03:42.189Z",
+      "completedAt": "2026-10-12T16:03:42.205Z"
+    },
+    "mock_1791821022220_898b1962": {
+      "sessionId": "mock_1791821022220_898b1962",
+      "uid": "user_bounded_mock_1791821022212",
+      "plan": "plus",
+      "recordingsUsed": 15,
+      "maxRecordings": 15,
+      "status": "active",
+      "startedAt": "2026-10-12T16:03:42.220Z"
+    },
+    "mock_1791821759512_fabea5cf": {
+      "sessionId": "mock_1791821759512_fabea5cf",
+      "uid": "user_plus_mock_session_1791821759501",
+      "plan": "plus",
+      "recordingsUsed": 5,
+      "maxRecordings": 15,
+      "status": "completed",
+      "startedAt": "2026-10-12T16:15:59.512Z",
+      "completedAt": "2026-10-12T16:15:59.533Z"
+    },
+    "mock_1791821759560_9647f63e": {
+      "sessionId": "mock_1791821759560_9647f63e",
+      "uid": "user_bounded_mock_1791821759550",
+      "plan": "plus",
+      "recordingsUsed": 15,
+      "maxRecordings": 15,
+      "status": "active",
+      "startedAt": "2026-10-12T16:15:59.560Z"
+    },
+    "mock_1791822241172_2bbe29ed": {
+      "sessionId": "mock_1791822241172_2bbe29ed",
+      "uid": "user_plus_mock_session_1791822241163",
+      "plan": "plus",
+      "recordingsUsed": 5,
+      "maxRecordings": 15,
+      "status": "completed",
+      "startedAt": "2026-10-12T16:24:01.172Z",
+      "completedAt": "2026-10-12T16:24:01.190Z"
+    },
+    "mock_1791822241206_116c2b0f": {
+      "sessionId": "mock_1791822241206_116c2b0f",
+      "uid": "user_bounded_mock_1791822241197",
+      "plan": "plus",
+      "recordingsUsed": 15,
+      "maxRecordings": 15,
+      "status": "active",
+      "startedAt": "2026-10-12T16:24:01.206Z"
+    },
+    "mock_1791822808981_8c0a3d99": {
+      "sessionId": "mock_1791822808981_8c0a3d99",
+      "uid": "user_plus_mock_session_1791822808973",
+      "plan": "plus",
+      "recordingsUsed": 5,
+      "maxRecordings": 15,
+      "status": "completed",
+      "startedAt": "2026-10-12T16:33:28.982Z",
+      "completedAt": "2026-10-12T16:33:29.000Z"
+    },
+    "mock_1791822809015_2340699b": {
+      "sessionId": "mock_1791822809015_2340699b",
+      "uid": "user_bounded_mock_1791822809007",
+      "plan": "plus",
+      "recordingsUsed": 15,
+      "maxRecordings": 15,
+      "status": "active",
+      "startedAt": "2026-10-12T16:33:29.015Z"
+    },
+    "mock_1791823555988_d38dc619": {
+      "sessionId": "mock_1791823555988_d38dc619",
+      "uid": "user_plus_mock_session_1791823555983",
+      "plan": "plus",
+      "recordingsUsed": 5,
+      "maxRecordings": 15,
+      "status": "completed",
+      "startedAt": "2026-10-12T16:45:55.988Z",
+      "completedAt": "2026-10-12T16:45:55.998Z"
+    },
+    "mock_1791823556006_3baea4e2": {
+      "sessionId": "mock_1791823556006_3baea4e2",
+      "uid": "user_bounded_mock_1791823556001",
+      "plan": "plus",
+      "recordingsUsed": 15,
+      "maxRecordings": 15,
+      "status": "active",
+      "startedAt": "2026-10-12T16:45:56.006Z"
+    },
+    "mock_1791824208895_27220934": {
+      "sessionId": "mock_1791824208895_27220934",
+      "uid": "user_plus_mock_session_1791824208890",
+      "plan": "plus",
+      "recordingsUsed": 5,
+      "maxRecordings": 15,
+      "status": "completed",
+      "startedAt": "2026-10-12T16:56:48.895Z",
+      "completedAt": "2026-10-12T16:56:48.905Z"
+    },
+    "mock_1791824208914_bf727e8e": {
+      "sessionId": "mock_1791824208914_bf727e8e",
+      "uid": "user_bounded_mock_1791824208909",
+      "plan": "plus",
+      "recordingsUsed": 15,
+      "maxRecordings": 15,
+      "status": "active",
+      "startedAt": "2026-10-12T16:56:48.914Z"
+    },
+    "mock_1791824755630_b9da3159": {
+      "sessionId": "mock_1791824755630_b9da3159",
+      "uid": "user_plus_mock_session_1791824755619",
+      "plan": "plus",
+      "recordingsUsed": 5,
+      "maxRecordings": 15,
+      "status": "completed",
+      "startedAt": "2026-10-12T17:05:55.630Z",
+      "completedAt": "2026-10-12T17:05:55.644Z"
+    },
+    "mock_1791824755656_373aa517": {
+      "sessionId": "mock_1791824755656_373aa517",
+      "uid": "user_bounded_mock_1791824755648",
+      "plan": "plus",
+      "recordingsUsed": 15,
+      "maxRecordings": 15,
+      "status": "active",
+      "startedAt": "2026-10-12T17:05:55.656Z"
+    },
+    "mock_1791825173100_3a47c257": {
+      "sessionId": "mock_1791825173100_3a47c257",
+      "uid": "user_plus_mock_session_1791825173093",
+      "plan": "plus",
+      "recordingsUsed": 5,
+      "maxRecordings": 15,
+      "status": "completed",
+      "startedAt": "2026-10-12T17:12:53.100Z",
+      "completedAt": "2026-10-12T17:12:53.111Z"
+    },
+    "mock_1791825173123_49ff0ad8": {
+      "sessionId": "mock_1791825173123_49ff0ad8",
+      "uid": "user_bounded_mock_1791825173117",
+      "plan": "plus",
+      "recordingsUsed": 15,
+      "maxRecordings": 15,
+      "status": "active",
+      "startedAt": "2026-10-12T17:12:53.123Z"
+    },
+    "mock_1791825862859_5a8ab2bc": {
+      "sessionId": "mock_1791825862859_5a8ab2bc",
+      "uid": "user_plus_mock_session_1791825862854",
+      "plan": "plus",
+      "recordingsUsed": 5,
+      "maxRecordings": 15,
+      "status": "completed",
+      "startedAt": "2026-10-12T17:24:22.859Z",
+      "completedAt": "2026-10-12T17:24:22.869Z"
+    },
+    "mock_1791825862879_9f0782f2": {
+      "sessionId": "mock_1791825862879_9f0782f2",
+      "uid": "user_bounded_mock_1791825862873",
+      "plan": "plus",
+      "recordingsUsed": 15,
+      "maxRecordings": 15,
+      "status": "active",
+      "startedAt": "2026-10-12T17:24:22.879Z"
+    },
+    "mock_1791826216054_152ee011": {
+      "sessionId": "mock_1791826216054_152ee011",
+      "uid": "user_plus_mock_session_1791826216048",
+      "plan": "plus",
+      "recordingsUsed": 5,
+      "maxRecordings": 15,
+      "status": "completed",
+      "startedAt": "2026-10-12T17:30:16.054Z",
+      "completedAt": "2026-10-12T17:30:16.065Z"
+    },
+    "mock_1791826216073_b673b5f9": {
+      "sessionId": "mock_1791826216073_b673b5f9",
+      "uid": "user_bounded_mock_1791826216069",
+      "plan": "plus",
+      "recordingsUsed": 15,
+      "maxRecordings": 15,
+      "status": "active",
+      "startedAt": "2026-10-12T17:30:16.073Z"
+    },
+    "mock_1791826568630_33417887": {
+      "sessionId": "mock_1791826568630_33417887",
+      "uid": "user_plus_mock_session_1791826568618",
+      "plan": "plus",
+      "recordingsUsed": 5,
+      "maxRecordings": 15,
+      "status": "completed",
+      "startedAt": "2026-10-12T17:36:08.630Z",
+      "completedAt": "2026-10-12T17:36:08.649Z"
+    },
+    "mock_1791826568665_b400f46c": {
+      "sessionId": "mock_1791826568665_b400f46c",
+      "uid": "user_bounded_mock_1791826568657",
+      "plan": "plus",
+      "recordingsUsed": 15,
+      "maxRecordings": 15,
+      "status": "active",
+      "startedAt": "2026-10-12T17:36:08.665Z"
+    },
+    "mock_1791827861719_53873e21": {
+      "sessionId": "mock_1791827861719_53873e21",
+      "uid": "user_plus_mock_session_1791827861708",
+      "plan": "plus",
+      "recordingsUsed": 5,
+      "maxRecordings": 15,
+      "status": "completed",
+      "startedAt": "2026-10-12T17:57:41.720Z",
+      "completedAt": "2026-10-12T17:57:41.741Z"
+    },
+    "mock_1791827861757_2ad80280": {
+      "sessionId": "mock_1791827861757_2ad80280",
+      "uid": "user_bounded_mock_1791827861748",
+      "plan": "plus",
+      "recordingsUsed": 15,
+      "maxRecordings": 15,
+      "status": "active",
+      "startedAt": "2026-10-12T17:57:41.757Z"
+    },
+    "mock_1791828350229_baf8a244": {
+      "sessionId": "mock_1791828350229_baf8a244",
+      "uid": "user_plus_mock_session_1791828350219",
+      "plan": "plus",
+      "recordingsUsed": 5,
+      "maxRecordings": 15,
+      "status": "completed",
+      "startedAt": "2026-10-12T18:05:50.230Z",
+      "completedAt": "2026-10-12T18:05:50.249Z"
+    },
+    "mock_1791828350269_1b1976a1": {
+      "sessionId": "mock_1791828350269_1b1976a1",
+      "uid": "user_bounded_mock_1791828350256",
+      "plan": "plus",
+      "recordingsUsed": 15,
+      "maxRecordings": 15,
+      "status": "active",
+      "startedAt": "2026-10-12T18:05:50.269Z"
+    },
+    "mock_1791829026085_bdd051fd": {
+      "sessionId": "mock_1791829026085_bdd051fd",
+      "uid": "user_plus_mock_session_1791829026076",
+      "plan": "plus",
+      "recordingsUsed": 5,
+      "maxRecordings": 15,
+      "status": "completed",
+      "startedAt": "2026-10-12T18:17:06.086Z",
+      "completedAt": "2026-10-12T18:17:06.106Z"
+    },
+    "mock_1791829026124_fac24bd9": {
+      "sessionId": "mock_1791829026124_fac24bd9",
+      "uid": "user_bounded_mock_1791829026113",
+      "plan": "plus",
+      "recordingsUsed": 15,
+      "maxRecordings": 15,
+      "status": "active",
+      "startedAt": "2026-10-12T18:17:06.124Z"
+    },
+    "mock_1791829418281_6cadfa71": {
+      "sessionId": "mock_1791829418281_6cadfa71",
+      "uid": "user_plus_mock_session_1791829418270",
+      "plan": "plus",
+      "recordingsUsed": 5,
+      "maxRecordings": 15,
+      "status": "completed",
+      "startedAt": "2026-10-12T18:23:38.281Z",
+      "completedAt": "2026-10-12T18:23:38.301Z"
+    },
+    "mock_1791829418320_e3a8268f": {
+      "sessionId": "mock_1791829418320_e3a8268f",
+      "uid": "user_bounded_mock_1791829418308",
+      "plan": "plus",
+      "recordingsUsed": 15,
+      "maxRecordings": 15,
+      "status": "active",
+      "startedAt": "2026-10-12T18:23:38.320Z"
+    },
+    "mock_1791831332500_260bec0d": {
+      "sessionId": "mock_1791831332500_260bec0d",
+      "uid": "user_plus_mock_session_1791831332491",
+      "plan": "plus",
+      "recordingsUsed": 5,
+      "maxRecordings": 15,
+      "status": "completed",
+      "startedAt": "2026-10-12T18:55:32.501Z",
+      "completedAt": "2026-10-12T18:55:32.526Z"
+    },
+    "mock_1791831332545_1a1c01b8": {
+      "sessionId": "mock_1791831332545_1a1c01b8",
+      "uid": "user_bounded_mock_1791831332534",
+      "plan": "plus",
+      "recordingsUsed": 15,
+      "maxRecordings": 15,
+      "status": "active",
+      "startedAt": "2026-10-12T18:55:32.545Z"
+    },
+    "mock_1791834119676_5a38eba9": {
+      "sessionId": "mock_1791834119676_5a38eba9",
+      "uid": "user_plus_mock_session_1791834119670",
+      "plan": "plus",
+      "recordingsUsed": 5,
+      "maxRecordings": 15,
+      "status": "completed",
+      "startedAt": "2026-10-12T19:41:59.677Z",
+      "completedAt": "2026-10-12T19:41:59.693Z"
+    },
+    "mock_1791834119704_03f5e92a": {
+      "sessionId": "mock_1791834119704_03f5e92a",
+      "uid": "user_bounded_mock_1791834119697",
+      "plan": "plus",
+      "recordingsUsed": 15,
+      "maxRecordings": 15,
+      "status": "active",
+      "startedAt": "2026-10-12T19:41:59.704Z"
+    },
+    "mock_1791837263323_b486f0b0": {
+      "sessionId": "mock_1791837263323_b486f0b0",
+      "uid": "user_plus_mock_session_1791837263318",
+      "plan": "plus",
+      "recordingsUsed": 5,
+      "maxRecordings": 15,
+      "status": "completed",
+      "startedAt": "2026-10-12T20:34:23.324Z",
+      "completedAt": "2026-10-12T20:34:23.337Z"
+    },
+    "mock_1791837263350_7300ef71": {
+      "sessionId": "mock_1791837263350_7300ef71",
+      "uid": "user_bounded_mock_1791837263342",
+      "plan": "plus",
+      "recordingsUsed": 15,
+      "maxRecordings": 15,
+      "status": "active",
+      "startedAt": "2026-10-12T20:34:23.350Z"
+    },
+    "mock_1791837904619_cbc893ef": {
+      "sessionId": "mock_1791837904619_cbc893ef",
+      "uid": "user_plus_mock_session_1791837904613",
+      "plan": "plus",
+      "recordingsUsed": 5,
+      "maxRecordings": 15,
+      "status": "completed",
+      "startedAt": "2026-10-12T20:45:04.619Z",
+      "completedAt": "2026-10-12T20:45:04.632Z"
+    },
+    "mock_1791837904643_eb6d20c6": {
+      "sessionId": "mock_1791837904643_eb6d20c6",
+      "uid": "user_bounded_mock_1791837904636",
+      "plan": "plus",
+      "recordingsUsed": 15,
+      "maxRecordings": 15,
+      "status": "active",
+      "startedAt": "2026-10-12T20:45:04.643Z"
+    },
+    "mock_1791837953257_84d03824": {
+      "sessionId": "mock_1791837953257_84d03824",
+      "uid": "user_plus_mock_session_1791837953250",
+      "plan": "plus",
+      "recordingsUsed": 5,
+      "maxRecordings": 15,
+      "status": "completed",
+      "startedAt": "2026-10-12T20:45:53.258Z",
+      "completedAt": "2026-10-12T20:45:53.269Z"
+    },
+    "mock_1791837953279_3323add4": {
+      "sessionId": "mock_1791837953279_3323add4",
+      "uid": "user_bounded_mock_1791837953274",
+      "plan": "plus",
+      "recordingsUsed": 15,
+      "maxRecordings": 15,
+      "status": "active",
+      "startedAt": "2026-10-12T20:45:53.279Z"
+    },
+    "mock_1791877865101_31baba92": {
+      "sessionId": "mock_1791877865101_31baba92",
+      "uid": "user_plus_mock_session_1791877865096",
+      "plan": "plus",
+      "recordingsUsed": 5,
+      "maxRecordings": 15,
+      "status": "completed",
+      "startedAt": "2026-10-13T07:51:05.101Z",
+      "completedAt": "2026-10-13T07:51:05.112Z"
+    },
+    "mock_1791877865120_078fca31": {
+      "sessionId": "mock_1791877865120_078fca31",
+      "uid": "user_bounded_mock_1791877865115",
+      "plan": "plus",
+      "recordingsUsed": 15,
+      "maxRecordings": 15,
+      "status": "active",
+      "startedAt": "2026-10-13T07:51:05.120Z"
+    },
+    "mock_1791878557220_5d3e16cc": {
+      "sessionId": "mock_1791878557220_5d3e16cc",
+      "uid": "user_plus_mock_session_1791878557215",
+      "plan": "plus",
+      "recordingsUsed": 5,
+      "maxRecordings": 15,
+      "status": "completed",
+      "startedAt": "2026-10-13T08:02:37.220Z",
+      "completedAt": "2026-10-13T08:02:37.231Z"
+    },
+    "mock_1791878557242_584b85a8": {
+      "sessionId": "mock_1791878557242_584b85a8",
+      "uid": "user_bounded_mock_1791878557235",
+      "plan": "plus",
+      "recordingsUsed": 15,
+      "maxRecordings": 15,
+      "status": "active",
+      "startedAt": "2026-10-13T08:02:37.242Z"
+    },
+    "mock_1791879260066_45508d74": {
+      "sessionId": "mock_1791879260066_45508d74",
+      "uid": "user_plus_mock_session_1791879260062",
+      "plan": "plus",
+      "recordingsUsed": 5,
+      "maxRecordings": 15,
+      "status": "completed",
+      "startedAt": "2026-10-13T08:14:20.067Z",
+      "completedAt": "2026-10-13T08:14:20.077Z"
+    },
+    "mock_1791879260086_e4e8f568": {
+      "sessionId": "mock_1791879260086_e4e8f568",
+      "uid": "user_bounded_mock_1791879260081",
+      "plan": "plus",
+      "recordingsUsed": 15,
+      "maxRecordings": 15,
+      "status": "active",
+      "startedAt": "2026-10-13T08:14:20.086Z"
+    },
+    "mock_1791879809416_084827b2": {
+      "sessionId": "mock_1791879809416_084827b2",
+      "uid": "user_plus_mock_session_1791879809411",
+      "plan": "plus",
+      "recordingsUsed": 5,
+      "maxRecordings": 15,
+      "status": "completed",
+      "startedAt": "2026-10-13T08:23:29.416Z",
+      "completedAt": "2026-10-13T08:23:29.427Z"
+    },
+    "mock_1791879809435_f1beb42a": {
+      "sessionId": "mock_1791879809435_f1beb42a",
+      "uid": "user_bounded_mock_1791879809430",
+      "plan": "plus",
+      "recordingsUsed": 15,
+      "maxRecordings": 15,
+      "status": "active",
+      "startedAt": "2026-10-13T08:23:29.435Z"
+    },
+    "mock_1791881389387_393fbc01": {
+      "sessionId": "mock_1791881389387_393fbc01",
+      "uid": "user_plus_mock_session_1791881389381",
+      "plan": "plus",
+      "recordingsUsed": 5,
+      "maxRecordings": 15,
+      "status": "completed",
+      "startedAt": "2026-10-13T08:49:49.388Z",
+      "completedAt": "2026-10-13T08:49:49.399Z"
+    },
+    "mock_1791881389411_6416b017": {
+      "sessionId": "mock_1791881389411_6416b017",
+      "uid": "user_bounded_mock_1791881389404",
+      "plan": "plus",
+      "recordingsUsed": 15,
+      "maxRecordings": 15,
+      "status": "active",
+      "startedAt": "2026-10-13T08:49:49.411Z"
+    },
+    "mock_1791884724533_d046d9f7": {
+      "sessionId": "mock_1791884724533_d046d9f7",
+      "uid": "user_plus_mock_session_1791884724520",
+      "plan": "plus",
+      "recordingsUsed": 5,
+      "maxRecordings": 15,
+      "status": "completed",
+      "startedAt": "2026-10-13T09:45:24.533Z",
+      "completedAt": "2026-10-13T09:45:24.558Z"
+    },
+    "mock_1791884724577_6b4e8d74": {
+      "sessionId": "mock_1791884724577_6b4e8d74",
+      "uid": "user_bounded_mock_1791884724565",
+      "plan": "plus",
+      "recordingsUsed": 15,
+      "maxRecordings": 15,
+      "status": "active",
+      "startedAt": "2026-10-13T09:45:24.577Z"
+    },
+    "mock_1791884943865_fff48101": {
+      "sessionId": "mock_1791884943865_fff48101",
+      "uid": "user_plus_mock_session_1791884943847",
+      "plan": "plus",
+      "recordingsUsed": 5,
+      "maxRecordings": 15,
+      "status": "completed",
+      "startedAt": "2026-10-13T09:49:03.866Z",
+      "completedAt": "2026-10-13T09:49:03.908Z"
+    },
+    "mock_1791884943945_0ec8f168": {
+      "sessionId": "mock_1791884943945_0ec8f168",
+      "uid": "user_bounded_mock_1791884943922",
+      "plan": "plus",
+      "recordingsUsed": 15,
+      "maxRecordings": 15,
+      "status": "active",
+      "startedAt": "2026-10-13T09:49:03.945Z"
+    },
+    "mock_1791894173448_915aa0ba": {
+      "sessionId": "mock_1791894173448_915aa0ba",
+      "uid": "user_plus_mock_session_1791894173438",
+      "plan": "plus",
+      "recordingsUsed": 5,
+      "maxRecordings": 15,
+      "status": "completed",
+      "startedAt": "2026-10-13T12:22:53.449Z",
+      "completedAt": "2026-10-13T12:22:53.470Z"
+    },
+    "mock_1791894173486_b0715748": {
+      "sessionId": "mock_1791894173486_b0715748",
+      "uid": "user_bounded_mock_1791894173477",
+      "plan": "plus",
+      "recordingsUsed": 15,
+      "maxRecordings": 15,
+      "status": "active",
+      "startedAt": "2026-10-13T12:22:53.486Z"
     }
   }
 }

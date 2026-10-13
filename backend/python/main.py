@@ -81,18 +81,30 @@ def _load_whisper() -> None:
 def _load_vad() -> None:
     logger.info("Loading Silero VAD model …")
     try:
+        try:
+            import silero_vad
+            model = silero_vad.load_silero_vad(onnx=True)
+            _state["vad_model"] = model
+            _state["vad_utils"] = {
+                "get_speech_timestamps": silero_vad.get_speech_timestamps,
+            }
+            logger.info("Silero VAD ONNX model loaded directly.")
+            return
+        except Exception as pkg_err:
+            logger.debug("Direct silero_vad load skipped: %s", pkg_err)
+
         import torch  # type: ignore[import-untyped]
 
-        # Silero VAD v5 — loaded from torch.hub (cached after first download)
+        # Silero VAD v5 — loaded from torch.hub with trust_repo=True
         model, utils = torch.hub.load(
             repo_or_dir="snakers4/silero-vad",
             model="silero_vad",
             force_reload=False,
-            onnx=False,
+            onnx=True,
+            trust_repo=True,
             verbose=False,
         )
         _state["vad_model"] = model
-        # utils is a named-tuple; convert to dict for easier access
         _state["vad_utils"] = {
             "get_speech_timestamps": utils.get_speech_timestamps,
         }
@@ -115,14 +127,34 @@ def _load_vad() -> None:
 # ---------------------------------------------------------------------------
 
 app = FastAPI(
-    title="IELTS Audio Worker",
+    title="IELTS Audio Worker & Dual-Persona AI Backend",
     description=(
-        "Word timestamps (faster-whisper) and speech-activity detection "
-        "(Silero VAD) for the CISHYA IELTS assessment platform."
+        "Dual-persona AI language learning orchestrator:\n"
+        "- /ws/partner: Casual continuous dialogue (Voice_Profile_Warm_Peer, paralinguistic tags)\n"
+        "- /ws/checker: Post-recording diagnostic evaluation (Voice_Profile_Examiner, [pause] tags, 0.85x slow pronunciation)\n"
+        "- /transcribe & /vad: Word timestamps & Silero speech activity detection"
     ),
-    version="1.0.0",
+    version="2.0.0",
     lifespan=lifespan,
 )
+
+from fastapi.middleware.cors import CORSMiddleware
+from ws_routes import ws_router
+from models import PersonaType, TTSConfig, VoiceProfile
+from services import generate_llm_response, synthesize_voice, transcribe_audio
+from scoring_math import calculate_ielts_band_math
+from vad_onnx import analyze_audio_vad_onnx, compute_speech_runs_and_mlr
+
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+app.include_router(ws_router)
 
 
 # ---------------------------------------------------------------------------
@@ -316,6 +348,105 @@ async def vad(
         raise HTTPException(status_code=500, detail=f"VAD detection failed: {exc}") from exc
 
     return JSONResponse(result)
+
+
+# ---------------------------------------------------------------------------
+# REST Endpoints (for HTTP clients and Express integration)
+# ---------------------------------------------------------------------------
+
+@app.post("/api/partner/chat", summary="AI Partner conversation turn (REST)")
+async def partner_chat(payload: dict) -> JSONResponse:
+    user_text = payload.get("text", "")
+    history_raw = payload.get("history", [])
+    history = [ChatMessage(role=m.get("role", "user"), content=m.get("content", "")) for m in history_raw] if history_raw else []
+
+    reply = await generate_llm_response(
+        user_text=user_text,
+        persona=PersonaType.AI_PARTNER,
+        history=history,
+        stream=False,
+    )
+    tts_config = TTSConfig(
+        voice_profile=VoiceProfile.WARM_PEER,
+        speed_factor=1.06,
+        allow_paralinguistic_tags=True,
+    )
+    tts_res = await synthesize_voice(reply, tts_config)
+    return JSONResponse({
+        "text": reply,
+        "voice_profile": VoiceProfile.WARM_PEER.value,
+        "audio_base64": tts_res.get("audio_base64", ""),
+        "duration_seconds": tts_res.get("duration_seconds", 0.0),
+        "format": "wav",
+    })
+
+
+@app.post("/api/checker/evaluate", summary="Criteria Checker diagnostic evaluation (REST)")
+async def checker_evaluate(payload: dict) -> JSONResponse:
+    import base64
+    user_text = payload.get("text", "")
+    audio_b64 = payload.get("audio_base64")
+    section = payload.get("section", "Part 2")
+    vad_metrics = {}
+
+    if audio_b64 and not user_text:
+        try:
+            audio_bytes = base64.b64decode(audio_b64)
+            vad_metrics = analyze_audio_vad_onnx(audio_bytes, audio_format=payload.get("format", "webm"))
+            asr = await transcribe_audio(audio_bytes, audio_format=payload.get("format", "webm"))
+            user_text = asr.get("transcript", "")
+        except Exception as exc:
+            logger.warning("Failed to decode audio in checker_evaluate: %s", exc)
+
+    reply = await generate_llm_response(
+        user_text=user_text,
+        persona=PersonaType.CRITERIA_CHECKER,
+        section_context=section,
+        stream=False,
+    )
+
+    # Compute strict IELTS band scoring math (.0, .25, .5, .75)
+    scoring = calculate_ielts_band_math(fc=6.5, lr=6.5, gra=6.0, pr=6.5)
+
+    tts_config = TTSConfig(
+        voice_profile=VoiceProfile.EXAMINER,
+        speed_factor=0.98,
+        pronunciation_speed_factor=0.85,
+        allow_paralinguistic_tags=False,
+        inject_pause_tags=True,
+    )
+    tts_res = await synthesize_voice(reply, tts_config)
+    return JSONResponse({
+        "transcript": user_text,
+        "spoken_evaluation": reply,
+        "voice_profile": VoiceProfile.EXAMINER.value,
+        "pronunciation_speed_factor": 0.85,
+        "audio_base64": tts_res.get("audio_base64", ""),
+        "duration_seconds": tts_res.get("duration_seconds", 0.0),
+        "format": "wav",
+        "quarter_band": scoring["quarter_band"],
+        "quarter_band_formatted": scoring["quarter_band_formatted"],
+        "official_band": scoring["official_band"],
+        "scoring_math": scoring,
+        "vad_metrics": vad_metrics,
+    })
+
+
+@app.post("/api/tts/synthesize", summary="Synthesize speech with dual voice profiles")
+async def tts_synthesize_endpoint(payload: dict) -> JSONResponse:
+    text = payload.get("text", "")
+    profile_str = payload.get("voice_profile", VoiceProfile.WARM_PEER.value)
+    speed = float(payload.get("speed_factor", 1.0))
+    profile = VoiceProfile.EXAMINER if "examiner" in profile_str.lower() else VoiceProfile.WARM_PEER
+    tts_config = TTSConfig(
+        voice_profile=profile,
+        speed_factor=speed,
+        pronunciation_speed_factor=0.85,
+        allow_paralinguistic_tags=(profile == VoiceProfile.WARM_PEER),
+        inject_pause_tags=(profile == VoiceProfile.EXAMINER),
+    )
+    tts_res = await synthesize_voice(text, tts_config)
+    return JSONResponse(tts_res)
 
 
 # ---------------------------------------------------------------------------

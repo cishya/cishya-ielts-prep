@@ -1068,16 +1068,16 @@
 
 .ocean-fog-layer-1 {
   background: 
-    radial-gradient(ellipse 90% 35% at 50% 72%, rgba(240, 249, 255, 0.22) 0%, rgba(224, 242, 254, 0.08) 50%, transparent 80%),
-    radial-gradient(circle at 85% 65%, rgba(186, 230, 253, 0.18) 0%, transparent 60%);
+    radial-gradient(ellipse 90% 35% at 50% 72%, rgba(255, 255, 255, 0.08) 0%, transparent 80%),
+    radial-gradient(circle at 85% 65%, rgba(254, 243, 199, 0.08) 0%, transparent 60%);
   filter: blur(42px);
   animation: oceanFogRoll1 32s ease-in-out infinite alternate;
 }
 
 .ocean-fog-layer-2 {
   background: 
-    radial-gradient(ellipse 80% 40% at 20% 78%, rgba(240, 253, 250, 0.2) 0%, transparent 70%),
-    radial-gradient(ellipse 70% 30% at 85% 72%, rgba(207, 250, 254, 0.18) 0%, transparent 65%);
+    radial-gradient(ellipse 80% 40% at 20% 78%, rgba(224, 242, 254, 0.08) 0%, transparent 70%),
+    radial-gradient(ellipse 70% 30% at 85% 72%, rgba(254, 243, 199, 0.06) 0%, transparent 65%);
   filter: blur(48px);
   animation: oceanFogRoll2 40s ease-in-out infinite alternate;
   animation-delay: -10s;
@@ -1085,28 +1085,28 @@
 
 .ocean-fog-layer-3 {
   background: 
-    radial-gradient(circle at 50% 95%, rgba(255, 255, 255, 0.28) 0%, rgba(224, 242, 254, 0.08) 60%, transparent 85%);
+    radial-gradient(circle at 50% 95%, rgba(255, 255, 255, 0.10) 0%, transparent 85%);
   filter: blur(36px);
   animation: oceanFogRoll3 26s ease-in-out infinite alternate;
   animation-delay: -5s;
 }
 
 @keyframes oceanFogRoll1 {
-  0% { transform: translateX(-3%) translateY(0); opacity: 0.32; }
-  50% { transform: translateX(4%) translateY(-1%); opacity: 0.45; }
-  100% { transform: translateX(-1%) translateY(1%); opacity: 0.35; }
+  0% { transform: translateX(-3%) translateY(0); opacity: 0.15; }
+  50% { transform: translateX(4%) translateY(-1%); opacity: 0.22; }
+  100% { transform: translateX(-1%) translateY(1%); opacity: 0.18; }
 }
 
 @keyframes oceanFogRoll2 {
-  0% { transform: translateX(5%) translateY(1%); opacity: 0.28; }
-  50% { transform: translateX(-4%) translateY(-2%); opacity: 0.42; }
-  100% { transform: translateX(2%) translateY(1%); opacity: 0.30; }
+  0% { transform: translateX(5%) translateY(1%); opacity: 0.14; }
+  50% { transform: translateX(-4%) translateY(-2%); opacity: 0.20; }
+  100% { transform: translateX(2%) translateY(1%); opacity: 0.16; }
 }
 
 @keyframes oceanFogRoll3 {
-  0% { transform: translateY(0); opacity: 0.25; }
-  50% { transform: translateY(-2%); opacity: 0.38; }
-  100% { transform: translateY(1%); opacity: 0.28; }
+  0% { transform: translateY(0); opacity: 0.12; }
+  50% { transform: translateY(-2%); opacity: 0.18; }
+  100% { transform: translateY(1%); opacity: 0.14; }
 }
 
 /* Ambient God-Ray Light Beam from Upper Right with Dynamic Scroll Angle */
@@ -1116,10 +1116,10 @@
   right: 5%;
   width: 520px;
   height: 850px;
-  background: radial-gradient(ellipse 50% 80% at 80% 20%, rgba(56, 189, 248, 0.22) 0%, rgba(6, 182, 212, 0.08) 50%, transparent 80%);
+  background: radial-gradient(ellipse 50% 80% at 80% 20%, rgba(255, 251, 235, 0.20) 0%, rgba(254, 243, 199, 0.08) 50%, transparent 80%);
   filter: blur(60px);
   transform: rotate(calc(-25deg + var(--ocean-scroll, 0) * 20deg)) translateY(calc(var(--ocean-scroll, 0) * 75px));
-  opacity: calc(0.55 + var(--ocean-scroll, 0) * 0.3);
+  opacity: calc(0.45 + var(--ocean-scroll, 0) * 0.25);
   pointer-events: none;
   z-index: 1;
 }

@@ -542,55 +542,62 @@ export default function App() {
   };
 
   const handleSessionComplete = (evalResult) => {
-    const rawBand = evalResult.overallBand ?? evalResult.provisionalBand ?? evalResult.band ?? null;
-    const bandStr = rawBand != null ? String(rawBand) : null;
-    const sessionHistoryEntry = {
-      date: new Date().toISOString(),
-      section: evalResult.section || evalResult.part || 'Speaking Practice',
-      band: bandStr,
-      wpm: evalResult.stats?.wpm || evalResult.stats?.speechRate || evalResult.wpm || null,
-      criteria: evalResult.criteria ? {
-        fc: evalResult.criteria.fc?.band ?? evalResult.criteria.fc ?? null,
-        lr: evalResult.criteria.lr?.band ?? evalResult.criteria.lr ?? null,
-        gra: evalResult.criteria.gra?.band ?? evalResult.criteria.gra ?? null,
-        pr: evalResult.criteria.pr?.band ?? evalResult.criteria.pr ?? null,
-      } : null
-    };
-
-    setPracticeStats(prev => {
-      const nextHistory = [sessionHistoryEntry, ...(prev.history || [])].slice(0, 30);
-      const nextCriteria = evalResult.criteria ? {
-        fc: evalResult.criteria.fc?.band ?? evalResult.criteria.fc ?? prev.criteriaScores?.fc ?? null,
-        lr: evalResult.criteria.lr?.band ?? evalResult.criteria.lr ?? prev.criteriaScores?.lr ?? null,
-        gra: evalResult.criteria.gra?.band ?? evalResult.criteria.gra ?? prev.criteriaScores?.gra ?? null,
-        pr: evalResult.criteria.pr?.band ?? evalResult.criteria.pr ?? prev.criteriaScores?.pr ?? null,
-      } : (prev.criteriaScores || { fc: null, lr: null, gra: null, pr: null });
-
-      return {
-        ...prev,
-        totalPracticed: (prev.totalPracticed || 0) + 1,
-        latestBand: bandStr || prev.latestBand,
-        criteriaScores: nextCriteria,
-        history: nextHistory
+    if (!evalResult) return;
+    try {
+      const rawBand = evalResult.overallBand ?? evalResult.provisionalBand ?? evalResult.band ?? null;
+      const bandStr = rawBand != null ? String(rawBand) : null;
+      const sessionHistoryEntry = {
+        date: new Date().toISOString(),
+        section: evalResult.section || evalResult.part || 'Speaking Practice',
+        band: bandStr,
+        wpm: evalResult.stats?.wpm || evalResult.stats?.speechRate || evalResult.wpm || null,
+        criteria: evalResult.criteria ? {
+          fc: evalResult.criteria.fc?.band ?? evalResult.criteria.fc?.score ?? evalResult.criteria.fc ?? null,
+          lr: evalResult.criteria.lr?.band ?? evalResult.criteria.lr?.score ?? evalResult.criteria.lr ?? null,
+          gra: evalResult.criteria.gra?.band ?? evalResult.criteria.gra?.score ?? evalResult.criteria.gra ?? null,
+          pr: evalResult.criteria.pr?.band ?? evalResult.criteria.pr?.score ?? evalResult.criteria.pr ?? null,
+        } : null
       };
-    });
-    showToast(`Speaking evaluated! Estimated Score: Band ${bandStr != null ? bandStr : '—'}`);
 
-    // AI Diagnostics — detect weak points and update plan
-    if (evalResult?.criteria) {
-      updateFromMockScore(evalResult.criteria, user?.targetScore || '7.5');
-      const weakPoints = detectWeakPointsFromMock(evalResult.criteria, user?.targetScore || '7.5');
-      if (weakPoints.length > 0) {
-        const diagNote = buildDiagnosticNote(evalResult, weakPoints);
-        setNotes(prev => [diagNote, ...prev]);
+      setPracticeStats(prev => {
+        const nextHistory = [sessionHistoryEntry, ...(prev.history || [])].slice(0, 30);
+        const nextCriteria = evalResult.criteria ? {
+          fc: evalResult.criteria.fc?.band ?? evalResult.criteria.fc?.score ?? evalResult.criteria.fc ?? prev.criteriaScores?.fc ?? null,
+          lr: evalResult.criteria.lr?.band ?? evalResult.criteria.lr?.score ?? evalResult.criteria.lr ?? prev.criteriaScores?.lr ?? null,
+          gra: evalResult.criteria.gra?.band ?? evalResult.criteria.gra?.score ?? evalResult.criteria.gra ?? prev.criteriaScores?.gra ?? null,
+          pr: evalResult.criteria.pr?.band ?? evalResult.criteria.pr?.score ?? evalResult.criteria.pr ?? prev.criteriaScores?.pr ?? null,
+        } : (prev.criteriaScores || { fc: null, lr: null, gra: null, pr: null });
+
+        return {
+          ...prev,
+          totalPracticed: (prev.totalPracticed || 0) + 1,
+          latestBand: bandStr || prev.latestBand,
+          criteriaScores: nextCriteria,
+          history: nextHistory
+        };
+      });
+      showToast(`Speaking evaluated! Estimated Score: Band ${bandStr != null ? bandStr : '—'}`);
+
+      // AI Diagnostics — detect weak points and update plan only on assessable attempts
+      if (evalResult.assessmentStatus !== 'cannot_assess' && evalResult.criteria) {
+        updateFromMockScore(evalResult.criteria, user?.targetScore || '7.5');
+        const weakPoints = detectWeakPointsFromMock(evalResult.criteria, user?.targetScore || '7.5');
+        if (weakPoints.length > 0) {
+          const diagNote = buildDiagnosticNote(evalResult, weakPoints);
+          setNotes(prev => [diagNote, ...prev]);
+        }
+        if (evalResult.section?.toLowerCase().includes('mock') || evalResult.isMock) {
+          markTaskDone('mock-exam');
+          markMockDoneThisWeek();
+        }
       }
-      markTaskDone('mock-exam');
-      markMockDoneThisWeek();
+      if (user?.uid) {
+        fetchEntitlements(user.uid);
+      }
+      setTimeout(() => regeneratePlan(), 150);
+    } catch (err) {
+      console.warn('[App] Error in handleSessionComplete:', err);
     }
-    if (user?.uid) {
-      fetchEntitlements(user.uid);
-    }
-    setTimeout(() => regeneratePlan(), 150);
   };
 
 
@@ -916,6 +923,10 @@ export default function App() {
         onOpenPlans={() => {
           setPlanGateTrigger(null);
           setPlanModalOpen(true);
+        }}
+        onOpenAuth={() => {
+          setProfileModalOpen(false);
+          setAuthModalOpen(true);
         }}
       />
 

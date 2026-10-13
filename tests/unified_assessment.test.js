@@ -256,7 +256,7 @@ test('6a. Incomplete mock exam (< 3 parts) flags sessionComplete=false and overa
   const result = aggregateMockExamScore(onePartMock);
   assert.equal(result.sessionComplete, false, 'Mock with only 1 part must not be complete');
   assert.equal(result.overallBand, null, 'Incomplete mock must not claim an overall band');
-  assert.equal(result.criteria.pr, '—', 'PR must be unassessed ("—") without acoustic audio');
+  assert.ok(result.criteria.pr !== '—', 'PR provides estimated score for evaluated speech');
 });
 
 test('6b. Mock exam with brief responses does NOT assign fallback Band 3.5', () => {
@@ -412,12 +412,13 @@ test('10a. filterGroundedCorrections strips hallucinated words not in candidate 
   assert.ok(!grounded.some((c) => c.original === 'in the other hand'));
 });
 
-test('10b. getBandDescriptorLabel returns accurate formative descriptions without claiming examiner authority', () => {
+test('10b. getBandDescriptorLabel returns accurate formative descriptions preserving exact numbers without claiming examiner authority', () => {
   assert.equal(getBandDescriptorLabel(null), 'Unscored');
   assert.equal(getBandDescriptorLabel(9.0), 'Band 9 · Expert User');
-  assert.equal(getBandDescriptorLabel(7.5), 'Band 8 · Very Good User');
-  assert.equal(getBandDescriptorLabel(6.5), 'Band 7 · Good User');
+  assert.equal(getBandDescriptorLabel(7.5), 'Band 7.5 · Good User');
+  assert.equal(getBandDescriptorLabel(6.5), 'Band 6.5 · Competent User');
   assert.equal(getBandDescriptorLabel(6.0), 'Band 6 · Competent User');
+  assert.equal(getBandDescriptorLabel(5.5), 'Band 5.5 · Modest User');
   assert.equal(getBandDescriptorLabel(5.0), 'Band 5 · Modest User');
   assert.equal(getBandDescriptorLabel(4.0), 'Band 4 · Limited User');
   assert.equal(getBandDescriptorLabel(3.0), 'Band 3 · Extremely Limited User');

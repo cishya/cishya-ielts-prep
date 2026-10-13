@@ -30,53 +30,37 @@ import ChatGptVoiceOrb from './ChatGptVoiceOrb';
 import AiPartnerTrackingIcon from './AiPartnerTrackingIcon';
 import { analyzeIELTSSpeech } from '../utils/ieltsFeedbackEngine';
 import { createUnifiedAssessment } from '../utils/assessmentContract';
+import { fetchNeuralVoiceAudio } from '../utils/examinerVoiceEngine';
 import { getAuthIdToken } from '../firebase';
 
-const CONVERSATION_TOPICS = [
-  {
-    id: 'ai_daily_life',
-    title: 'Modern Habits, Productivity & Work-Life Balance',
-    opening: "Hello! I'm your IELTS AI Speaking Partner. Let's have an open speaking session. To kick things off, how do you usually balance demanding work or study commitments with personal downtime?",
-    followUps: [
-      "That's interesting. Do you believe contemporary society places too much pressure on individuals to remain constantly productive?",
-      "In what ways have digital devices and smartphones altered the way people unwind during their leisure hours?",
-      "Looking ahead, do you anticipate work structures becoming more flexible, or will people struggle even more with burnout?"
-    ]
-  },
-  {
-    id: 'ai_travel_places',
-    title: 'Urban Living, Travel & Changing Communities',
-    opening: "Welcome to our speaking session! I'm glad to practice with you. Let's talk about living spaces. Would you say your neighborhood has undergone notable transformations over the past few years?",
-    followUps: [
-      "How do those changes affect the sense of community among longtime residents?",
-      "Some people advocate that living in vibrant metropolitan centers offers far greater opportunities than rural towns. What is your perspective on this?",
-      "If you could relocate to any city in the world to immerse yourself in a completely different lifestyle, where would you choose and why?"
-    ]
-  },
-  {
-    id: 'ai_technology_society',
-    title: 'Artificial Intelligence, Innovation & The Future',
-    opening: "Hi there! I'm thrilled to pair up with you for speaking practice today. Let's delve into technology: how reliant are people around you on automated tools and AI in their everyday routines?",
-    followUps: [
-      "Some critics argue that heavy automation diminishes our capacity for critical thinking. To what extent do you agree or disagree?",
-      "What skills do you think young people ought to cultivate so they remain indispensable in the automated workplace?",
-      "Do you reckon technological breakthroughs inherently lead to higher happiness, or can they exacerbate social disconnection?"
-    ]
-  },
-  {
-    id: 'ai_environmental_shift',
-    title: 'Environment, Consumerism & Sustainable Choices',
-    opening: "Great to have you here! Let's explore environmental awareness. In your observation, are everyday consumers genuinely altering their shopping habits to protect the environment?",
-    followUps: [
-      "Do you feel the burden of climate preservation rests primarily on individual lifestyle changes, or is state regulation far more pivotal?",
-      "Why do you think eco-friendly alternatives often remain considerably more expensive than conventional mass-produced goods?",
-      "What realistic step could cities implement tomorrow to make sustainable living effortless for regular citizens?"
-    ]
-  }
-];
+const CASUAL_TOPIC_EN = {
+  id: 'ai_casual_talk_en',
+  title: 'Casual Conversation',
+  opening: "Hey there! Great to chat with you today. How's everything going with you, and what have you been up to lately?",
+  followUps: [
+    "That sounds interesting! How do you usually like to spend your free time or relax?",
+    "I hear you! Have you watched any good movies or picked up any fun hobbies recently?",
+    "By the way, do you prefer staying in and relaxing, or heading out to explore new places?",
+    "That's really neat! What's something exciting you're looking forward to this week?"
+  ]
+};
+
+const CASUAL_TOPIC_UZ = {
+  id: 'ai_casual_talk_uz',
+  title: 'Erkin Suhbat',
+  opening: "Assalomu alaykum! Bugun siz bilan suhbatlashayotganimdan juda xursandman. Ishlar, kayfiyatlar qalay? Bugungi kuningiz qanday o‘tyapti?",
+  followUps: [
+    "Juda ajoyib! Bo‘sh vaqtingizda yoki dam olish kunlarida asosan nimalar bilan shug‘ullanishni yoqtirasiz?",
+    "Tushunarli! Yaqin orada biror qiziqarli film ko‘rdingizmi yoki yangi mashg‘ulot boshladingizmi?",
+    "Aytgancha, uyda tinchgina hordiq chiqarish ma'qulmi yoki yangi joylarga borib aylanishmi?",
+    "Haqiqatan ham qiziq! Shu kunlarda sizni ko‘proq nima quvontiryapti yoki qanday rejalaringiz bor?"
+  ]
+};
 
 export default function AIPracticePartnerModal({ isOpen, onClose, onSaveNote, user, onSessionComplete }) {
-  const [activeTopic, setActiveTopic] = useState(CONVERSATION_TOPICS[0]);
+  const [partnerLanguage, setPartnerLanguage] = useState('en'); // 'en' | 'uz'
+  const [activeTopic, setActiveTopic] = useState(CASUAL_TOPIC_EN);
+
   const [messages, setMessages] = useState([]);
   const [isRecording, setIsRecording] = useState(false);
   const [speechSeconds, setSpeechSeconds] = useState(0);
@@ -92,10 +76,11 @@ export default function AIPracticePartnerModal({ isOpen, onClose, onSaveNote, us
   // ChatGPT-style voice orb animation states
   const [isAISpeaking, setIsAISpeaking] = useState(false);
   const [isThinking, setIsThinking] = useState(false);
+  const [isTyping, setIsTyping] = useState(false); // AI typing state for chat mode
   const [aiAudioLevel, setAiAudioLevel] = useState(0);
   const [micAudioLevel, setMicAudioLevel] = useState(0);
   const [liveTranscript, setLiveTranscript] = useState('');
-  const [viewMode, setViewMode] = useState('voice'); // 'voice' | 'transcript'
+  const [viewMode, setViewMode] = useState('voice'); // 'voice' | 'chat'
   const [showTypeInput, setShowTypeInput] = useState(false);
 
   const sessionTimerRef = useRef(null);
@@ -108,6 +93,22 @@ export default function AIPracticePartnerModal({ isOpen, onClose, onSaveNote, us
   const audioContextRef = useRef(null);
   const analyserRef = useRef(null);
   const micAnimFrameRef = useRef(null);
+  const currentAudioRef = useRef(null);
+  const aiAnimFrameRef = useRef(null);
+
+  // Auto turn-taking and async event sync refs
+  const viewModeRef = useRef(viewMode);
+  const isSessionStartedRef = useRef(isSessionStarted);
+  const isRecordingRef = useRef(isRecording);
+  const partnerLanguageRef = useRef(partnerLanguage);
+  const silenceTimeoutRef = useRef(null);
+  const hasSpokenInTurnRef = useRef(false);
+  const autoListenTimerRef = useRef(null);
+
+  useEffect(() => { viewModeRef.current = viewMode; }, [viewMode]);
+  useEffect(() => { isSessionStartedRef.current = isSessionStarted; }, [isSessionStarted]);
+  useEffect(() => { isRecordingRef.current = isRecording; }, [isRecording]);
+  useEffect(() => { partnerLanguageRef.current = partnerLanguage; }, [partnerLanguage]);
 
   // Modulation of AI speech audio level for realistic fluid undulation
   useEffect(() => {
@@ -124,21 +125,33 @@ export default function AIPracticePartnerModal({ isOpen, onClose, onSaveNote, us
     return () => clearInterval(interval);
   }, [isAISpeaking]);
 
-  // Clean up Web Audio resources on unmount
+  // Clean up Web Audio resources and timers on unmount
   useEffect(() => {
     return () => {
+      if (silenceTimeoutRef.current) clearTimeout(silenceTimeoutRef.current);
+      if (autoListenTimerRef.current) clearTimeout(autoListenTimerRef.current);
       if (micAnimFrameRef.current) cancelAnimationFrame(micAnimFrameRef.current);
+      if (aiAnimFrameRef.current) cancelAnimationFrame(aiAnimFrameRef.current);
       if (audioContextRef.current) {
         try { audioContextRef.current.close(); } catch (e) {}
       }
-      window.speechSynthesis.cancel();
+      if (currentAudioRef.current) {
+        try {
+          currentAudioRef.current.pause();
+          currentAudioRef.current.src = '';
+        } catch (e) {}
+        currentAudioRef.current = null;
+      }
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
     };
   }, []);
 
   // Scroll to bottom of chat
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages, viewMode]);
+  }, [messages, viewMode, isTyping]);
 
   // Overall Session Timer (up to 30 mins) - only active after candidate starts conversation
   useEffect(() => {
@@ -179,7 +192,7 @@ export default function AIPracticePartnerModal({ isOpen, onClose, onSaveNote, us
         const recognition = new SpeechRecognition();
         recognition.continuous = true;
         recognition.interimResults = true;
-        recognition.lang = 'en-US';
+        recognition.lang = partnerLanguageRef.current === 'uz' ? 'uz-UZ' : 'en-US';
 
         recognition.onresult = (event) => {
           let text = '';
@@ -189,6 +202,19 @@ export default function AIPracticePartnerModal({ isOpen, onClose, onSaveNote, us
           const clean = text.trim();
           transcriptAccRef.current = clean;
           setLiveTranscript(clean);
+
+          // Candidate spoke words -> arm silence timeout for auto turn-taking
+          if (clean.length > 0) {
+            hasSpokenInTurnRef.current = true;
+            if (silenceTimeoutRef.current) {
+              clearTimeout(silenceTimeoutRef.current);
+            }
+            silenceTimeoutRef.current = setTimeout(() => {
+              if (isRecordingRef.current && viewModeRef.current === 'voice') {
+                stopRecordingAndSend();
+              }
+            }, 1850);
+          }
         };
 
         recognitionRef.current = recognition;
@@ -198,21 +224,50 @@ export default function AIPracticePartnerModal({ isOpen, onClose, onSaveNote, us
     }
   }, []);
 
+  // Stop any playing audio (both HTMLAudioElement and speechSynthesis)
+  const stopAudioPlayback = () => {
+    if (autoListenTimerRef.current) {
+      clearTimeout(autoListenTimerRef.current);
+      autoListenTimerRef.current = null;
+    }
+    if (aiAnimFrameRef.current) {
+      cancelAnimationFrame(aiAnimFrameRef.current);
+      aiAnimFrameRef.current = null;
+    }
+    if (currentAudioRef.current) {
+      try {
+        currentAudioRef.current.pause();
+        currentAudioRef.current.src = '';
+      } catch (e) {}
+      currentAudioRef.current = null;
+    }
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
+    setIsAISpeaking(false);
+    setAiAudioLevel(0);
+  };
+
   // Reset state when modal is closed
   useEffect(() => {
     if (!isOpen) {
-      window.speechSynthesis.cancel();
+      stopAudioPlayback();
+      if (silenceTimeoutRef.current) clearTimeout(silenceTimeoutRef.current);
+      if (autoListenTimerRef.current) clearTimeout(autoListenTimerRef.current);
       setIsSessionStarted(false);
       setIsAISpeaking(false);
       setIsThinking(false);
+      setIsTyping(false);
       setSessionSeconds(0);
       setMessages([]);
       setFinalReport(null);
     }
   }, [isOpen]);
 
+
   // Explicitly start conversation upon user pressing Start button or tapping orb
   const handleStartConversation = (topic = activeTopic) => {
+    stopAudioPlayback();
     setIsSessionStarted(true);
     setSessionSeconds(0);
     const openingMsg = {
@@ -225,8 +280,9 @@ export default function AIPracticePartnerModal({ isOpen, onClose, onSaveNote, us
     speakAI(topic.opening);
   };
 
-  const speakAI = (text) => {
-    if (audioMuted || !('speechSynthesis' in window)) {
+  // Browser SpeechSynthesis fallback in case backend neural synthesis is offline
+  const fallbackSpeechSynthesis = (text) => {
+    if (audioMuted || typeof window === 'undefined' || !('speechSynthesis' in window)) {
       setIsAISpeaking(false);
       return;
     }
@@ -235,8 +291,13 @@ export default function AIPracticePartnerModal({ isOpen, onClose, onSaveNote, us
       const utterance = new SpeechSynthesisUtterance(text);
       utterance.rate = 0.96;
       const voices = window.speechSynthesis.getVoices();
-      const englishVoice = voices.find(v => v.lang.includes('en-GB') || v.lang.includes('en-US'));
-      if (englishVoice) utterance.voice = englishVoice;
+      if (partnerLanguageRef.current === 'uz') {
+        const uzVoice = voices.find(v => v.lang.includes('uz') || v.lang.includes('tr'));
+        if (uzVoice) utterance.voice = uzVoice;
+      } else {
+        const englishVoice = voices.find(v => v.lang.includes('en-GB') || v.lang.includes('en-US'));
+        if (englishVoice) utterance.voice = englishVoice;
+      }
 
       utterance.onstart = () => {
         setIsAISpeaking(true);
@@ -245,6 +306,14 @@ export default function AIPracticePartnerModal({ isOpen, onClose, onSaveNote, us
       utterance.onend = () => {
         setIsAISpeaking(false);
         setAiAudioLevel(0);
+
+        // Auto turn-taking in Voice mode: automatically open mic when AI finishes speaking
+        if (viewModeRef.current === 'voice' && isSessionStartedRef.current && !isRecordingRef.current) {
+          if (autoListenTimerRef.current) clearTimeout(autoListenTimerRef.current);
+          autoListenTimerRef.current = setTimeout(() => {
+            startRecording();
+          }, 380);
+        }
       };
       utterance.onerror = () => {
         setIsAISpeaking(false);
@@ -260,25 +329,133 @@ export default function AIPracticePartnerModal({ isOpen, onClose, onSaveNote, us
     }
   };
 
-  const handleSwitchTopic = (topic) => {
-    setActiveTopic(topic);
-    window.speechSynthesis.cancel();
-    setIsAISpeaking(false);
-    setIsThinking(false);
-    if (isSessionStarted) {
-      handleStartConversation(topic);
+  // High-Definition Studio Voice Streaming (uz: Madina Neural 24kHz / en: Sonia Neural British IELTS 24kHz)
+  const speakAI = async (text) => {
+    stopAudioPlayback();
+    if (audioMuted || !text) {
+      setIsAISpeaking(false);
+      return;
+    }
+
+    try {
+      // Allow dynamic flow engine to determine optimal rhythm, breathing, and tempo contour (gemini-3.8-flash-lite-tts + Sulafat)
+      const audioUrl = await fetchNeuralVoiceAudio(text, partnerLanguageRef.current, 'partner', null);
+      if (!audioUrl) {
+        fallbackSpeechSynthesis(text);
+        return;
+      }
+
+      const audio = new Audio(audioUrl);
+      currentAudioRef.current = audio;
+
+      // Connect Web Audio API Analyser for real-time visualizer reactivity
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          const audioCtx = new AudioContextClass();
+          const analyser = audioCtx.createAnalyser();
+          analyser.fftSize = 64;
+          analyser.smoothingTimeConstant = 0.6;
+          const source = audioCtx.createMediaElementSource(audio);
+          source.connect(analyser);
+          analyser.connect(audioCtx.destination);
+
+          const bufferLength = analyser.frequencyBinCount;
+          const dataArray = new Uint8Array(bufferLength);
+
+          const updateAiLevel = () => {
+            if (!currentAudioRef.current || currentAudioRef.current.paused) return;
+            analyser.getByteFrequencyData(dataArray);
+            let sum = 0;
+            for (let i = 0; i < bufferLength; i++) sum += dataArray[i];
+            const avg = sum / bufferLength / 255;
+            setAiAudioLevel(Math.min(avg * 2.6 + 0.15, 0.98));
+            aiAnimFrameRef.current = requestAnimationFrame(updateAiLevel);
+          };
+
+          audio.onplay = () => {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            setIsAISpeaking(true);
+            setIsThinking(false);
+            updateAiLevel();
+          };
+        } else {
+          audio.onplay = () => {
+            setIsAISpeaking(true);
+            setIsThinking(false);
+          };
+        }
+      } catch (audioCtxErr) {
+        audio.onplay = () => {
+          setIsAISpeaking(true);
+          setIsThinking(false);
+        };
+      }
+
+      audio.onended = () => {
+        setIsAISpeaking(false);
+        setAiAudioLevel(0);
+        if (aiAnimFrameRef.current) cancelAnimationFrame(aiAnimFrameRef.current);
+        URL.revokeObjectURL(audioUrl);
+        if (currentAudioRef.current === audio) currentAudioRef.current = null;
+
+        // Auto turn-taking in Voice mode: automatically open mic when AI finishes speaking
+        if (viewModeRef.current === 'voice' && isSessionStartedRef.current && !isRecordingRef.current) {
+          if (autoListenTimerRef.current) clearTimeout(autoListenTimerRef.current);
+          autoListenTimerRef.current = setTimeout(() => {
+            startRecording();
+          }, 380);
+        }
+      };
+
+      audio.onerror = () => {
+        URL.revokeObjectURL(audioUrl);
+        if (currentAudioRef.current === audio) currentAudioRef.current = null;
+        fallbackSpeechSynthesis(text);
+      };
+
+      await audio.play();
+    } catch (err) {
+      fallbackSpeechSynthesis(text);
     }
   };
 
-  // Start Candidate Voice Recording with Real-Time Web Audio Analyzer
+  const handleLanguageChange = (newLang) => {
+    if (newLang === partnerLanguage) return;
+    stopAudioPlayback();
+    setPartnerLanguage(newLang);
+    partnerLanguageRef.current = newLang;
+    const nextTopic = newLang === 'uz' ? CASUAL_TOPIC_UZ : CASUAL_TOPIC_EN;
+    setActiveTopic(nextTopic);
+    if (recognitionRef.current) {
+      try {
+        recognitionRef.current.lang = newLang === 'uz' ? 'uz-UZ' : 'en-US';
+      } catch (e) {}
+    }
+    if (isSessionStarted) {
+      handleStartConversation(nextTopic);
+    }
+  };
+
+  // Start Candidate Voice Recording with Real-Time Web Audio Analyzer and Silence Detection
   const startRecording = async () => {
+    stopAudioPlayback();
+    if (silenceTimeoutRef.current) clearTimeout(silenceTimeoutRef.current);
+    if (autoListenTimerRef.current) clearTimeout(autoListenTimerRef.current);
+
+    hasSpokenInTurnRef.current = false;
     transcriptAccRef.current = '';
     setLiveTranscript('');
     audioChunksRef.current = [];
     setSpeechSeconds(0);
-    window.speechSynthesis.cancel();
     setIsAISpeaking(false);
     setIsThinking(false);
+
+    if (recognitionRef.current) {
+      try {
+        recognitionRef.current.lang = partnerLanguageRef.current === 'uz' ? 'uz-UZ' : 'en-US';
+      } catch (e) {}
+    }
 
     try {
       if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
@@ -291,7 +468,7 @@ export default function AIPracticePartnerModal({ isOpen, onClose, onSaveNote, us
             const audioCtx = new AudioContextClass();
             const analyser = audioCtx.createAnalyser();
             analyser.fftSize = 64;
-            analyser.smoothingTimeConstant = 0.5;
+            analyser.smoothingTimeConstant = 0.45;
             const source = audioCtx.createMediaStreamSource(stream);
             source.connect(analyser);
 
@@ -310,6 +487,24 @@ export default function AIPracticePartnerModal({ isOpen, onClose, onSaveNote, us
               }
               const avg = sum / bufferLength / 255;
               setMicAudioLevel(Math.min(avg * 2.8, 1));
+
+              // Silence detection: when candidate speaks and then pauses for ~1.8s
+              if (avg > 0.045) {
+                hasSpokenInTurnRef.current = true;
+                if (silenceTimeoutRef.current) {
+                  clearTimeout(silenceTimeoutRef.current);
+                  silenceTimeoutRef.current = null;
+                }
+              } else if (hasSpokenInTurnRef.current) {
+                if (!silenceTimeoutRef.current) {
+                  silenceTimeoutRef.current = setTimeout(() => {
+                    if (isRecordingRef.current && viewModeRef.current === 'voice') {
+                      stopRecordingAndSend();
+                    }
+                  }, 1800);
+                }
+              }
+
               micAnimFrameRef.current = requestAnimationFrame(updateVolume);
             };
             updateVolume();
@@ -356,6 +551,14 @@ export default function AIPracticePartnerModal({ isOpen, onClose, onSaveNote, us
 
   // Stop Recording & Send Candidate's Voice Turn
   const stopRecordingAndSend = () => {
+    if (silenceTimeoutRef.current) {
+      clearTimeout(silenceTimeoutRef.current);
+      silenceTimeoutRef.current = null;
+    }
+    if (autoListenTimerRef.current) {
+      clearTimeout(autoListenTimerRef.current);
+      autoListenTimerRef.current = null;
+    }
     if (micAnimFrameRef.current) cancelAnimationFrame(micAnimFrameRef.current);
     if (audioContextRef.current) {
       try { audioContextRef.current.close(); } catch (e) {}
@@ -364,7 +567,7 @@ export default function AIPracticePartnerModal({ isOpen, onClose, onSaveNote, us
     }
     setMicAudioLevel(0);
 
-    if (mediaRecorderRef.current && isRecording) {
+    if (mediaRecorderRef.current && isRecordingRef.current) {
       try { mediaRecorderRef.current.stop(); } catch (e) {}
     }
     if (recognitionRef.current) {
@@ -376,15 +579,67 @@ export default function AIPracticePartnerModal({ isOpen, onClose, onSaveNote, us
     const textToSend = spokenText || userInputText.trim();
 
     if (!textToSend) {
-      // No input detected; do not inject fabricated answers.
+      // If candidate did not utter speech yet, re-arm listening in voice mode
+      if (viewModeRef.current === 'voice' && isSessionStartedRef.current) {
+        setTimeout(() => {
+          if (!isRecordingRef.current && !isAISpeaking && viewModeRef.current === 'voice') {
+            startRecording();
+          }
+        }, 500);
+      }
       return;
     }
 
     submitCandidateTurn(textToSend, false);
   };
 
+  // Switch to Text Chatting Mode (stops speaking immediately, triggers typing animation)
+  const handleSwitchToChatting = () => {
+    stopAudioPlayback();
+    if (silenceTimeoutRef.current) clearTimeout(silenceTimeoutRef.current);
+    if (autoListenTimerRef.current) clearTimeout(autoListenTimerRef.current);
+
+    if (isRecording) {
+      if (mediaRecorderRef.current) {
+        try { mediaRecorderRef.current.stop(); } catch (e) {}
+      }
+      if (recognitionRef.current) {
+        try { recognitionRef.current.stop(); } catch (e) {}
+      }
+      setIsRecording(false);
+      setMicAudioLevel(0);
+    }
+
+    setViewMode('chat');
+    // Simulate AI typing indicator on entering chat mode
+    setIsTyping(true);
+    setTimeout(() => {
+      setIsTyping(false);
+    }, 850);
+  };
+
+  // Switch back to Hands-Free Voice Mode
+  const handleSwitchToVoice = () => {
+    if (silenceTimeoutRef.current) clearTimeout(silenceTimeoutRef.current);
+    if (autoListenTimerRef.current) clearTimeout(autoListenTimerRef.current);
+    setIsTyping(false);
+    setViewMode('voice');
+
+    // Replay latest question aloud to re-anchor speech, which then auto-opens mic
+    const lastAiMsg = [...messages].reverse().find(m => m.sender === 'ai');
+    if (lastAiMsg) {
+      speakAI(lastAiMsg.text);
+    } else {
+      startRecording();
+    }
+  };
+
   const submitCandidateTurn = async (text, isTyped = false) => {
     if (!text || !text.trim()) return;
+    stopAudioPlayback();
+    if (silenceTimeoutRef.current) clearTimeout(silenceTimeoutRef.current);
+    if (autoListenTimerRef.current) clearTimeout(autoListenTimerRef.current);
+
     const cleanText = text.trim();
     setLiveTranscript('');
 
@@ -401,7 +656,16 @@ export default function AIPracticePartnerModal({ isOpen, onClose, onSaveNote, us
     setMessages(newMsgs);
     setUserInputText('');
     setSpeechSeconds(0);
-    setIsThinking(true); // Triggers ChatGPT swirling thinking state on orb
+
+    const isChatMode = viewModeRef.current === 'chat' || isTyped;
+
+    if (isChatMode) {
+      setIsTyping(true);
+      setIsThinking(false);
+    } else {
+      setIsThinking(true);
+      setIsTyping(false);
+    }
 
     let nextReply = '';
     let isGuided = false;
@@ -421,6 +685,7 @@ export default function AIPracticePartnerModal({ isOpen, onClose, onSaveNote, us
           message: cleanText,
           history: newMsgs,
           topic: activeTopic,
+          lang: partnerLanguageRef.current,
         }),
       });
 
@@ -442,13 +707,20 @@ export default function AIPracticePartnerModal({ isOpen, onClose, onSaveNote, us
       if (candidateTurnsCount <= activeTopic.followUps.length) {
         nextReply = activeTopic.followUps[candidateTurnsCount - 1];
       } else {
-        const dynamicFollowUps = [
+        const dynamicFollowUpsEn = [
           "That is an interesting viewpoint. Could you give a concrete real-life example to illustrate how that plays out?",
           "I see your point. Looking at the counter-perspective, why might some people strongly disagree with that?",
           "Do you believe this tendency is unique to our current generation, or has it always been that way?",
           "What role do educational institutions or community leaders play in addressing that situation?"
         ];
-        nextReply = dynamicFollowUps[(candidateTurnsCount) % dynamicFollowUps.length];
+        const dynamicFollowUpsUz = [
+          "Juda qiziq fikr. Buni hayotiy biror aniq misol bilan yanada batafsilroq tushuntirib bera olasizmi?",
+          "Fikringizni tushundim. Boshqa tomondan qaraganda, nima uchun ba'zi insonlar bunga qarshi chiqishi mumkin deb o'ylaysiz?",
+          "Sizningcha, bu holat faqat bugungi zamonimizga xosmi yoki avval ham shunday bo'lganmi?",
+          "Bu vaziyatni yaxshilashda ta'lim dargohlari va jamiyat yetakchilari qanday rol o'ynashi kerak?"
+        ];
+        const pool = partnerLanguageRef.current === 'uz' ? dynamicFollowUpsUz : dynamicFollowUpsEn;
+        nextReply = pool[(candidateTurnsCount) % pool.length];
       }
     }
 
@@ -460,14 +732,22 @@ export default function AIPracticePartnerModal({ isOpen, onClose, onSaveNote, us
       isGuided,
     };
 
-    setMessages(prev => [...prev, aiReplyMsg]);
-    setIsThinking(false);
-    speakAI(nextReply);
+    if (isChatMode) {
+      // In chat mode: brief typing animation delay, then append response WITHOUT speaking TTS
+      setTimeout(() => {
+        setMessages(prev => [...prev, aiReplyMsg]);
+        setIsTyping(false);
+      }, 600);
+    } else {
+      setMessages(prev => [...prev, aiReplyMsg]);
+      setIsThinking(false);
+      speakAI(nextReply);
+    }
   };
 
   // End Session & Generate Comprehensive Diagnostic Feedback
   const finishSessionAndEvaluate = () => {
-    window.speechSynthesis.cancel();
+    stopAudioPlayback();
     if (isRecording) {
       stopRecordingAndSend();
     }
@@ -567,7 +847,7 @@ export default function AIPracticePartnerModal({ isOpen, onClose, onSaveNote, us
       setFinalReport(report);
       setIsEvaluating(false);
 
-      if (unified.provisionalBand && unified.provisionalBand >= 7.5) {
+      if (turnsCount >= 2 && totalWords >= 20) {
         confetti({ particleCount: 90, spread: 65, origin: { y: 0.6 } });
       }
 
@@ -593,7 +873,7 @@ export default function AIPracticePartnerModal({ isOpen, onClose, onSaveNote, us
   };
 
   const handleCloseModal = () => {
-    window.speechSynthesis.cancel();
+    stopAudioPlayback();
     if (isRecording) {
       if (mediaRecorderRef.current) try { mediaRecorderRef.current.stop(); } catch (e) {}
       if (recognitionRef.current) try { recognitionRef.current.stop(); } catch (e) {}
@@ -658,16 +938,34 @@ export default function AIPracticePartnerModal({ isOpen, onClose, onSaveNote, us
               <AiPartnerTrackingIcon size={26} color="#ffffff" glowColor="rgba(255, 255, 255, 0.9)" />
             </div>
             <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
                 <h2 style={{ fontSize: '1.2rem', fontWeight: 800, color: '#fff', margin: 0 }}>
                   IELTS AI Practice Partner
                 </h2>
                 <span className="glass-badge" style={{ color: 'var(--accent-cyan)', fontSize: '0.7rem' }}>
-                  Live Dialogue Mode (Up to 30 Mins)
+                  Live Dialogue (30 Mins)
+                </span>
+                <span className="glass-badge" style={{ 
+                  color: partnerLanguage === 'uz' ? '#34d399' : 'var(--accent-cyan)', 
+                  borderColor: partnerLanguage === 'uz' ? 'rgba(52, 211, 153, 0.35)' : 'rgba(56, 189, 248, 0.35)',
+                  background: partnerLanguage === 'uz' ? 'rgba(52, 211, 153, 0.1)' : 'rgba(56, 189, 248, 0.1)',
+                  fontSize: '0.7rem',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.3rem'
+                }}>
+                  <Sparkles size={11} />
+                  <span>
+                    {partnerLanguage === 'uz' 
+                      ? 'Madina Studio (24kHz HD)' 
+                      : 'Sulafat • Gemini AI Studio HD'}
+                  </span>
                 </span>
               </div>
-              <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                Speak naturally with AI Examiner. Powered by real-time voice intelligence.
+              <p style={{ margin: '0.15rem 0 0', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                {partnerLanguage === 'uz'
+                  ? 'IELTS bo‘yicha AI suhbatdosh bilan real vaqtda jonli muloqot va nutq mashg‘uloti.'
+                  : 'Practice open IELTS dialogue with your AI partner in real time with studio neural voice.'}
               </p>
             </div>
           </div>
@@ -692,7 +990,7 @@ export default function AIPracticePartnerModal({ isOpen, onClose, onSaveNote, us
 
             <button
               onClick={() => {
-                if (!audioMuted) window.speechSynthesis.cancel();
+                if (!audioMuted) stopAudioPlayback();
                 setAudioMuted(!audioMuted);
               }}
               className="glass-button"
@@ -712,8 +1010,8 @@ export default function AIPracticePartnerModal({ isOpen, onClose, onSaveNote, us
           </div>
         </div>
 
-        {/* Topic Quick Switcher & Mode Segmented Toggle */}
-        {!finalReport && (
+        {/* Top Topic / Language Bar (shown when session started) */}
+        {!finalReport && isSessionStarted && (
           <div style={{
             display: 'flex',
             alignItems: 'center',
@@ -723,588 +1021,507 @@ export default function AIPracticePartnerModal({ isOpen, onClose, onSaveNote, us
             borderBottom: '1px solid rgba(255,255,255,0.06)',
             flexWrap: 'wrap'
           }}>
-            {/* Topic Pills */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', overflowX: 'auto', flex: 1, minWidth: '280px' }}>
-              <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 700, flexShrink: 0, textTransform: 'uppercase' }}>
-                Topic:
+            {/* Active Language Badge & Casual Mode */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+              <span className="glass-badge" style={{
+                color: partnerLanguage === 'uz' ? '#34d399' : 'var(--accent-cyan)',
+                borderColor: partnerLanguage === 'uz' ? 'rgba(52, 211, 153, 0.4)' : 'rgba(56, 189, 248, 0.4)',
+                background: partnerLanguage === 'uz' ? 'rgba(52, 211, 153, 0.12)' : 'rgba(56, 189, 248, 0.12)',
+                fontSize: '0.75rem',
+                fontWeight: 700
+              }}>
+                {partnerLanguage === 'uz' ? '🇺🇿 O‘zbekcha (Madina)' : '🇬🇧 English (Sulafat)'}
               </span>
-              {CONVERSATION_TOPICS.map((top) => {
-                const isSelected = top.id === activeTopic.id;
-                return (
-                  <button
-                    key={top.id}
-                    onClick={() => handleSwitchTopic(top)}
-                    style={{
-                      padding: '0.35rem 0.75rem',
-                      borderRadius: '0.75rem',
-                      border: isSelected ? '1.5px solid var(--accent-cyan)' : '1px solid rgba(255,255,255,0.08)',
-                      background: isSelected ? 'rgba(56, 189, 248, 0.2)' : 'rgba(255,255,255,0.03)',
-                      color: isSelected ? '#fff' : 'var(--text-sub)',
-                      fontSize: '0.75rem',
-                      fontWeight: isSelected ? 700 : 500,
-                      cursor: 'pointer',
-                      whiteSpace: 'nowrap',
-                      transition: 'all 0.15s'
-                    }}
-                  >
-                    {top.title}
-                  </button>
-                );
-              })}
+              <span style={{ fontSize: '0.8rem', color: '#fff', fontWeight: 600 }}>
+                {partnerLanguage === 'uz' ? 'Erkin Suhbat' : 'Casual Conversation'}
+              </span>
             </div>
 
-            {/* Mode Toggle Bar: ChatGPT Voice Mode vs Transcript Mode */}
-            <div style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              background: 'rgba(0,0,0,0.35)',
-              padding: '3px',
-              borderRadius: '0.75rem',
-              border: '1px solid rgba(255,255,255,0.08)',
-              flexShrink: 0
-            }}>
+            {/* Quick Mode Toggle (Voice Mode vs Chatting Mode) */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+              {viewMode === 'chat' ? (
+                <button
+                  onClick={handleSwitchToVoice}
+                  className="glass-button"
+                  style={{
+                    padding: '0.4rem 0.85rem',
+                    borderRadius: '9999px',
+                    fontSize: '0.75rem',
+                    color: 'var(--accent-cyan)',
+                    borderColor: 'var(--accent-cyan)',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '0.35rem'
+                  }}
+                  title="Switch to Hands-Free Voice Mode"
+                >
+                  <Headphones size={13} />
+                  <span>{partnerLanguage === 'uz' ? '🎙️ Ovozli Rejim' : '🎙️ Voice Mode'}</span>
+                </button>
+              ) : (
+                <button
+                  onClick={handleSwitchToChatting}
+                  className="glass-button"
+                  style={{
+                    padding: '0.4rem 0.85rem',
+                    borderRadius: '9999px',
+                    fontSize: '0.75rem',
+                    color: 'var(--accent-purple)',
+                    borderColor: 'rgba(192, 132, 252, 0.4)',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '0.35rem'
+                  }}
+                  title="Switch to Text Chatting Mode"
+                >
+                  <MessageSquare size={13} />
+                  <span>{partnerLanguage === 'uz' ? '💬 Chatting (Yozish)' : '💬 Chatting'}</span>
+                </button>
+              )}
+
+              {/* Stop Conversation Button in Header */}
               <button
-                onClick={() => setViewMode('voice')}
+                onClick={finishSessionAndEvaluate}
+                className="glass-button"
                 style={{
-                  padding: '0.35rem 0.8rem',
-                  borderRadius: '0.6rem',
-                  border: 'none',
-                  background: viewMode === 'voice' ? 'var(--accent-cyan)' : 'transparent',
-                  color: viewMode === 'voice' ? '#041325' : 'var(--text-sub)',
-                  fontWeight: viewMode === 'voice' ? 800 : 600,
+                  padding: '0.4rem 0.85rem',
+                  borderRadius: '9999px',
+                  borderColor: 'rgba(244, 63, 94, 0.5)',
+                  background: 'rgba(244, 63, 94, 0.12)',
+                  color: 'var(--accent-rose)',
+                  fontWeight: 700,
                   fontSize: '0.75rem',
-                  cursor: 'pointer',
                   display: 'inline-flex',
                   alignItems: 'center',
-                  gap: '0.35rem',
-                  transition: 'all 0.18s ease'
+                  gap: '0.35rem'
                 }}
               >
-                <Headphones size={13} />
-                <span>Voice Mode</span>
-              </button>
-              <button
-                onClick={() => setViewMode('transcript')}
-                style={{
-                  padding: '0.35rem 0.8rem',
-                  borderRadius: '0.6rem',
-                  border: 'none',
-                  background: viewMode === 'transcript' ? 'var(--accent-cyan)' : 'transparent',
-                  color: viewMode === 'transcript' ? '#041325' : 'var(--text-sub)',
-                  fontWeight: viewMode === 'transcript' ? 800 : 600,
-                  fontSize: '0.75rem',
-                  cursor: 'pointer',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '0.35rem',
-                  transition: 'all 0.18s ease'
-                }}
-              >
-                <MessageSquare size={13} />
-                <span>Transcript ({messages.length})</span>
+                <Square size={13} fill="currentColor" />
+                <span>{partnerLanguage === 'uz' ? 'Suhbatni To‘xtatish' : 'Stop Conversation'}</span>
               </button>
             </div>
           </div>
         )}
 
-        {/* Main Body: Either Live Practice or Final Diagnostic Report */}
+        {/* Main Body */}
         {!finalReport ? (
-          viewMode === 'voice' ? (
-            /* ChatGPT Voice Mode Hero View */
+          !isSessionStarted ? (
+            /* PRE-CONVERSATION SCREEN (DIRECT CASUAL TALK) */
+            <div style={{
+              flex: 1,
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              padding: '1.5rem 1rem',
+              overflowY: 'auto',
+              background: 'radial-gradient(circle at 50% 36%, rgba(56, 189, 248, 0.12) 0%, rgba(99, 102, 241, 0.05) 45%, rgba(15, 23, 42, 0) 75%)'
+            }}>
+              <div style={{ width: '100%', maxWidth: '640px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1.4rem' }}>
+                
+                {/* Header intro */}
+                <div style={{ textAlign: 'center' }}>
+                  <h3 style={{ fontSize: '1.5rem', fontWeight: 800, color: '#ffffff', margin: '0 0 0.4rem' }}>
+                    {partnerLanguage === 'uz' ? 'AI Do‘st bilan Erkin Muloqot' : 'Casual Conversation with AI Partner'}
+                  </h3>
+                  <p style={{ fontSize: '0.88rem', color: 'var(--text-sub)', margin: 0, lineHeight: 1.5, maxWidth: '520px' }}>
+                    {partnerLanguage === 'uz'
+                      ? 'Mavzu tanlash shart emas. Shunchaki tilni tanlang va "Suhbatni Boshlash" tugmasini bosing — AI do‘stingiz erkin suhbat boshlaydi!'
+                      : 'No formal topics needed. Just choose your language and press Start Conversation to chat casually about everyday life, hobbies, and ideas!'}
+                  </p>
+                </div>
+
+                {/* 1. LANGUAGE SELECTOR (English vs Uzbek) */}
+                <div style={{ width: '100%', maxWidth: '500px' }}>
+                  <div style={{ fontSize: '0.72rem', fontWeight: 800, color: 'var(--accent-cyan)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '0.45rem', textAlign: 'center' }}>
+                    {partnerLanguage === 'uz' ? 'Muloqot Tilini Tanlang' : 'Select Language'}
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.85rem' }}>
+                    {/* English Option */}
+                    <button
+                      onClick={() => handleLanguageChange('en')}
+                      style={{
+                        padding: '1rem',
+                        borderRadius: '1.15rem',
+                        border: partnerLanguage === 'en' ? '2px solid var(--accent-cyan)' : '1px solid rgba(255, 255, 255, 0.1)',
+                        background: partnerLanguage === 'en' ? 'linear-gradient(135deg, rgba(2, 132, 199, 0.28), rgba(99, 102, 241, 0.28))' : 'rgba(15, 23, 42, 0.6)',
+                        boxShadow: partnerLanguage === 'en' ? '0 0 25px rgba(56, 189, 248, 0.35)' : 'none',
+                        cursor: 'pointer',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignItems: 'center',
+                        gap: '0.3rem',
+                        transition: 'all 0.2s cubic-bezier(0.16, 1, 0.3, 1)'
+                      }}
+                    >
+                      <div style={{ fontSize: '1.4rem' }}>🇬🇧</div>
+                      <div style={{ fontSize: '1rem', fontWeight: 800, color: '#ffffff' }}>English</div>
+                      <div style={{ fontSize: '0.72rem', color: partnerLanguage === 'en' ? 'var(--accent-cyan)' : 'var(--text-muted)' }}>
+                        Sulafat • Gemini AI Studio HD
+                      </div>
+                    </button>
+
+                    {/* Uzbek Option */}
+                    <button
+                      onClick={() => handleLanguageChange('uz')}
+                      style={{
+                        padding: '1rem',
+                        borderRadius: '1.15rem',
+                        border: partnerLanguage === 'uz' ? '2px solid #34d399' : '1px solid rgba(255, 255, 255, 0.1)',
+                        background: partnerLanguage === 'uz' ? 'linear-gradient(135deg, rgba(13, 148, 136, 0.32), rgba(5, 150, 105, 0.28))' : 'rgba(15, 23, 42, 0.6)',
+                        boxShadow: partnerLanguage === 'uz' ? '0 0 25px rgba(52, 211, 153, 0.35)' : 'none',
+                        cursor: 'pointer',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignItems: 'center',
+                        gap: '0.3rem',
+                        transition: 'all 0.2s cubic-bezier(0.16, 1, 0.3, 1)'
+                      }}
+                    >
+                      <div style={{ fontSize: '1.4rem' }}>🇺🇿</div>
+                      <div style={{ fontSize: '1rem', fontWeight: 800, color: '#ffffff' }}>O‘zbekcha</div>
+                      <div style={{ fontSize: '0.72rem', color: partnerLanguage === 'uz' ? '#34d399' : 'var(--text-muted)' }}>
+                        Madina Studio 24kHz
+                      </div>
+                    </button>
+                  </div>
+                </div>
+
+                {/* Central Idle Voice Orb */}
+                <div style={{ margin: '0.2rem 0' }}>
+                  <ChatGptVoiceOrb
+                    state="idle"
+                    audioLevel={0}
+                    size={190}
+                    onClick={() => handleStartConversation(activeTopic)}
+                  />
+                </div>
+
+                {/* PRIMARY START CONVERSATION BUTTON */}
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.5rem', width: '100%' }}>
+                  <button
+                    onClick={() => handleStartConversation(activeTopic)}
+                    className="glass-button"
+                    style={{
+                      padding: '1.1rem 3.4rem',
+                      borderRadius: '9999px',
+                      background: partnerLanguage === 'uz' ? 'linear-gradient(135deg, #0d9488 0%, #059669 100%)' : 'linear-gradient(135deg, #0284c7 0%, #6366f1 100%)',
+                      color: '#ffffff',
+                      fontWeight: 800,
+                      fontSize: '1.1rem',
+                      boxShadow: partnerLanguage === 'uz' ? '0 0 35px rgba(13, 148, 136, 0.55)' : '0 0 35px rgba(56, 189, 248, 0.55)',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '0.75rem',
+                      border: 'none',
+                      cursor: 'pointer',
+                      transition: 'all 0.2s cubic-bezier(0.16, 1, 0.3, 1)'
+                    }}
+                  >
+                    <Play size={22} fill="#ffffff" />
+                    <span>{partnerLanguage === 'uz' ? 'Suhbatni Boshlash' : 'Start Conversation'}</span>
+                  </button>
+                  <span style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>
+                    {partnerLanguage === 'uz'
+                      ? 'Erkin ovozli suhbat · Boshlaganingizda 30 daqiqalik sessiya ishga tushadi'
+                      : 'Casual hands-free voice dialogue · 30-min timer begins when you start'}
+                  </span>
+                </div>
+
+              </div>
+            </div>
+          ) : viewMode === 'voice' ? (
+            /* IMMERSIVE VOICE CONVERSATION SCREEN (NO TRANSCRIPTS SHOWN) */
             <div style={{
               flex: 1,
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
               justifyContent: 'space-between',
-              padding: '1.25rem 1rem 0.75rem',
+              padding: '1.5rem 1rem 1rem',
               position: 'relative',
               overflowY: 'auto',
-              background: 'radial-gradient(circle at 50% 36%, rgba(56, 189, 248, 0.1) 0%, rgba(99, 102, 241, 0.04) 40%, rgba(15, 23, 42, 0) 70%)'
+              background: 'radial-gradient(circle at 50% 40%, rgba(56, 189, 248, 0.12) 0%, rgba(99, 102, 241, 0.05) 45%, rgba(15, 23, 42, 0) 75%)'
             }}>
               {/* Dynamic Status Pill */}
-              <div style={{ marginBottom: '0.25rem' }}>
-                {!isSessionStarted ? (
+              <div style={{ marginBottom: '0.5rem' }}>
+                {isAISpeaking ? (
                   <div className="glass-badge" style={{
-                    color: 'var(--accent-cyan)',
-                    borderColor: 'rgba(56, 189, 248, 0.4)',
-                    background: 'rgba(56, 189, 248, 0.1)',
-                    padding: '0.45rem 1.25rem',
+                    color: partnerLanguage === 'uz' ? '#34d399' : 'var(--accent-cyan)',
+                    borderColor: partnerLanguage === 'uz' ? '#34d399' : 'var(--accent-cyan)',
+                    background: partnerLanguage === 'uz' ? 'rgba(52, 211, 153, 0.18)' : 'rgba(56, 189, 248, 0.18)',
+                    padding: '0.5rem 1.35rem',
                     borderRadius: '9999px',
-                    fontSize: '0.8rem',
+                    fontSize: '0.85rem',
                     display: 'inline-flex',
                     alignItems: 'center',
-                    gap: '0.5rem',
-                    boxShadow: '0 0 20px rgba(56, 189, 248, 0.2)'
+                    gap: '0.55rem',
+                    boxShadow: partnerLanguage === 'uz' ? '0 0 25px rgba(52, 211, 153, 0.35)' : '0 0 25px rgba(56, 189, 248, 0.35)'
                   }}>
-                    <Sparkles size={14} color="var(--accent-cyan)" />
-                    <span style={{ fontWeight: 700 }}>AI Speaking Partner Ready · Press Start When You're Ready</span>
-                  </div>
-                ) : isAISpeaking ? (
-                  <div className="glass-badge" style={{
-                    color: 'var(--accent-cyan)',
-                    borderColor: 'var(--accent-cyan)',
-                    background: 'rgba(56, 189, 248, 0.16)',
-                    padding: '0.45rem 1.15rem',
-                    borderRadius: '9999px',
-                    fontSize: '0.8rem',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '0.5rem',
-                    boxShadow: '0 0 25px rgba(56, 189, 248, 0.35)'
-                  }}>
-                    <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: 'var(--accent-cyan)', animation: 'pulse 0.75s infinite' }} />
-                    <span style={{ fontWeight: 800 }}>IELTS AI Examiner Speaking...</span>
+                    <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: partnerLanguage === 'uz' ? '#34d399' : 'var(--accent-cyan)', animation: 'pulse 0.75s infinite' }} />
+                    <span style={{ fontWeight: 800 }}>
+                      {partnerLanguage === 'uz' ? 'AI Imtihonchi Gapirmoqda...' : 'Examiner Speaking...'}
+                    </span>
                   </div>
                 ) : isRecording ? (
                   <div className="glass-badge" style={{
                     color: 'var(--accent-rose)',
                     borderColor: 'var(--accent-rose)',
                     background: 'rgba(244, 63, 94, 0.18)',
-                    padding: '0.45rem 1.15rem',
+                    padding: '0.5rem 1.35rem',
                     borderRadius: '9999px',
-                    fontSize: '0.8rem',
+                    fontSize: '0.85rem',
                     display: 'inline-flex',
                     alignItems: 'center',
-                    gap: '0.5rem',
-                    boxShadow: '0 0 25px rgba(244, 63, 94, 0.4)'
+                    gap: '0.55rem',
+                    boxShadow: '0 0 25px rgba(244, 63, 94, 0.45)'
                   }}>
                     <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: 'var(--accent-rose)', animation: 'pulse 0.6s infinite' }} />
-                    <span style={{ fontWeight: 800 }}>Listening to You... ({formatTimer(speechSeconds)})</span>
+                    <span style={{ fontWeight: 800 }}>
+                      {partnerLanguage === 'uz' ? `Nutqingiz eshitilmoqda... (${formatTimer(speechSeconds)})` : `Listening to You... (${formatTimer(speechSeconds)})`}
+                    </span>
                   </div>
                 ) : isThinking ? (
                   <div className="glass-badge" style={{
                     color: 'var(--accent-purple)',
                     borderColor: 'var(--accent-purple)',
-                    background: 'rgba(192, 132, 252, 0.16)',
-                    padding: '0.45rem 1.15rem',
+                    background: 'rgba(192, 132, 252, 0.18)',
+                    padding: '0.5rem 1.35rem',
                     borderRadius: '9999px',
-                    fontSize: '0.8rem',
+                    fontSize: '0.85rem',
                     display: 'inline-flex',
                     alignItems: 'center',
-                    gap: '0.5rem',
+                    gap: '0.55rem',
                     boxShadow: '0 0 20px rgba(192, 132, 252, 0.3)'
                   }}>
-                    <Loader2 size={14} style={{ animation: 'spin 1.2s linear infinite' }} />
-                    <span style={{ fontWeight: 800 }}>Formulating IELTS Question...</span>
+                    <Loader2 size={15} style={{ animation: 'spin 1.2s linear infinite' }} />
+                    <span style={{ fontWeight: 800 }}>
+                      {partnerLanguage === 'uz' ? 'IELTS Savolini Tayyorlamoqda...' : 'Formulating IELTS Question...'}
+                    </span>
                   </div>
                 ) : (
                   <div className="glass-badge" style={{
-                    color: 'var(--text-sub)',
-                    borderColor: 'rgba(255, 255, 255, 0.1)',
-                    background: 'rgba(255, 255, 255, 0.04)',
-                    padding: '0.45rem 1.15rem',
+                    color: 'var(--accent-cyan)',
+                    borderColor: 'rgba(56, 189, 248, 0.3)',
+                    background: 'rgba(56, 189, 248, 0.1)',
+                    padding: '0.5rem 1.35rem',
                     borderRadius: '9999px',
-                    fontSize: '0.8rem',
+                    fontSize: '0.85rem',
                     display: 'inline-flex',
                     alignItems: 'center',
-                    gap: '0.5rem'
+                    gap: '0.55rem'
                   }}>
                     <Sparkles size={14} color="var(--accent-cyan)" />
-                    <span>Ready · Tap orb or press mic below to answer</span>
+                    <span style={{ fontWeight: 700 }}>
+                      {partnerLanguage === 'uz' ? 'Avtomatik Eshitishga Tayyor · Erkin Gapiring' : 'Listening Automatically · Speak Freely'}
+                    </span>
                   </div>
                 )}
               </div>
 
-              {/* Central ChatGPT Voice Orb */}
-              <div style={{ margin: '0.5rem 0', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+              {/* Central Voice Orb (ChatGPT Voice style, Reactive to audio levels) */}
+              <div style={{ margin: 'auto 0', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
                 <ChatGptVoiceOrb
-                  state={!isSessionStarted ? 'idle' : isRecording ? 'listening' : isAISpeaking ? 'speaking' : isThinking ? 'thinking' : 'idle'}
-                  audioLevel={!isSessionStarted ? 0 : isRecording ? micAudioLevel : isAISpeaking ? aiAudioLevel : 0}
-                  size={260}
-                  onClick={!isSessionStarted ? () => handleStartConversation(activeTopic) : isRecording ? stopRecordingAndSend : startRecording}
+                  state={isRecording ? 'listening' : isAISpeaking ? 'speaking' : isThinking ? 'thinking' : 'idle'}
+                  audioLevel={isRecording ? micAudioLevel : isAISpeaking ? aiAudioLevel : 0}
+                  size={270}
+                  onClick={isAISpeaking ? stopAudioPlayback : isRecording ? stopRecordingAndSend : startRecording}
                 />
                 <span style={{
-                  fontSize: '0.72rem',
-                  color: !isSessionStarted ? 'var(--accent-cyan)' : 'var(--text-muted)',
-                  marginTop: '0.35rem',
+                  fontSize: '0.78rem',
+                  color: isRecording ? 'var(--accent-rose)' : isAISpeaking ? 'var(--accent-cyan)' : 'var(--text-muted)',
+                  marginTop: '0.65rem',
                   letterSpacing: '0.04em',
                   fontWeight: 600
                 }}>
-                  {!isSessionStarted 
-                    ? 'TAP ORB TO START CONVERSATION' 
-                    : isRecording 
-                      ? 'TAP ORB TO FINISH ANSWER' 
-                      : 'TAP ORB TO SPEAK ALOUD'}
+                  {isAISpeaking
+                    ? (partnerLanguage === 'uz' ? 'AI GAPIRMOQDA · TO‘XTATISH UCHUN SHARNI BOSING' : 'AI IS SPEAKING · TAP ORB TO INTERRUPT')
+                    : isRecording
+                      ? (partnerLanguage === 'uz' ? 'NUTQINGIZ ESHITILMOQDA · TUGATISH UCHUN SHARNI BOSING' : 'LISTENING TO YOU · TAP ORB TO FINISH TURN')
+                      : isThinking
+                        ? (partnerLanguage === 'uz' ? 'JAVOB TAYYORLANMOQDA...' : 'FORMULATING RESPONSE...')
+                        : (partnerLanguage === 'uz' ? 'ERKIN GAPIRING · AI AVTOMATIK ESHITADI' : 'SPEAK NATURALLY · AI HEARS YOU AUTOMATICALLY')}
                 </span>
               </div>
 
-              {!isSessionStarted ? (
-                /* Pre-Conversation Overview & Start Button */
-                <div style={{
-                  width: '100%',
-                  maxWidth: '680px',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'center',
-                  gap: '0.85rem'
-                }}>
-                  {/* Topic Brief Box */}
-                  <div style={{
-                    width: '100%',
-                    background: 'rgba(15, 23, 42, 0.75)',
-                    border: '1px solid rgba(56, 189, 248, 0.22)',
-                    borderRadius: '1.25rem',
-                    padding: '1.1rem 1.4rem',
-                    boxShadow: '0 8px 30px rgba(0,0,0,0.3)',
-                    textAlign: 'center',
-                    backdropFilter: 'blur(16px)'
-                  }}>
-                    <div style={{ fontSize: '0.72rem', fontWeight: 800, color: 'var(--accent-cyan)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '0.3rem' }}>
-                      Selected Topic
-                    </div>
-                    <div style={{ fontSize: '1.15rem', color: '#ffffff', fontWeight: 700, lineHeight: 1.4, marginBottom: '0.35rem' }}>
-                      {activeTopic.title}
-                    </div>
-                    <p style={{ margin: 0, fontSize: '0.825rem', color: 'var(--text-sub)', lineHeight: 1.5 }}>
-                      When you are ready, click <strong style={{ color: '#fff' }}>Start Conversation</strong>. Your AI partner will greet you and ask the first IELTS question aloud.
-                    </p>
-                  </div>
-
-                  {/* Primary Start Conversation Action Button */}
-                  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.5rem', width: '100%' }}>
-                    <button
-                      onClick={() => handleStartConversation(activeTopic)}
-                      className="glass-button"
-                      style={{
-                        padding: '0.95rem 2.8rem',
-                        borderRadius: '9999px',
-                        background: 'linear-gradient(135deg, #0284c7 0%, #6366f1 100%)',
-                        color: '#ffffff',
-                        fontWeight: 800,
-                        fontSize: '1rem',
-                        boxShadow: '0 0 35px rgba(56, 189, 248, 0.45)',
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '0.65rem',
-                        border: 'none',
-                        cursor: 'pointer',
-                        transition: 'all 0.2s cubic-bezier(0.16, 1, 0.3, 1)'
-                      }}
-                    >
-                      <Play size={20} fill="#ffffff" />
-                      <span>Start Conversation</span>
-                    </button>
-                    <span style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
-                      Free dialogue practice · 30-min timer starts when you begin
-                    </span>
-                  </div>
-                </div>
-              ) : (
-                /* Active Practice Interaction UI */
-                <>
-                  {/* Prompt / Live Subtitle Display Box */}
-                  <div style={{
-                    maxWidth: '680px',
-                    width: '100%',
-                    minHeight: '84px',
-                    background: 'rgba(15, 23, 42, 0.65)',
-                    border: '1px solid rgba(255, 255, 255, 0.08)',
-                    borderRadius: '1.25rem',
-                    padding: '0.95rem 1.25rem',
-                    boxShadow: '0 8px 30px rgba(0,0,0,0.3)',
-                    textAlign: 'center',
-                    display: 'flex',
-                    flexDirection: 'column',
+              {/* Bottom In-Conversation Control Bar */}
+              <div style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '1rem',
+                flexWrap: 'wrap',
+                width: '100%',
+                maxWidth: '640px',
+                paddingTop: '0.5rem'
+              }}>
+                {/* 1. CHATTING BUTTON */}
+                <button
+                  onClick={handleSwitchToChatting}
+                  className="glass-button"
+                  style={{
+                    padding: '0.9rem 1.6rem',
+                    borderRadius: '9999px',
+                    borderColor: 'rgba(192, 132, 252, 0.5)',
+                    background: 'rgba(192, 132, 252, 0.15)',
+                    color: '#ffffff',
+                    fontWeight: 800,
+                    fontSize: '0.92rem',
+                    boxShadow: '0 0 24px rgba(192, 132, 252, 0.3)',
+                    display: 'inline-flex',
                     alignItems: 'center',
-                    justifyContent: 'center',
-                    backdropFilter: 'blur(16px)',
-                    marginBottom: '0.85rem'
-                  }}>
-                    {isRecording ? (
-                      <div>
-                        <div style={{ fontSize: '0.72rem', fontWeight: 800, color: 'var(--accent-rose)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '0.3rem' }}>
-                          Your Live Spoken Response
-                        </div>
-                        <div style={{ fontSize: '1.02rem', color: '#ffffff', fontStyle: 'italic', lineHeight: 1.5 }}>
-                          "{liveTranscript || 'Listening to your speech... Speak naturally.'}"
-                        </div>
-                      </div>
-                    ) : (
-                      <div>
-                        <div style={{ fontSize: '0.72rem', fontWeight: 800, color: 'var(--accent-cyan)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '0.3rem' }}>
-                          Examiner Question
-                        </div>
-                        <div style={{ fontSize: '1.05rem', color: '#ffffff', fontWeight: 600, lineHeight: 1.55 }}>
-                          "{[...messages].reverse().find(m => m.sender === 'ai')?.text || activeTopic.opening}"
-                        </div>
-                        {!isAISpeaking && (
-                          <button
-                            onClick={() => {
-                              const lastText = [...messages].reverse().find(m => m.sender === 'ai')?.text || activeTopic.opening;
-                              speakAI(lastText);
-                            }}
-                            style={{
-                              marginTop: '0.6rem',
-                              background: 'rgba(56, 189, 248, 0.12)',
-                              border: '1px solid rgba(56, 189, 248, 0.3)',
-                              padding: '0.3rem 0.85rem',
-                              borderRadius: '9999px',
-                              color: 'var(--accent-cyan)',
-                              cursor: 'pointer',
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              gap: '0.35rem',
-                              fontSize: '0.75rem',
-                              fontWeight: 600,
-                              transition: 'all 0.15s'
-                            }}
-                          >
-                            <Volume2 size={13} />
-                            <span>Replay Examiner Audio</span>
-                          </button>
-                        )}
-                      </div>
-                    )}
-                  </div>
+                    gap: '0.6rem',
+                    cursor: 'pointer',
+                    transition: 'all 0.2s cubic-bezier(0.16, 1, 0.3, 1)'
+                  }}
+                  title="Stop speaking and switch to typing chat"
+                >
+                  <MessageSquare size={18} color="var(--accent-purple)" />
+                  <span>{partnerLanguage === 'uz' ? '💬 Chatting (Yozish)' : '💬 Chatting'}</span>
+                </button>
 
-                  {/* Action Controls */}
-                  <div style={{
-                    display: 'flex',
+                {/* 2. MANUAL MIC TOGGLE (Optional helper) */}
+                {isRecording ? (
+                  <button
+                    onClick={stopRecordingAndSend}
+                    className="glass-button"
+                    style={{
+                      padding: '0.9rem 1.8rem',
+                      borderRadius: '9999px',
+                      background: 'rgba(239, 68, 68, 0.35)',
+                      borderColor: 'rgba(239, 68, 68, 0.8)',
+                      color: '#ffffff',
+                      fontWeight: 800,
+                      fontSize: '0.92rem',
+                      boxShadow: '0 0 28px rgba(239, 68, 68, 0.55)',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '0.6rem',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    <Square size={17} />
+                    <span>{partnerLanguage === 'uz' ? 'Javobni Tugatish' : 'Finish Answer'}</span>
+                  </button>
+                ) : (
+                  <button
+                    onClick={startRecording}
+                    className="glass-button"
+                    style={{
+                      padding: '0.9rem 1.8rem',
+                      borderRadius: '9999px',
+                      background: 'linear-gradient(135deg, #f43f5e 0%, #fb7185 100%)',
+                      color: '#ffffff',
+                      fontWeight: 800,
+                      fontSize: '0.92rem',
+                      boxShadow: '0 0 28px rgba(244, 63, 94, 0.45)',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '0.6rem',
+                      border: 'none',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    <Mic size={18} />
+                    <span>{partnerLanguage === 'uz' ? 'Ovozli Javob' : 'Speak Turn'}</span>
+                  </button>
+                )}
+
+                {/* 3. STOP CONVERSATION BUTTON */}
+                <button
+                  onClick={finishSessionAndEvaluate}
+                  className="glass-button"
+                  style={{
+                    padding: '0.9rem 1.6rem',
+                    borderRadius: '9999px',
+                    borderColor: 'rgba(244, 63, 94, 0.5)',
+                    background: 'rgba(244, 63, 94, 0.15)',
+                    color: '#ffffff',
+                    fontWeight: 800,
+                    fontSize: '0.92rem',
+                    boxShadow: '0 0 24px rgba(244, 63, 94, 0.3)',
+                    display: 'inline-flex',
                     alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: '0.85rem',
-                    flexWrap: 'wrap',
-                    width: '100%',
-                    maxWidth: '680px'
-                  }}>
-                    {/* Main Microphone Button */}
-                    {!isRecording ? (
-                      <button
-                        onClick={startRecording}
-                        className="glass-button"
-                        style={{
-                          padding: '0.9rem 2.2rem',
-                          borderRadius: '9999px',
-                          background: 'linear-gradient(135deg, #f43f5e 0%, #fb7185 100%)',
-                          color: '#ffffff',
-                          fontWeight: 800,
-                          fontSize: '0.95rem',
-                          boxShadow: '0 0 28px rgba(244, 63, 94, 0.45)',
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: '0.65rem',
-                          border: 'none',
-                          cursor: 'pointer',
-                          transition: 'all 0.2s cubic-bezier(0.16, 1, 0.3, 1)'
-                        }}
-                      >
-                        <Mic size={19} />
-                        <span>Answer Aloud (Press to Speak)</span>
-                      </button>
-                    ) : (
-                      <button
-                        onClick={stopRecordingAndSend}
-                        className="glass-button"
-                        style={{
-                          padding: '0.9rem 2.2rem',
-                          borderRadius: '9999px',
-                          background: 'rgba(239, 68, 68, 0.35)',
-                          borderColor: 'rgba(239, 68, 68, 0.8)',
-                          color: '#ffffff',
-                          fontWeight: 800,
-                          fontSize: '0.95rem',
-                          boxShadow: '0 0 28px rgba(239, 68, 68, 0.55)',
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: '0.65rem',
-                          cursor: 'pointer'
-                        }}
-                      >
-                        <Square size={18} />
-                        <span>Finish Speaking & Send Turn</span>
-                      </button>
-                    )}
-
-                    {/* Text Input Toggle */}
-                    <button
-                      onClick={() => setShowTypeInput(!showTypeInput)}
-                      className="glass-button"
-                      style={{
-                        padding: '0.75rem 1.15rem',
-                        borderRadius: '9999px',
-                        fontSize: '0.8rem',
-                        color: showTypeInput ? 'var(--accent-cyan)' : 'var(--text-sub)',
-                        borderColor: showTypeInput ? 'var(--accent-cyan)' : 'rgba(255,255,255,0.08)'
-                      }}
-                      title="Type response instead of speaking"
-                    >
-                      <MessageSquare size={15} />
-                      <span>{showTypeInput ? 'Hide Input' : 'Type Response'}</span>
-                    </button>
-
-                    {/* Finish & Grade Session */}
-                    <button
-                      onClick={finishSessionAndEvaluate}
-                      disabled={messages.filter(m => m.sender === 'candidate').length === 0 || isEvaluating}
-                      className="glass-button"
-                      style={{
-                        padding: '0.75rem 1.25rem',
-                        borderRadius: '9999px',
-                        borderColor: 'var(--accent-emerald)',
-                        background: 'rgba(16, 185, 129, 0.15)',
-                        color: '#fff',
-                        fontWeight: 700,
-                        fontSize: '0.8rem',
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '0.45rem'
-                      }}
-                    >
-                      <Award size={15} color="var(--accent-emerald)" />
-                      <span>Finish & Grade</span>
-                    </button>
-                  </div>
-
-                  {/* Optional Collapsible Type Input Drawer */}
-                  {showTypeInput && (
-                    <div style={{
-                      width: '100%',
-                      maxWidth: '680px',
-                      marginTop: '0.75rem',
-                      display: 'flex',
-                      gap: '0.5rem',
-                      animation: 'fadeIn 0.2s ease-out'
-                    }}>
-                      <input
-                        type="text"
-                        placeholder="Type your IELTS response here..."
-                        className="glass-input"
-                        value={userInputText}
-                        onChange={(e) => setUserInputText(e.target.value)}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter' && userInputText.trim()) {
-                            submitCandidateTurn(userInputText.trim(), true);
-                          }
-                        }}
-                        style={{ flex: 1, height: '42px', fontSize: '0.85rem' }}
-                      />
-                      {userInputText.trim() && (
-                        <button
-                          onClick={() => submitCandidateTurn(userInputText.trim(), true)}
-                          className="glass-button"
-                          style={{ padding: '0.65rem 1rem', borderRadius: '0.75rem', background: 'var(--accent-cyan)', color: '#000' }}
-                        >
-                          <Send size={16} />
-                        </button>
-                      )}
-                    </div>
-                  )}
-                </>
-              )}
+                    gap: '0.55rem',
+                    cursor: 'pointer',
+                    transition: 'all 0.2s cubic-bezier(0.16, 1, 0.3, 1)'
+                  }}
+                  title="End conversation and generate IELTS evaluation"
+                >
+                  <Square size={16} fill="currentColor" color="var(--accent-rose)" />
+                  <span>{partnerLanguage === 'uz' ? 'Suhbatni To‘xtatish' : 'Stop Conversation'}</span>
+                </button>
+              </div>
             </div>
           ) : (
-            /* Transcript History View */
+            /* ACTIVE CHATTING MODE SCREEN */
             <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
               
-              {/* Sticky Mini Top Voice Visualizer in Transcript View */}
+              {/* Top Subheader in Chatting Mode */}
               <div style={{
                 background: 'rgba(15, 23, 42, 0.65)',
                 borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
-                padding: '0.5rem 1rem',
+                padding: '0.6rem 1rem',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
                 gap: '0.75rem'
               }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                  <ChatGptVoiceOrb
-                    state={isRecording ? 'listening' : isAISpeaking ? 'speaking' : isThinking ? 'thinking' : 'idle'}
-                    audioLevel={isRecording ? micAudioLevel : isAISpeaking ? aiAudioLevel : 0}
-                    size={46}
-                    onClick={isRecording ? stopRecordingAndSend : startRecording}
-                  />
-                  <div>
-                    <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#ffffff' }}>
-                      {!isSessionStarted ? 'AI Speaking Partner Ready' : isAISpeaking ? '🔊 AI Speaking...' : isRecording ? '🎙️ Listening to You...' : isThinking ? '🧠 Thinking...' : 'Ready for Dialogue'}
-                    </span>
-                    <span style={{ display: 'block', fontSize: '0.7rem', color: 'var(--text-muted)' }}>
-                      {!isSessionStarted ? 'Select a topic and press Start Conversation' : isRecording ? `Turn timer: ${formatTimer(speechSeconds)}` : 'Tap to switch back to Voice Mode'}
-                    </span>
-                  </div>
+                <button
+                  onClick={handleSwitchToVoice}
+                  className="glass-button"
+                  style={{
+                    padding: '0.45rem 1rem',
+                    borderRadius: '9999px',
+                    fontSize: '0.78rem',
+                    color: 'var(--accent-cyan)',
+                    borderColor: 'var(--accent-cyan)',
+                    background: 'rgba(56, 189, 248, 0.12)',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '0.4rem',
+                    fontWeight: 700
+                  }}
+                >
+                  <Headphones size={14} />
+                  <span>{partnerLanguage === 'uz' ? '🎙️ Ovozli Rejimga Qaytish' : '🎙️ Return to Voice Mode'}</span>
+                </button>
+
+                <div style={{ fontSize: '0.78rem', color: 'var(--text-sub)' }}>
+                  {partnerLanguage === 'uz' ? 'Yozma muloqot rejimi' : 'Interactive text chatting mode'}
                 </div>
 
                 <button
-                  onClick={() => setViewMode('voice')}
+                  onClick={finishSessionAndEvaluate}
                   className="glass-button"
                   style={{
-                    padding: '0.35rem 0.8rem',
-                    fontSize: '0.75rem',
-                    borderRadius: '0.65rem',
-                    color: 'var(--accent-cyan)',
+                    padding: '0.45rem 1rem',
+                    borderRadius: '9999px',
+                    borderColor: 'rgba(244, 63, 94, 0.5)',
+                    background: 'rgba(244, 63, 94, 0.15)',
+                    color: 'var(--accent-rose)',
+                    fontWeight: 700,
+                    fontSize: '0.78rem',
                     display: 'inline-flex',
                     alignItems: 'center',
-                    gap: '0.35rem'
+                    gap: '0.4rem'
                   }}
                 >
-                  <Headphones size={13} />
-                  <span>Enter Voice Orb Mode</span>
+                  <Square size={13} fill="currentColor" />
+                  <span>{partnerLanguage === 'uz' ? 'Suhbatni To‘xtatish' : 'Stop Conversation'}</span>
                 </button>
               </div>
 
-              {/* Messages Scroll Area */}
+              {/* Chat Messages Scroll Container */}
               <div style={{
                 flex: 1,
                 overflowY: 'auto',
-                padding: '1rem 0.5rem',
+                padding: '1.25rem 0.75rem',
                 display: 'flex',
                 flexDirection: 'column',
                 gap: '1rem'
               }}>
-                {!isSessionStarted || messages.length === 0 ? (
-                  <div style={{
-                    flex: 1,
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    padding: '2.5rem 1rem',
-                    textAlign: 'center'
-                  }}>
-                    <div style={{
-                      width: '64px',
-                      height: '64px',
-                      borderRadius: '50%',
-                      background: 'linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(99, 102, 241, 0.2))',
-                      border: '1.5px solid var(--accent-cyan)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      marginBottom: '1rem',
-                      boxShadow: '0 0 25px rgba(56, 189, 248, 0.25)'
-                    }}>
-                      <AiPartnerTrackingIcon size={32} color="var(--accent-cyan)" glowColor="rgba(56, 189, 248, 0.8)" />
-                    </div>
-                    <h3 style={{ fontSize: '1.15rem', fontWeight: 800, color: '#fff', marginBottom: '0.35rem' }}>
-                      Topic: {activeTopic.title}
-                    </h3>
-                    <p style={{ fontSize: '0.825rem', color: 'var(--text-sub)', maxWidth: '440px', lineHeight: 1.5, marginBottom: '1.25rem' }}>
-                      Your IELTS AI Examiner is ready. Click below to begin the session and receive your first opening question.
-                    </p>
-                    <button
-                      onClick={() => handleStartConversation(activeTopic)}
-                      className="glass-button"
-                      style={{
-                        padding: '0.85rem 2.2rem',
-                        borderRadius: '9999px',
-                        background: 'linear-gradient(135deg, #0284c7 0%, #6366f1 100%)',
-                        color: '#ffffff',
-                        fontWeight: 800,
-                        fontSize: '0.95rem',
-                        boxShadow: '0 0 25px rgba(56, 189, 248, 0.4)',
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '0.6rem',
-                        border: 'none',
-                        cursor: 'pointer'
-                      }}
-                    >
-                      <Play size={18} fill="#ffffff" />
-                      <span>Start Conversation</span>
-                    </button>
-                  </div>
-                ) : (
-                  messages.map((m) => {
+                {messages.map((m) => {
                   const isAI = m.sender === 'ai';
                   return (
                     <div
@@ -1318,27 +1535,28 @@ export default function AIPracticePartnerModal({ isOpen, onClose, onSaveNote, us
                     >
                       {isAI && (
                         <div style={{
-                          width: '32px',
-                          height: '32px',
+                          width: '34px',
+                          height: '34px',
                           borderRadius: '50%',
                           background: 'linear-gradient(135deg, #0284c7, #6366f1)',
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',
                           flexShrink: 0,
-                          marginTop: '2px'
+                          marginTop: '2px',
+                          boxShadow: '0 0 15px rgba(56, 189, 248, 0.35)'
                         }}>
-                          <AiPartnerTrackingIcon size={18} color="#ffffff" glowColor="rgba(255,255,255,0.8)" />
+                          <AiPartnerTrackingIcon size={19} color="#ffffff" glowColor="rgba(255,255,255,0.8)" />
                         </div>
                       )}
 
                       <div style={{
                         maxWidth: '75%',
-                        background: isAI ? 'rgba(30, 41, 59, 0.7)' : 'linear-gradient(135deg, rgba(56, 189, 248, 0.25), rgba(99, 102, 241, 0.3))',
-                        border: isAI ? '1px solid rgba(255, 255, 255, 0.08)' : '1px solid rgba(56, 189, 248, 0.5)',
-                        borderRadius: isAI ? '1rem 1rem 1rem 0.25rem' : '1rem 1rem 0.25rem 1rem',
+                        background: isAI ? 'rgba(30, 41, 59, 0.75)' : 'linear-gradient(135deg, rgba(56, 189, 248, 0.25), rgba(99, 102, 241, 0.3))',
+                        border: isAI ? '1px solid rgba(255, 255, 255, 0.1)' : '1px solid rgba(56, 189, 248, 0.5)',
+                        borderRadius: isAI ? '1.15rem 1.15rem 1.15rem 0.25rem' : '1.15rem 1.15rem 0.25rem 1.15rem',
                         padding: '0.85rem 1.15rem',
-                        boxShadow: '0 4px 15px rgba(0,0,0,0.2)'
+                        boxShadow: '0 4px 18px rgba(0,0,0,0.25)'
                       }}>
                         <div style={{
                           display: 'flex',
@@ -1349,7 +1567,7 @@ export default function AIPracticePartnerModal({ isOpen, onClose, onSaveNote, us
                           color: isAI ? 'var(--accent-cyan)' : 'var(--accent-purple)',
                           fontWeight: 700
                         }}>
-                          <span>{isAI ? 'IELTS AI Examiner' : (user?.nickname || 'You')}</span>
+                          <span>{isAI ? (partnerLanguage === 'uz' ? 'IELTS AI Suhbatdosh' : 'IELTS AI Examiner') : (user?.nickname || (partnerLanguage === 'uz' ? 'Siz' : 'You'))}</span>
                           <span style={{ color: 'var(--text-muted)' }}>{m.timestamp}</span>
                         </div>
 
@@ -1368,12 +1586,12 @@ export default function AIPracticePartnerModal({ isOpen, onClose, onSaveNote, us
                                 cursor: 'pointer',
                                 display: 'flex',
                                 alignItems: 'center',
-                                gap: '0.25rem',
+                                gap: '0.3rem',
                                 fontSize: '0.72rem'
                               }}
                             >
                               <Volume2 size={13} />
-                              <span>Replay Audio</span>
+                              <span>{partnerLanguage === 'uz' ? 'Tinglash' : 'Hear Audio'}</span>
                             </button>
                           </div>
                         )}
@@ -1381,8 +1599,8 @@ export default function AIPracticePartnerModal({ isOpen, onClose, onSaveNote, us
 
                       {!isAI && (
                         <div style={{
-                          width: '32px',
-                          height: '32px',
+                          width: '34px',
+                          height: '34px',
                           borderRadius: '50%',
                           background: 'linear-gradient(135deg, #c084fc, #f43f5e)',
                           display: 'flex',
@@ -1392,133 +1610,101 @@ export default function AIPracticePartnerModal({ isOpen, onClose, onSaveNote, us
                           marginTop: '2px',
                           color: '#fff',
                           fontWeight: 800,
-                          fontSize: '0.8rem'
+                          fontSize: '0.82rem'
                         }}>
                           {user?.nickname?.[0] || 'C'}
                         </div>
                       )}
                     </div>
                   );
-                }))}
+                })}
+
+                {/* AI Typing Indicator Bubble */}
+                {isTyping && (
+                  <div style={{ display: 'flex', gap: '0.65rem', alignItems: 'flex-start', animation: 'fadeIn 0.2s ease-out' }}>
+                    <div style={{
+                      width: '34px',
+                      height: '34px',
+                      borderRadius: '50%',
+                      background: 'linear-gradient(135deg, #0284c7, #6366f1)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      flexShrink: 0,
+                      marginTop: '2px'
+                    }}>
+                      <AiPartnerTrackingIcon size={19} color="#ffffff" glowColor="rgba(255,255,255,0.8)" />
+                    </div>
+                    <div style={{
+                      background: 'rgba(30, 41, 59, 0.75)',
+                      border: '1px solid rgba(255, 255, 255, 0.1)',
+                      borderRadius: '1.15rem 1.15rem 1.15rem 0.25rem',
+                      padding: '0.85rem 1.25rem',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '0.45rem'
+                    }}>
+                      <span className="typing-dot" />
+                      <span className="typing-dot" />
+                      <span className="typing-dot" />
+                      <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginLeft: '0.4rem', fontWeight: 600 }}>
+                        {partnerLanguage === 'uz' ? 'AI yozmoqda...' : 'AI is typing...'}
+                      </span>
+                    </div>
+                  </div>
+                )}
+
                 <div ref={messagesEndRef} />
               </div>
 
-              {/* Speaking / Input Control Bar in Transcript View */}
-              {isSessionStarted && (
-                <div style={{
-                  borderTop: '1px solid rgba(255,255,255,0.08)',
-                  paddingTop: '0.85rem',
-                  marginTop: 'auto'
-                }}>
-                  
-                  {/* Speaking Indicator Status */}
-                  {isRecording && (
-                    <div style={{
-                      background: 'linear-gradient(135deg, rgba(244, 63, 94, 0.15), rgba(15, 23, 42, 0.6))',
+              {/* Chat Mode Bottom Input Bar */}
+              <div style={{
+                borderTop: '1px solid rgba(255,255,255,0.08)',
+                padding: '0.85rem 0.5rem 0',
+                marginTop: 'auto'
+              }}>
+                <div style={{ display: 'flex', gap: '0.65rem', alignItems: 'center' }}>
+                  <input
+                    type="text"
+                    placeholder={partnerLanguage === 'uz' ? 'Javobingizni bu yerga yozing (Enter bosing)...' : 'Type your IELTS response here (Press Enter)...'}
+                    className="glass-input"
+                    value={userInputText}
+                    onChange={(e) => setUserInputText(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' && userInputText.trim() && !isTyping) {
+                        submitCandidateTurn(userInputText.trim(), true);
+                      }
+                    }}
+                    disabled={isTyping}
+                    style={{ flex: 1, height: '46px', fontSize: '0.9rem', padding: '0 1.15rem' }}
+                  />
+
+                  <button
+                    onClick={() => {
+                      if (userInputText.trim() && !isTyping) {
+                        submitCandidateTurn(userInputText.trim(), true);
+                      }
+                    }}
+                    disabled={!userInputText.trim() || isTyping}
+                    className="glass-button"
+                    style={{
+                      padding: '0.75rem 1.35rem',
                       borderRadius: '0.85rem',
-                      padding: '0.65rem 1rem',
-                      marginBottom: '0.65rem',
-                      border: '1px solid var(--accent-rose)',
+                      background: userInputText.trim() && !isTyping ? 'var(--accent-cyan)' : 'rgba(255,255,255,0.05)',
+                      color: userInputText.trim() && !isTyping ? '#000' : 'var(--text-muted)',
+                      cursor: userInputText.trim() && !isTyping ? 'pointer' : 'not-allowed',
+                      border: 'none',
                       display: 'flex',
                       alignItems: 'center',
-                      justifyContent: 'space-between'
-                    }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-                        <div style={{ width: '10px', height: '10px', borderRadius: '50%', background: 'var(--accent-rose)', animation: 'pulse 1s infinite' }} />
-                        <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#fff' }}>
-                          Listening to your voice... ({formatTimer(speechSeconds)})
-                        </span>
-                      </div>
-
-                      <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                        Speak freely. Press "Finish Answer" when done.
-                      </span>
-                    </div>
-                  )}
-
-                  <div style={{ display: 'flex', gap: '0.65rem', alignItems: 'center' }}>
-                    {!isRecording ? (
-                      <button
-                        onClick={startRecording}
-                        className="glass-button glass-button-primary"
-                        style={{
-                          flex: 1,
-                          padding: '0.85rem',
-                          borderRadius: '1rem',
-                          background: 'linear-gradient(135deg, #f43f5e, #fb7185)',
-                          fontWeight: 700,
-                          fontSize: '0.925rem'
-                        }}
-                      >
-                        <Mic size={18} />
-                        <span>Hold Mic / Press to Answer Aloud</span>
-                      </button>
-                    ) : (
-                      <button
-                        onClick={stopRecordingAndSend}
-                        className="glass-button glass-button-danger"
-                        style={{
-                          flex: 1,
-                          padding: '0.85rem',
-                          borderRadius: '1rem',
-                          background: 'rgba(239, 68, 68, 0.35)',
-                          borderColor: 'rgba(239, 68, 68, 0.8)',
-                          fontWeight: 700,
-                          fontSize: '0.925rem'
-                        }}
-                      >
-                        <Square size={17} />
-                        <span>Finish Speaking & Send Turn</span>
-                      </button>
-                    )}
-
-                    {/* Optional Type Answer / Quick Send */}
-                    <input
-                      type="text"
-                      placeholder="Or type a quick response here..."
-                      className="glass-input"
-                      value={userInputText}
-                      onChange={(e) => setUserInputText(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' && userInputText.trim()) {
-                          submitCandidateTurn(userInputText.trim(), true);
-                        }
-                      }}
-                      style={{ flex: 1.2, height: '44px', fontSize: '0.85rem' }}
-                    />
-
-                    {userInputText.trim() && (
-                      <button
-                        onClick={() => submitCandidateTurn(userInputText.trim(), true)}
-                        className="glass-button"
-                        style={{ padding: '0.7rem 1rem', borderRadius: '0.85rem', background: 'var(--accent-cyan)', color: '#000' }}
-                      >
-                        <Send size={16} />
-                      </button>
-                    )}
-
-                    {/* Complete & Evaluate Session Button */}
-                    <button
-                      onClick={finishSessionAndEvaluate}
-                      disabled={messages.filter(m => m.sender === 'candidate').length === 0 || isEvaluating}
-                      className="glass-button"
-                      style={{
-                        padding: '0.85rem 1.25rem',
-                        borderRadius: '1rem',
-                        borderColor: 'var(--accent-emerald)',
-                        background: 'rgba(16, 185, 129, 0.15)',
-                        color: '#fff',
-                        fontWeight: 700,
-                        fontSize: '0.85rem',
-                        whiteSpace: 'nowrap'
-                      }}
-                    >
-                      <Award size={16} color="var(--accent-emerald)" />
-                      <span>Finish & Grade</span>
-                    </button>
-                  </div>
+                      gap: '0.4rem',
+                      fontWeight: 700
+                    }}
+                  >
+                    <Send size={17} />
+                    <span>{partnerLanguage === 'uz' ? 'Yuborish' : 'Send'}</span>
+                  </button>
                 </div>
-              )}
+              </div>
 
             </div>
           )
@@ -1541,20 +1727,18 @@ export default function AIPracticePartnerModal({ isOpen, onClose, onSaveNote, us
             }}>
               <div>
                 <span className="glass-badge" style={{ color: 'var(--accent-cyan)', fontWeight: 800 }}>
-                  Dialogue Diagnostic Report
+                  {partnerLanguage === 'uz' ? 'Suhbat Diagnostikasi' : 'Dialogue Practice Summary'}
                 </span>
-                <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.5rem', marginTop: '0.3rem' }}>
-                  <span style={{ fontSize: '2.5rem', fontWeight: 900, color: '#fff', lineHeight: 1 }}>
-                    Band {finalReport.overallBand || (finalReport.provisionalBand ? `${finalReport.provisionalBand} (Prov.)` : '—')}
-                  </span>
-                  <span style={{ fontSize: '0.9rem', color: 'var(--accent-emerald)', fontWeight: 700 }}>
-                    {finalReport.overallBand
-                      ? (parseFloat(finalReport.overallBand) >= 7.5 ? '✓ Target Achieved!' : 'Aiming for 7.5+')
-                      : (finalReport.provisionalBand ? 'Provisional Practice Band' : 'Unscored')}
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', marginTop: '0.4rem' }}>
+                  <CheckCircle2 size={26} color="var(--accent-emerald)" />
+                  <span style={{ fontSize: '1.75rem', fontWeight: 900, color: '#fff', lineHeight: 1.2 }}>
+                    {partnerLanguage === 'uz' ? 'Mashg‘ulot Yakunlandi' : 'Practice Completed'}
                   </span>
                 </div>
-                <p style={{ margin: '0.35rem 0 0', fontSize: '0.825rem', color: 'var(--text-sub)' }}>
-                  {finalReport.provisionalNote || `Evaluated across ${finalReport.stats.turnsCount} turns (${finalReport.stats.sessionMinutes} mins dialogue, ~${finalReport.stats.avgWpm} WPM)`}
+                <p style={{ margin: '0.4rem 0 0', fontSize: '0.85rem', color: 'var(--text-sub)' }}>
+                  {partnerLanguage === 'uz'
+                    ? `${finalReport.stats.turnsCount} ta bosqich, jami ${finalReport.stats.totalWords} ta so‘z (${finalReport.stats.sessionMinutes} daqiqa suhbat, ~${finalReport.stats.avgWpm} WPM)`
+                    : `Completed ${finalReport.stats.turnsCount} turns across ${finalReport.stats.sessionMinutes} mins dialogue (~${finalReport.stats.avgWpm} WPM)`}
                 </p>
               </div>
 
@@ -1569,11 +1753,11 @@ export default function AIPracticePartnerModal({ isOpen, onClose, onSaveNote, us
                 style={{ padding: '0.75rem 1.25rem', fontSize: '0.85rem' }}
               >
                 <RotateCcw size={16} />
-                <span>Start New 30-Min Session</span>
+                <span>{partnerLanguage === 'uz' ? 'Yangi Suhbat Boshlash' : 'Start New Practice'}</span>
               </button>
             </div>
 
-            {/* Criteria Breakdown Grid */}
+            {/* Dialogue Activity & Fluency Metrics Grid */}
             <div style={{
               display: 'grid',
               gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))',
@@ -1581,36 +1765,50 @@ export default function AIPracticePartnerModal({ isOpen, onClose, onSaveNote, us
               marginBottom: '1.5rem'
             }}>
               <div className="glass-panel" style={{ padding: '1rem', textAlign: 'center', borderRadius: '1rem' }}>
-                <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 700 }}>Fluency & Coherence</span>
+                <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 700 }}>
+                  {partnerLanguage === 'uz' ? 'Suhbat Bosqichlari' : 'Dialogue Turns'}
+                </span>
                 <div style={{ fontSize: '1.75rem', fontWeight: 900, color: 'var(--accent-cyan)', margin: '0.2rem 0' }}>
-                  {finalReport.scores.fc || '—'}
-                </div>
-                <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>Flow & Transitions</span>
-              </div>
-
-              <div className="glass-panel" style={{ padding: '1rem', textAlign: 'center', borderRadius: '1rem' }}>
-                <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 700 }}>Lexical Resource</span>
-                <div style={{ fontSize: '1.75rem', fontWeight: 900, color: 'var(--accent-purple)', margin: '0.2rem 0' }}>
-                  {finalReport.scores.lr || '—'}
-                </div>
-                <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>Vocabulary Variety</span>
-              </div>
-
-              <div className="glass-panel" style={{ padding: '1rem', textAlign: 'center', borderRadius: '1rem' }}>
-                <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 700 }}>Grammar Range</span>
-                <div style={{ fontSize: '1.75rem', fontWeight: 900, color: 'var(--accent-rose)', margin: '0.2rem 0' }}>
-                  {finalReport.scores.gra || '—'}
-                </div>
-                <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>Complex Structures</span>
-              </div>
-
-              <div className="glass-panel" style={{ padding: '1rem', textAlign: 'center', borderRadius: '1rem' }}>
-                <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 700 }}>Pronunciation</span>
-                <div style={{ fontSize: '1.75rem', fontWeight: 900, color: 'var(--accent-amber)', margin: '0.2rem 0' }}>
-                  {finalReport.scores.pr || '—'}
+                  {finalReport.stats.turnsCount}
                 </div>
                 <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>
-                  {finalReport.scores.pr && finalReport.scores.pr !== '—' ? 'Clarity & Pace' : 'Not Assessed (Audio Required)'}
+                  {partnerLanguage === 'uz' ? 'Savol-javoblar soni' : 'Exchanges completed'}
+                </span>
+              </div>
+
+              <div className="glass-panel" style={{ padding: '1rem', textAlign: 'center', borderRadius: '1rem' }}>
+                <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 700 }}>
+                  {partnerLanguage === 'uz' ? 'Jami So‘zlar' : 'Words Spoken'}
+                </span>
+                <div style={{ fontSize: '1.75rem', fontWeight: 900, color: 'var(--accent-purple)', margin: '0.2rem 0' }}>
+                  {finalReport.stats.totalWords}
+                </div>
+                <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>
+                  {partnerLanguage === 'uz' ? 'Aytilgan so‘zlar soni' : 'Total candidate output'}
+                </span>
+              </div>
+
+              <div className="glass-panel" style={{ padding: '1rem', textAlign: 'center', borderRadius: '1rem' }}>
+                <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 700 }}>
+                  {partnerLanguage === 'uz' ? 'Mashg‘ulot Vaqti' : 'Practice Duration'}
+                </span>
+                <div style={{ fontSize: '1.75rem', fontWeight: 900, color: 'var(--accent-emerald)', margin: '0.2rem 0' }}>
+                  {finalReport.stats.sessionMinutes}m
+                </div>
+                <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>
+                  {partnerLanguage === 'uz' ? 'Faol suhbat vaqti' : 'Active conversation time'}
+                </span>
+              </div>
+
+              <div className="glass-panel" style={{ padding: '1rem', textAlign: 'center', borderRadius: '1rem' }}>
+                <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 700 }}>
+                  {partnerLanguage === 'uz' ? 'Nutq Tezligi' : 'Speaking Pace'}
+                </span>
+                <div style={{ fontSize: '1.75rem', fontWeight: 900, color: 'var(--accent-amber)', margin: '0.2rem 0' }}>
+                  ~{finalReport.stats.avgWpm}
+                </div>
+                <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>
+                  WPM (Words / min)
                 </span>
               </div>
             </div>
@@ -1619,7 +1817,7 @@ export default function AIPracticePartnerModal({ isOpen, onClose, onSaveNote, us
             <div className="glass-panel" style={{ padding: '1.25rem', marginBottom: '1.25rem', borderRadius: '1rem' }}>
               <h4 style={{ fontSize: '0.95rem', fontWeight: 800, color: 'var(--accent-emerald)', display: 'flex', alignItems: 'center', gap: '0.4rem', marginBottom: '0.75rem' }}>
                 <CheckCircle2 size={16} />
-                <span>Demonstrated Strengths in Dialogue</span>
+                <span>{partnerLanguage === 'uz' ? 'Suhbatdagi Kuchli Jihatlar' : 'Demonstrated Strengths in Dialogue'}</span>
               </h4>
               <ul style={{ margin: 0, paddingLeft: '1.2rem', color: 'var(--text-sub)', fontSize: '0.85rem', lineHeight: 1.6 }}>
                 {finalReport.strengths.map((str, i) => (
@@ -1632,7 +1830,7 @@ export default function AIPracticePartnerModal({ isOpen, onClose, onSaveNote, us
             <div className="glass-panel" style={{ padding: '1.25rem', borderRadius: '1rem' }}>
               <h4 style={{ fontSize: '0.95rem', fontWeight: 800, color: 'var(--accent-cyan)', display: 'flex', alignItems: 'center', gap: '0.4rem', marginBottom: '0.85rem' }}>
                 <Sparkles size={16} />
-                <span>Examiner Actionable Native Upgrades</span>
+                <span>{partnerLanguage === 'uz' ? 'Tavsiya Etilgan Fraza va Yaxshilanishlar' : 'Actionable Native Upgrades'}</span>
               </h4>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
@@ -1658,7 +1856,11 @@ export default function AIPracticePartnerModal({ isOpen, onClose, onSaveNote, us
                           style={{ padding: '0.3rem 0.65rem', fontSize: '0.72rem' }}
                         >
                           {isSaved ? <Check size={13} color="var(--accent-emerald)" /> : <Bookmark size={13} />}
-                          <span>{isSaved ? 'Saved to Notes' : 'Save to Notes'}</span>
+                          <span>
+                            {isSaved
+                              ? (partnerLanguage === 'uz' ? 'Saqlandi' : 'Saved to Notes')
+                              : (partnerLanguage === 'uz' ? 'Saqlash' : 'Save to Notes')}
+                          </span>
                         </button>
                       </div>
                       <div style={{ fontSize: '0.85rem', fontWeight: 700, color: '#fff', marginBottom: '0.25rem' }}>

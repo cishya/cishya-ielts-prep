@@ -1283,24 +1283,28 @@ export default function MockExamView({
       const combinedVerbatim = [p1Text, p2Text, p3Text].filter(Boolean).join('\n\n');
       setCandidateVerbatimTranscript(combinedVerbatim);
 
+      const p1Duration = part1DurationsRef.current.reduce((a, b) => a + b, 0);
+      const p2Duration = part2DurationRef.current || 0;
+      const p3Duration = part3DurationsRef.current.reduce((a, b) => a + b, 0);
+
       const parts = [
         {
           transcript: p1Text,
-          durationSeconds: part1DurationsRef.current.reduce((a, b) => a + b, 0) || 60,
+          durationSeconds: p1Duration > 0 ? p1Duration : null,
           section: 'Part 1',
           topicTitle: activeSet.part1Topic || activeSet.part1Questions[0],
           questionText: activeSet.part1Questions.join('. '),
         },
         {
           transcript: p2Text,
-          durationSeconds: part2DurationRef.current || 90,
+          durationSeconds: p2Duration > 0 ? p2Duration : null,
           section: 'Part 2',
           topicTitle: activeSet.part2CueCard.title,
           questionText: `${activeSet.part2CueCard.title}. ${(activeSet.part2CueCard.bullets || []).join('. ')}`,
         },
         {
           transcript: p3Text,
-          durationSeconds: part3DurationsRef.current.reduce((a, b) => a + b, 0) || 75,
+          durationSeconds: p3Duration > 0 ? p3Duration : null,
           section: 'Part 3',
           topicTitle: activeSet.part3Questions[0],
           questionText: activeSet.part3Questions.join('. '),
@@ -1320,7 +1324,8 @@ export default function MockExamView({
       }
 
       if (onSessionComplete) onSessionComplete({ 
-        overallBand: finalBand, 
+        overallBand: result.overallBand || null,
+        provisionalBand: result.provisionalBand || null,
         criteria: result.criteria, 
         section: 'Full Mock Exam' 
       });
@@ -1353,13 +1358,13 @@ export default function MockExamView({
       if (transcript) {
         if (examStage === 'part1') {
           part1TranscriptsRef.current.push(transcript);
-          part1DurationsRef.current.push(speechSeconds || 15);
+          part1DurationsRef.current.push(speechSeconds > 0 ? speechSeconds : 0);
         } else if (examStage === 'part2_speak') {
           part2TranscriptRef.current = transcript;
-          part2DurationRef.current = speechSeconds || 30;
+          part2DurationRef.current = speechSeconds > 0 ? speechSeconds : 0;
         } else if (examStage === 'part3') {
           part3TranscriptsRef.current.push(transcript);
-          part3DurationsRef.current.push(speechSeconds || 15);
+          part3DurationsRef.current.push(speechSeconds > 0 ? speechSeconds : 0);
         }
       }
     }
@@ -2321,7 +2326,7 @@ export default function MockExamView({
               confirmedCorrections: mockScore.confirmedCorrections || [],
               stats: {
                 wordCount: (candidateVerbatimTranscript || mockScore.candidateVerbatimTranscript || '').split(/\s+/).filter(Boolean).length,
-                durationSeconds: (part1DurationsRef.current.reduce((a, b) => a + b, 0) + (part2DurationRef.current || 0) + part3DurationsRef.current.reduce((a, b) => a + b, 0)) || 60,
+                durationSeconds: (part1DurationsRef.current.reduce((a, b) => a + b, 0) + (part2DurationRef.current || 0) + part3DurationsRef.current.reduce((a, b) => a + b, 0)) || null,
                 speechRate: 0,
                 fillerCount: 0,
               },
@@ -2331,9 +2336,9 @@ export default function MockExamView({
 
         {/* Action Buttons */}
         <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'center', flexWrap: 'wrap' }}>
-          {onOpenCertificate && mockScore.provisionalBand && (
+          {onOpenCertificate && (mockScore.overallBand || mockScore.provisionalBand) && (
             <button
-              onClick={() => onOpenCertificate({ ...mockScore, overallBand: mockScore.provisionalBand })}
+              onClick={() => onOpenCertificate({ ...mockScore, overallBand: mockScore.overallBand || null })}
               className="glass-button"
               style={{
                 padding: '0.85rem 1.75rem',

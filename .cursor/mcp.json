@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "talktocursor": {
+      "command": "npx",
+      "args": ["-y", "--prefer-online", "talktocursor@latest"]
+    }
+  }
+}

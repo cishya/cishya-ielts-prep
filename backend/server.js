@@ -17,6 +17,7 @@ import generateStoryRouter from './routes/generateStory.js';
 import practicePartnerRouter from './routes/practicePartner.js';
 import billingRouter from './routes/billing.js';
 import mockSessionRouter from './routes/mockSession.js';
+import voiceRouter from './routes/voice.js';
 
 import { authenticateUser } from './middleware/auth.js';
 import { requireQuota } from './middleware/quota.js';
@@ -189,6 +190,9 @@ app.use('/api/generate-story', authenticateUser, requireQuota('stories'), genera
 
 // AI Practice Partner Conversational Chat (Gemini AI) — requires verified auth & chats quota
 app.use('/api/practice-partner', authenticateUser, requireQuota('chats'), practicePartnerRouter);
+
+// Studio Neural Audio Synthesis & Streaming Service (English & Native Uzbek)
+app.use('/api/voice', voiceRouter);
 
 // ---------------------------------------------------------------------------
 // 404 handler

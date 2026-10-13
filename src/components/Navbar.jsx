@@ -34,6 +34,7 @@ export default function Navbar({
   onOpenPlans
 }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { t, language } = useTranslation();
 
   // Smooth sliding active pill indicator state and refs
   const [sliderStyle, setSliderStyle] = useState({ left: 0, top: 0, width: 0, height: 0, ready: false });
@@ -54,7 +55,7 @@ export default function Navbar({
         ready: prev.width > 0,
       }));
     }
-  }, [activeTab]);
+  }, [activeTab, language]);
 
   useLayoutEffect(() => {
     updateSlider();
@@ -82,7 +83,6 @@ export default function Navbar({
     return diffDays > 0 ? diffDays : 0;
   };
 
-  const { t } = useTranslation();
   const daysLeft = calculateDaysLeft();
 
   // Streamlined, punchy labels so all sections fit stylishly without overlapping
@@ -133,8 +133,10 @@ export default function Navbar({
             justifyContent: 'center', 
             flex: '1 1 auto', 
             minWidth: 0,
-            padding: '0.2rem 0.5rem',
-            overflow: 'visible'
+            padding: '0.15rem 0.35rem',
+            overflow: 'visible',
+            position: 'relative',
+            zIndex: 5
           }} 
           className="desktop-nav"
         >
@@ -144,9 +146,10 @@ export default function Navbar({
             style={{
               display: 'inline-flex',
               alignItems: 'center',
-              gap: '0.12rem',
-              minHeight: '44px',
-              padding: '0.22rem 0.5rem',
+              gap: '0.08rem',
+              minHeight: '40px',
+              maxWidth: '100%',
+              padding: '0.18rem 0.38rem',
               borderRadius: '9999px',
               background: 'linear-gradient(145deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.25) 100%)',
               border: '1.8px solid #ffffff',
@@ -195,11 +198,11 @@ export default function Navbar({
                     zIndex: 2,
                     display: 'inline-flex',
                     alignItems: 'center',
-                    gap: '0.22rem',
-                    padding: '0.38rem 0.50rem',
-                    minHeight: '36px',
+                    gap: '0.18rem',
+                    padding: '0.34rem 0.44rem',
+                    minHeight: '34px',
                     borderRadius: '9999px',
-                    fontSize: '0.74rem',
+                    fontSize: '0.71rem',
                     fontWeight: isActive ? 800 : 700,
                     border: '1.5px solid transparent',
                     background: 'transparent',
@@ -213,7 +216,7 @@ export default function Navbar({
                   }}
                 >
                   <Icon 
-                    size={13} 
+                    size={12} 
                     color={isActive ? '#7dd3fc' : 'currentColor'} 
                     style={{ filter: isActive ? 'drop-shadow(0 0 6px rgba(56, 189, 248, 0.85))' : 'none', transition: 'all 0.25s ease' }}
                   />
@@ -221,12 +224,12 @@ export default function Navbar({
                   {item.badgeCount > 0 && (
                     <span style={{ 
                       fontSize: '0.62rem', 
-                      padding: '0.06rem 0.38rem', 
+                      padding: '0.06rem 0.36rem', 
                       borderRadius: '99px', 
                       background: item.id === 'notes'
                         ? 'rgba(239, 68, 68, 0.18)'
                         : (isActive ? 'rgba(255, 255, 255, 0.25)' : 'rgba(56, 189, 248, 0.2)'), 
-                      color: item.id === 'notes' ? '#ef4444' : (isActive ? '#0284c7' : '#38bdf8'), 
+                        color: item.id === 'notes' ? '#ef4444' : (isActive ? '#0284c7' : '#38bdf8'), 
                       border: item.id === 'notes' ? '1px solid rgba(239, 68, 68, 0.4)' : 'none',
                       fontWeight: 800,
                       boxShadow: item.id === 'notes' ? '0 0 8px rgba(239, 68, 68, 0.3)' : 'none',
@@ -242,7 +245,7 @@ export default function Navbar({
         </nav>
 
         {/* Right Section: Fixed right anchor with AI Partner (squircle), and FREE grouped close to Profile */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexShrink: 0 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexShrink: 0, position: 'relative', zIndex: 10 }} className="nav-right-section">
           
           {/* Practice with AI Button - Optical 3D Liquid Glass with Specular Glint */}
           <button
@@ -251,30 +254,30 @@ export default function Navbar({
             style={{
               position: 'relative',
               overflow: 'hidden',
-              marginLeft: '0.45rem',
+              marginLeft: '0.25rem',
               background: 'linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(224, 242, 254, 0.6) 42%, rgba(186, 230, 253, 0.35) 75%, rgba(255, 255, 255, 0.75) 100%)',
               border: '1.5px solid #ffffff',
               color: '#0284c7',
               cursor: 'pointer',
               display: 'inline-flex',
               alignItems: 'center',
-              gap: '0.45rem',
+              gap: '0.40rem',
               borderRadius: '0.75rem',
-              padding: '0.45rem 0.85rem',
+              padding: '0.40rem 0.72rem',
               boxShadow: 'inset 0 2px 3px 0 #ffffff, inset 0 -1.5px 2px 0 rgba(56, 189, 248, 0.45), inset 2px 0 2.5px rgba(255, 255, 255, 0.75), inset -2px 0 2.5px rgba(255, 255, 255, 0.75), 0 0 20px rgba(56, 189, 248, 0.38), 0 4px 14px rgba(255, 255, 255, 0.4)',
               backdropFilter: 'blur(28px)',
               WebkitBackdropFilter: 'blur(28px)',
               whiteSpace: 'nowrap',
-              fontSize: '0.8rem',
+              fontSize: '0.78rem',
               flexShrink: 0,
-              minHeight: '38px',
+              minHeight: '36px',
               transition: 'all 0.22s cubic-bezier(0.16, 1, 0.3, 1)'
             }}
             title="Practice with IELTS AI Speaking Partner"
           >
             {/* Optical Top Specular Streak */}
             <span style={{ position: 'absolute', top: 0, left: '12%', right: '12%', height: '1.5px', background: 'linear-gradient(90deg, transparent, #ffffff 50%, transparent)', pointerEvents: 'none' }} />
-            <AiPartnerTrackingIcon size={24} color="#0284c7" />
+            <AiPartnerTrackingIcon size={21} color="#0284c7" />
             <span style={{ fontWeight: 800, textShadow: '0 1px 0 rgba(255, 255, 255, 0.8)' }}>AI Partner</span>
           </button>
 
@@ -600,55 +603,117 @@ export default function Navbar({
           .desktop-nav { display: none !important; }
           .mobile-toggle { display: flex !important; }
         }
-        @media (max-width: 1400px) {
+        /* Responsive scaling across laptop, tablet landscape, and desktop viewports */
+        @media (max-width: 1440px) {
           .nav-tab-item {
-            padding: 0.36rem 0.44rem !important;
-            font-size: 0.72rem !important;
-            gap: 0.20rem !important;
+            padding: 0.30rem 0.38rem !important;
+            font-size: 0.69rem !important;
+            gap: 0.14rem !important;
           }
           .nav-pills-bar {
-            gap: 0.10rem !important;
-            padding: 0.20rem 0.45rem !important;
+            gap: 0.06rem !important;
+            padding: 0.16rem 0.32rem !important;
+          }
+          .nav-ai-partner-btn {
+            padding: 0.38rem 0.65rem !important;
+            font-size: 0.76rem !important;
+            margin-left: 0.20rem !important;
+          }
+          .nav-right-section {
+            gap: 0.40rem !important;
           }
         }
-        @media (max-width: 1240px) {
+        @media (max-width: 1366px) {
           .nav-tab-item {
-            padding: 0.34rem 0.36rem !important;
-            font-size: 0.70rem !important;
-            gap: 0.16rem !important;
+            padding: 0.28rem 0.32rem !important;
+            font-size: 0.66rem !important;
+            gap: 0.12rem !important;
+          }
+          .nav-tab-item svg {
+            width: 12px !important;
+            height: 12px !important;
           }
           .nav-pills-bar {
-            gap: 0.08rem !important;
-            padding: 0.18rem 0.40rem !important;
+            gap: 0.04rem !important;
+            padding: 0.14rem 0.26rem !important;
           }
           .navbar-header-inner {
             padding-left: 0.75rem !important;
             padding-right: 0.75rem !important;
             gap: 0.4rem !important;
           }
+          .nav-ai-partner-btn {
+            padding: 0.35rem 0.58rem !important;
+            font-size: 0.74rem !important;
+            margin-left: 0.12rem !important;
+          }
+          .nav-right-section {
+            gap: 0.35rem !important;
+          }
         }
-        @media (max-width: 1120px) {
+        @media (max-width: 1240px) {
           .nav-tab-item {
-            padding: 0.32rem 0.30rem !important;
-            font-size: 0.67rem !important;
-            gap: 0.14rem !important;
+            padding: 0.24rem 0.26rem !important;
+            font-size: 0.63rem !important;
+            gap: 0.10rem !important;
           }
           .nav-tab-item svg {
-            width: 12px !important;
-            height: 12px !important;
+            width: 11px !important;
+            height: 11px !important;
+          }
+          .nav-pills-bar {
+            gap: 0.03rem !important;
+            padding: 0.12rem 0.20rem !important;
           }
           .logo-subtitle { display: none !important; }
           .nav-profile-name { display: none !important; }
+          .nav-ai-partner-btn {
+            padding: 0.32rem 0.52rem !important;
+            font-size: 0.72rem !important;
+          }
           .navbar-header-inner {
             padding-left: 0.5rem !important;
             padding-right: 0.5rem !important;
             gap: 0.3rem !important;
           }
         }
+        @media (max-width: 1140px) {
+          .nav-tab-item {
+            padding: 0.20rem 0.22rem !important;
+            font-size: 0.59rem !important;
+            gap: 0.08rem !important;
+          }
+          .nav-tab-item svg {
+            width: 10px !important;
+            height: 10px !important;
+          }
+          .nav-pills-bar {
+            gap: 0.02rem !important;
+            padding: 0.10rem 0.14rem !important;
+          }
+          .nav-ai-partner-btn {
+            padding: 0.28rem 0.46rem !important;
+            font-size: 0.68rem !important;
+          }
+          .nav-ai-partner-btn svg {
+            width: 16px !important;
+            height: 16px !important;
+          }
+          .nav-plan-badge {
+            padding: 0.26rem 0.42rem !important;
+            font-size: 0.66rem !important;
+          }
+          .profile-pill-button {
+            padding: 0.15rem 0.32rem 0.15rem 0.15rem !important;
+          }
+        }
         @media (max-width: 1040px) {
           .nav-tab-item {
-            padding: 0.30rem 0.26rem !important;
-            font-size: 0.64rem !important;
+            padding: 0.18rem 0.18rem !important;
+            font-size: 0.57rem !important;
+          }
+          .nav-tab-item span {
+            letter-spacing: -0.02em;
           }
         }
       `}</style>

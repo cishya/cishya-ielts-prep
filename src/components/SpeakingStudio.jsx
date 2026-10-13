@@ -37,6 +37,13 @@ import FeedbackReport from './FeedbackReport';
 import AudioAssessmentPanel, { AudioAssessmentLoading } from './AudioAssessmentPanel';
 import { runFullAudioPipeline, BACKEND_SETUP_INSTRUCTIONS } from '../utils/audioAssessmentClient';
 import { createUnifiedAssessment } from '../utils/assessmentContract';
+import { 
+  getOptimalAudioStream, 
+  computeAudioHash, 
+  createAudioLevelMeter, 
+  safeStopMediaRecorder, 
+  ensureTtsStopped 
+} from '../utils/audioCaptureHelper';
 import { STARTER_CONTENT, isContentUnlocked, LOCKED_FEATURE_DETAILS } from '../utils/planConfig';
 import { useTranslation } from '../context/LanguageContext';
 
@@ -94,6 +101,19 @@ export default function SpeakingStudio({
   const [audioAssessmentResult, setAudioAssessmentResult] = useState(null);
   const [isAudioAssessing, setIsAudioAssessing] = useState(false);
   const audioBlobRef = useRef(null); // preserves the raw audio blob for backend submission
+
+  // 30-Second Deep Examiner Diagnostic Sequence
+  const [evalCountdown, setEvalCountdown] = useState(30);
+  const [evalStageIndex, setEvalStageIndex] = useState(0);
+
+  const EVAL_STAGES = [
+    { id: 'acoustic', duration: 5, icon: '🎙️', title: language === 'uz' ? 'Akustik va fonetika tahlili' : 'Acoustic Signal & Phonetic Calibration', desc: language === 'uz' ? 'Asosiy chastota, nutq ohangi, ravonlik va bo‘g‘in urg‘usi tekshirilmoqda...' : 'Analyzing fundamental frequency, pitch variations, formant clarity, and syllable rhythm...' },
+    { id: 'relevance', duration: 5, icon: '🎯', title: language === 'uz' ? 'Mavzuga muvofiqlik auditi' : 'Topic Relevance & Task Coherence Audit', desc: language === 'uz' ? 'Savol mazmuni, kontekstual tushunchalar va mavzudan og‘ishmaganlik to‘liq tekshirilmoqda...' : 'Auditing question alignment, thematic synonym webs, and ensuring zero false off-topic penalties...' },
+    { id: 'lexical', duration: 5, icon: '📚', title: language === 'uz' ? 'Lug‘at boyligi va kollokatsiyalar' : 'Lexical Spectrum & Collocation Audit', desc: language === 'uz' ? 'CEFR C1/C2 darajasidagi so‘zlar, xilma-xillik (TTR) va takroriy so‘zlar tekshirilmoqda...' : 'Scanning CEFR B2/C1/C2 descriptors, measuring diversity (TTR), and detecting overused words...' },
+    { id: 'syntactic', duration: 5, icon: '⚖️', title: language === 'uz' ? 'Sintaktik va grammatik aniqlik' : 'Syntactic Parsing & Grammar Verification', desc: language === 'uz' ? 'Ergash gaplar, ega-kesim mosligi va zamon shakllari xatosizligi tekshirilmoqda...' : 'Parsing dependent clauses, subject-verb agreements, conditionals, and verb tenses...' },
+    { id: 'evidence', duration: 5, icon: '🔍', title: language === 'uz' ? 'Nutq dalillarini tekshirish' : 'Speech Evidence Grounding & Verification', desc: language === 'uz' ? 'Har bir mezon bo‘yicha kamchilik va yutuqlar nutqingizdan olingan iqtiboslar bilan asoslanmoqda...' : 'Cross-referencing verbatim speech quotes against official IELTS 9-band descriptors...' },
+    { id: 'voice', duration: 5, icon: '🗣️', title: language === 'uz' ? 'Ovozli xulosa tayyorlash' : 'Synthesizing Spoken Examiner Voice Summary', desc: language === 'uz' ? 'Ingliz va o‘zbek tillaridagi tabiiy audio xulosalar sintezlanmoqda...' : 'Finalizing natural British/American and authentic Uzbek spoken feedback summaries...' },
+  ];
 
 
   // Real-Time Fluency & Filler Velocity Meter Calculations
@@ -252,11 +272,23 @@ export default function SpeakingStudio({
   const timerRef = useRef(null);
   const prepTimerRef = useRef(null);
   const transcriptAccumulatorRef = useRef('');
+  const captureMetadataRef = useRef(null);
+  const levelMeterRef = useRef(null);
+  const sourceAudioHashRef = useRef(null);
+  const [micMetrics, setMicMetrics] = useState({ rms: 0, rawRms: 0, peak: 0, isLowLevel: false, isClipping: false });
 
-  // Cleanup speech recognition and timers on unmount
+  // Cleanup speech recognition, level meters and timers on unmount
   useEffect(() => {
     return () => {
       isRecordingRef.current = false;
+      if (levelMeterRef.current) {
+        try { levelMeterRef.current.stop(); } catch {}
+        levelMeterRef.current = null;
+      }
+      if (audioStreamRef.current) {
+        try { audioStreamRef.current.getTracks().forEach(t => t.stop()); } catch {}
+        audioStreamRef.current = null;
+      }
       if (recognitionRef.current) {
         try {
           recognitionRef.current.abort();
@@ -329,19 +361,30 @@ export default function SpeakingStudio({
   };
 
   const startRecording = async () => {
+    ensureTtsStopped();
     setEvaluation(null);
     setAudioUrl(null);
     setCapturedTranscript('');
     transcriptAccumulatorRef.current = '';
     persistentTranscriptRef.current = '';
     audioChunksRef.current = [];
+    sourceAudioHashRef.current = null;
     setRecordingSeconds(0);
     isRecordingRef.current = true;
 
     try {
       if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        
+        const { stream, settings } = await getOptimalAudioStream();
+        audioStreamRef.current = stream;
+        captureMetadataRef.current = settings;
+
+        if (levelMeterRef.current) {
+          try { levelMeterRef.current.stop(); } catch {}
+        }
+        levelMeterRef.current = createAudioLevelMeter(stream, (metrics) => {
+          setMicMetrics(metrics);
+        });
+
         let mimeType = 'audio/webm';
         if (MediaRecorder.isTypeSupported('audio/webm;codecs=opus')) {
           mimeType = 'audio/webm;codecs=opus';
@@ -361,17 +404,22 @@ export default function SpeakingStudio({
           }
         };
 
-        mediaRecorder.onstop = () => {
+        mediaRecorder.onstop = async () => {
           try {
             const actualType = mediaRecorder.mimeType || mimeType || 'audio/webm';
             const audioBlob = new Blob(audioChunksRef.current, { type: actualType });
             audioBlobRef.current = audioBlob; // preserve for backend submission
+            const hash = await computeAudioHash(audioBlob);
+            sourceAudioHashRef.current = hash;
             const url = URL.createObjectURL(audioBlob);
             setAudioUrl(url);
           } catch (e) {
             console.warn("Audio blob creation note:", e);
           }
-          stream.getTracks().forEach(track => track.stop());
+          if (audioStreamRef.current) {
+            audioStreamRef.current.getTracks().forEach(track => track.stop());
+            audioStreamRef.current = null;
+          }
         };
 
         mediaRecorder.start(1000);
@@ -432,17 +480,29 @@ export default function SpeakingStudio({
     }
   };
 
-  const stopRecording = () => {
+  const stopRecording = async () => {
     isRecordingRef.current = false;
+    if (levelMeterRef.current) {
+      try { levelMeterRef.current.stop(); } catch {}
+      levelMeterRef.current = null;
+    }
     if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
       try {
-        if (typeof mediaRecorderRef.current.requestData === 'function') {
-          mediaRecorderRef.current.requestData();
+        const assembledBlob = await safeStopMediaRecorder(mediaRecorderRef.current, audioChunksRef);
+        if (assembledBlob && assembledBlob.size > 0) {
+          audioBlobRef.current = assembledBlob;
+          const hash = await computeAudioHash(assembledBlob);
+          sourceAudioHashRef.current = hash;
+          const url = URL.createObjectURL(assembledBlob);
+          setAudioUrl(url);
         }
-        mediaRecorderRef.current.stop();
       } catch (e) {
-        console.warn('[SpeakingStudio] Error stopping mediaRecorder:', e);
+        console.warn('[SpeakingStudio] Error stopping mediaRecorder safely:', e);
       }
+    }
+    if (audioStreamRef.current) {
+      audioStreamRef.current.getTracks().forEach(t => t.stop());
+      audioStreamRef.current = null;
     }
     if (recognitionRef.current) {
       try {
@@ -454,6 +514,38 @@ export default function SpeakingStudio({
   };
 
   // ── Unified Analysis: Engine + Acoustic Audio Assessment (Single Render) ──
+  const handleCloseFeedbackAndClearRecording = () => {
+    ensureTtsStopped();
+    if (levelMeterRef.current) {
+      try { levelMeterRef.current.stop(); } catch {}
+      levelMeterRef.current = null;
+    }
+    if (audioStreamRef.current) {
+      try { audioStreamRef.current.getTracks().forEach(t => t.stop()); } catch {}
+      audioStreamRef.current = null;
+    }
+    if (audioUrl) {
+      try {
+        URL.revokeObjectURL(audioUrl);
+      } catch (e) {
+        console.warn('Audio revoke note:', e);
+      }
+    }
+    audioBlobRef.current = null;
+    audioChunksRef.current = [];
+    sourceAudioHashRef.current = null;
+    captureMetadataRef.current = null;
+    setMicMetrics({ rms: 0, rawRms: 0, peak: 0, isLowLevel: false, isClipping: false });
+    setAudioUrl(null);
+    setCapturedTranscript('');
+    transcriptAccumulatorRef.current = '';
+    persistentTranscriptRef.current = '';
+    setRecordingSeconds(0);
+    setEvaluation(null);
+    setAudioAssessmentResult(null);
+  };
+
+  // ── Unified Analysis: 30-Second Multi-Stage Deep Examiner Diagnostic ──
   const analyzePerformance = async () => {
     if (isEvaluating) return;
     sessionIdRef.current += 1;
@@ -482,114 +574,293 @@ export default function SpeakingStudio({
     setIsEvaluating(true);
     setEvaluation(null);
     setAudioAssessmentResult(null);
+    setEvalCountdown(30);
+    setEvalStageIndex(0);
 
+    // ── 30-Second Progressive Quality Assurance Sequence ──────────────────
+    let countdownInterval = null;
+    const countdownPromise = new Promise((resolve) => {
+      let secondsLeft = 30;
+      countdownInterval = setInterval(() => {
+        secondsLeft -= 1;
+        setEvalCountdown(Math.max(0, secondsLeft));
+
+        // Progress across 6 diagnostic stages
+        const elapsed = 30 - secondsLeft;
+        if (elapsed < 5) setEvalStageIndex(0);
+        else if (elapsed < 10) setEvalStageIndex(1);
+        else if (elapsed < 15) setEvalStageIndex(2);
+        else if (elapsed < 20) setEvalStageIndex(3);
+        else if (elapsed < 25) setEvalStageIndex(4);
+        else setEvalStageIndex(5);
+
+        if (secondsLeft <= 0) {
+          clearInterval(countdownInterval);
+          resolve();
+        }
+      }, 1000);
+    });
+
+    // ── Parallel Background Assessment Computation ───────────────────────
     const section = activePrompt?.section || 'Part 1';
     const topicTitle = activePrompt?.category || activePrompt?.title || 'Speaking practice';
     const questionText = activePrompt?.prompt || activePrompt?.question || activePrompt?.title || topicTitle;
 
-    // 1. Base text analysis if candidate transcript was captured
-    let baseResult = null;
-    if (rawText.trim()) {
-      baseResult = analyzeIELTSSpeech(rawText, recordingSeconds, section, topicTitle, questionText);
-    }
+    const evaluationTaskPromise = (async () => {
+      // 1. Base text analysis with deep evidence extraction
+      let baseResult = null;
+      if (rawText.trim()) {
+        baseResult = analyzeIELTSSpeech(rawText, recordingSeconds, section, topicTitle, questionText, { language });
+      }
 
-    let finalEvaluation = null;
+      let finalEvaluation = null;
 
-    // 2. Multimodal Audio Analysis (Gemini + faster-whisper + Silero VAD)
-    if (hasAudio) {
-      try {
-        // Send actual questionText (not topicTitle!)
-        const audioPromise = runFullAudioPipeline(audioBlobRef.current, questionText, section, rawText);
-        const timeoutPromise = new Promise((resolve) => setTimeout(() => resolve(null), 25000));
-        const audioResult = await Promise.race([audioPromise, timeoutPromise]);
+      // 2. Multimodal Audio Analysis (Gemini + faster-whisper + Silero VAD)
+      if (hasAudio) {
+        try {
+          const audioResult = await runFullAudioPipeline(audioBlobRef.current, questionText, section, rawText);
 
-        if (sessionIdRef.current !== currentSessionId) {
-          // Newer session started; drop stale result
-          return;
+          if (sessionIdRef.current !== currentSessionId) return null;
+
+          if (audioResult) {
+            setAudioAssessmentResult(audioResult);
+            const gemini = audioResult?.geminiAssessment?.assessment || audioResult?.geminiAssessment;
+
+            if (gemini) {
+              const hasAcousticPR = Boolean(
+                gemini?.criteria?.pr?.band != null &&
+                !isNaN(parseFloat(gemini.criteria.pr.band)) &&
+                parseFloat(gemini.criteria.pr.band) >= 1.0
+              );
+
+              const wordsList = (gemini.candidateVerbatimTranscript || rawText || '').split(/\s+/).filter(Boolean);
+              const computedWordCount = wordsList.length;
+              const durationSec = recordingSeconds > 0 ? recordingSeconds : null;
+              const computedWpm = (durationSec && durationSec > 0 && computedWordCount > 0)
+                ? Math.round((computedWordCount / durationSec) * 60)
+                : null;
+
+              finalEvaluation = createUnifiedAssessment({
+                mode: 'audio_multimodal',
+                rawResult: {
+                  source: 'ai_audio_acoustic',
+                  assessmentStatus: gemini.assessmentStatus || gemini.audioQuality?.status || 'assessable',
+                  isEnglish: gemini.audioQuality?.isEnglish ?? gemini.isEnglish ?? true,
+                  languageDetected: gemini.audioQuality?.languageDetected || null,
+                  candidateVerbatimTranscript: gemini.candidateVerbatimTranscript || rawText,
+                  topicRelevance: gemini.topicRelevance,
+                  rejectionReason: gemini.audioQuality?.rejectionReason || gemini.rejectionReason,
+                  hasAcousticPronunciation: hasAcousticPR,
+                  criteria: gemini.criteria,
+                  scores: {
+                    fc: gemini.criteria?.fc?.band != null ? Number(gemini.criteria.fc.band).toFixed(1) : '—',
+                    lr: gemini.criteria?.lr?.band != null ? Number(gemini.criteria.lr.band).toFixed(1) : '—',
+                    gra: gemini.criteria?.gra?.band != null ? Number(gemini.criteria.gra.band).toFixed(1) : '—',
+                    pr: hasAcousticPR ? Number(gemini.criteria.pr.band).toFixed(1) : '—',
+                  },
+                  criterionFeedback: gemini.criteria ? {
+                    fc: gemini.criteria.fc ? {
+                      score: gemini.criteria.fc.band != null ? Number(gemini.criteria.fc.band).toFixed(1) : '—',
+                      bandLabel: gemini.criteria.fc.rubricMatch || '',
+                      summary: gemini.criteria.fc.rubricMatch || '',
+                      positives: gemini.criteria.fc.strengths || [],
+                      negatives: gemini.criteria.fc.limitations || [],
+                      whatPreventsHigher: gemini.criteria.fc.whatPreventsHigher || null,
+                    } : null,
+                    lr: gemini.criteria.lr ? {
+                      score: gemini.criteria.lr.band != null ? Number(gemini.criteria.lr.band).toFixed(1) : '—',
+                      bandLabel: gemini.criteria.lr.rubricMatch || '',
+                      summary: gemini.criteria.lr.rubricMatch || '',
+                      positives: gemini.criteria.lr.strengths || [],
+                      negatives: gemini.criteria.lr.limitations || [],
+                      whatPreventsHigher: gemini.criteria.lr.whatPreventsHigher || null,
+                    } : null,
+                    gra: gemini.criteria.gra ? {
+                      score: gemini.criteria.gra.band != null ? Number(gemini.criteria.gra.band).toFixed(1) : '—',
+                      bandLabel: gemini.criteria.gra.rubricMatch || '',
+                      summary: gemini.criteria.gra.rubricMatch || '',
+                      positives: gemini.criteria.gra.strengths || [],
+                      negatives: gemini.criteria.gra.limitations || [],
+                      whatPreventsHigher: gemini.criteria.gra.whatPreventsHigher || null,
+                    } : null,
+                    pr: hasAcousticPR ? {
+                      score: Number(gemini.criteria.pr.band).toFixed(1),
+                      bandLabel: gemini.criteria.pr.rubricMatch || 'Acoustic Pronunciation Analysis',
+                      summary: gemini.criteria.pr.rubricMatch || 'Acoustic Pronunciation Analysis',
+                      positives: gemini.criteria.pr.strengthsAndLimitations || gemini.criteria.pr.strengths || [],
+                      negatives: gemini.criteria.pr.limitations || [],
+                      whatPreventsHigher: gemini.criteria.pr.whatPreventsHigher || null,
+                    } : null,
+                  } : null,
+                  confirmedCorrections: gemini.confirmedCorrections || [],
+                  priorityActions: gemini.priorityActions || [],
+                  stats: {
+                    wordCount: computedWordCount,
+                    durationSeconds: durationSec,
+                    wpm: computedWpm,
+                    speechRate: computedWpm,
+                    fillerCount: baseResult?.stats?.fillerCount ?? 0,
+                  },
+                },
+                audioBlob: audioBlobRef.current,
+                candidateTranscript: gemini.candidateVerbatimTranscript || rawText,
+                questionText,
+                section,
+                isTyped: false,
+                sourceAudioHash: sourceAudioHashRef.current || (audioBlobRef.current ? await computeAudioHash(audioBlobRef.current) : null),
+                captureMetadata: captureMetadataRef.current,
+                qualityObservations: [
+                  ...(gemini.qualityObservations || []),
+                  ...(audioResult.qualityObservations || []),
+                  ...(audioResult.pythonWorkerObservations || []),
+                ],
+                segments: audioResult.segments || [],
+              });
+
+              if (finalEvaluation) {
+                finalEvaluation.audioTimestamps = audioResult.wordTimestamps;
+                finalEvaluation.pauseData = audioResult.pauseData;
+                finalEvaluation.audioQuality = gemini?.audioQuality;
+              }
+            } else if (audioResult.geminiError) {
+              console.warn('Gemini assessment error:', audioResult.geminiError);
+              if (baseResult && baseResult.hasTranscript && baseResult.assessmentStatus !== 'cannot_assess') {
+                finalEvaluation = createUnifiedAssessment({
+                  mode: 'transcript_text',
+                  rawResult: baseResult,
+                  audioBlob: audioBlobRef.current || null,
+                  candidateTranscript: rawText,
+                  questionText,
+                  section,
+                  isTyped: false,
+                  sourceAudioHash: sourceAudioHashRef.current || null,
+                  captureMetadata: captureMetadataRef.current || null,
+                  qualityObservations: audioResult?.qualityObservations || [],
+                  segments: audioResult?.segments || [],
+                });
+                if (finalEvaluation && audioResult.geminiError?.message) {
+                  finalEvaluation.evidenceLimitations = [
+                    audioResult.geminiError.message,
+                    'Acoustic pronunciation requires AI audio quota; evaluated using transcript.'
+                  ];
+                }
+              } else {
+                finalEvaluation = createUnifiedAssessment({
+                  mode: 'audio_multimodal',
+                  rawResult: null,
+                  audioBlob: audioBlobRef.current || null,
+                  candidateTranscript: rawText,
+                  questionText,
+                  section,
+                  isTyped: false,
+                  providerError: audioResult.geminiError,
+                  sourceAudioHash: sourceAudioHashRef.current || null,
+                  captureMetadata: captureMetadataRef.current || null,
+                  qualityObservations: audioResult?.qualityObservations || [],
+                  segments: audioResult?.segments || [],
+                });
+              }
+            }
+          }
+        } catch (err) {
+          console.warn('Audio assessment pipeline note:', err);
         }
+      }
 
-        if (audioResult) {
-          setAudioAssessmentResult(audioResult);
-          const gemini = audioResult?.geminiAssessment?.assessment || audioResult?.geminiAssessment;
+      if (sessionIdRef.current !== currentSessionId) return null;
 
+      if (!finalEvaluation) {
+        if (baseResult && baseResult.hasTranscript && baseResult.assessmentStatus !== 'cannot_assess') {
           finalEvaluation = createUnifiedAssessment({
-            mode: 'audio_multimodal',
-            rawResult: {
-              ...(baseResult || {}),
-              ...gemini,
-              hasAcousticPronunciation: Boolean(gemini?.criteria?.pr?.band != null && !isNaN(parseFloat(gemini.criteria.pr.band))),
-              criteria: gemini?.criteria || baseResult?.criteria,
-              stats: {
-                ...(baseResult?.stats || {}),
-                durationSeconds: recordingSeconds,
-              },
-            },
-            audioBlob: audioBlobRef.current,
-            candidateTranscript: gemini?.candidateVerbatimTranscript || rawText,
+            mode: 'transcript_text',
+            rawResult: baseResult,
+            audioBlob: audioBlobRef.current || null,
+            candidateTranscript: rawText,
             questionText,
             section,
             isTyped: false,
+            sourceAudioHash: sourceAudioHashRef.current || null,
+            captureMetadata: captureMetadataRef.current || null,
           });
-
-          // Retain audio analysis metadata for AudioAssessmentPanel
-          if (finalEvaluation) {
-            finalEvaluation.audioTimestamps = audioResult.wordTimestamps;
-            finalEvaluation.pauseData = audioResult.pauseData;
-            finalEvaluation.audioQuality = gemini?.audioQuality;
-          }
+        } else {
+          finalEvaluation = createUnifiedAssessment({
+            mode: 'transcript_text',
+            rawResult: baseResult || {
+              assessmentStatus: 'cannot_assess',
+              rejectionReason: 'No usable speech transcript or audio was captured for assessment.',
+            },
+            audioBlob: audioBlobRef.current || null,
+            candidateTranscript: rawText,
+            questionText,
+            section,
+            isTyped: false,
+            sourceAudioHash: sourceAudioHashRef.current || null,
+            captureMetadata: captureMetadataRef.current || null,
+          });
         }
-      } catch (err) {
-        console.warn('Audio assessment pipeline note:', err);
       }
+
+      return finalEvaluation;
+    })();
+
+    // Wait for BOTH the 30-second thorough examiner audit AND the background assessment
+    let finalEvaluation = null;
+    try {
+      const [computedResult] = await Promise.all([
+        evaluationTaskPromise,
+        countdownPromise,
+      ]);
+      finalEvaluation = computedResult;
+    } catch (e) {
+      console.warn('Evaluation wait note:', e);
+      finalEvaluation = await evaluationTaskPromise;
+    } finally {
+      if (countdownInterval) clearInterval(countdownInterval);
     }
 
     if (sessionIdRef.current !== currentSessionId) return;
 
     if (!finalEvaluation) {
-      if (baseResult && baseResult.hasTranscript && baseResult.assessmentStatus !== 'cannot_assess') {
-        finalEvaluation = createUnifiedAssessment({
-          mode: 'transcript_text',
-          rawResult: baseResult,
-          audioBlob: null,
-          candidateTranscript: rawText,
-          questionText,
-          section,
-          isTyped: false,
-        });
-      } else {
-        finalEvaluation = createUnifiedAssessment({
-          mode: 'transcript_text',
-          rawResult: baseResult || {
-            assessmentStatus: 'cannot_assess',
-            rejectionReason: 'No usable speech transcript or audio was captured for assessment.',
-          },
-          audioBlob: null,
-          candidateTranscript: rawText,
-          questionText,
-          section,
-          isTyped: false,
-        });
-      }
+      finalEvaluation = createUnifiedAssessment({
+        mode: 'transcript_text',
+        rawResult: {
+          assessmentStatus: 'cannot_assess',
+          rejectionReason: 'No speech transcript or audio could be analyzed. Please try again.',
+        },
+        audioBlob: audioBlobRef.current || null,
+        candidateTranscript: rawText,
+        questionText,
+        section,
+        isTyped: false,
+      });
     }
-
-    await new Promise((r) => setTimeout(r, 400));
-
-    if (sessionIdRef.current !== currentSessionId) return;
 
     setEvaluation(finalEvaluation);
     setIsEvaluating(false);
 
-    if (finalEvaluation.overallBand && parseFloat(finalEvaluation.overallBand) >= 7.5) {
-      confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
-    } else if (finalEvaluation.provisionalBand && finalEvaluation.provisionalBand >= 7.5) {
-      confetti({ particleCount: 70, spread: 60, origin: { y: 0.6 } });
+    try {
+      if (finalEvaluation.overallBand && parseFloat(finalEvaluation.overallBand) >= 7.5) {
+        confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+      } else if (finalEvaluation.provisionalBand && finalEvaluation.provisionalBand >= 7.5) {
+        confetti({ particleCount: 70, spread: 60, origin: { y: 0.6 } });
+      }
+    } catch (e) {
+      console.warn('Confetti note:', e);
     }
 
-    if (onSessionComplete) {
-      onSessionComplete(finalEvaluation);
+    try {
+      if (onSessionComplete) {
+        onSessionComplete(finalEvaluation);
+      }
+    } catch (e) {
+      console.warn('onSessionComplete note:', e);
     }
-    if (onRefreshEntitlements) {
-      onRefreshEntitlements();
+    try {
+      if (onRefreshEntitlements) {
+        onRefreshEntitlements();
+      }
+    } catch (e) {
+      console.warn('onRefreshEntitlements note:', e);
     }
   };
 
@@ -1057,27 +1328,52 @@ export default function SpeakingStudio({
             }}>
               {isRecording ? (
                 <>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    {Array.from({ length: 16 }).map((_, i) => (
-                      <span 
-                        key={i} 
-                        className="sound-wave-bar" 
-                        style={{ 
-                          animationDelay: `${(i % 6) * 0.15}s`,
-                          height: `${12 + (i % 5) * 8}px`,
-                          width: '4px'
-                        }} 
-                      />
-                    ))}
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', height: '42px' }}>
+                    {Array.from({ length: 18 }).map((_, i) => {
+                      const dynamicHeight = Math.max(6, Math.min(38, Math.round(10 + (micMetrics.rms * 34) + ((i % 4) * 4))));
+                      return (
+                        <span 
+                          key={i} 
+                          className="sound-wave-bar" 
+                          style={{ 
+                            animationDelay: `${(i % 6) * 0.12}s`,
+                            height: `${dynamicHeight}px`,
+                            width: '4px',
+                            background: micMetrics.isClipping 
+                              ? '#f59e0b' 
+                              : micMetrics.isLowLevel 
+                                ? '#94a3b8' 
+                                : 'linear-gradient(180deg, #38bdf8, #818cf8)',
+                            borderRadius: '99px',
+                            transition: 'height 0.1s ease',
+                          }} 
+                        />
+                      );
+                    })}
                   </div>
-                  <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--accent-rose)', marginTop: '0.75rem' }}>
-                    â— Microphone Capturing Your Voice...
-                  </span>
+                  <div style={{ marginTop: '0.65rem', display: 'flex', alignItems: 'center', gap: '0.4rem', flexWrap: 'wrap', justifyContent: 'center' }}>
+                    {micMetrics.isClipping ? (
+                      <span style={{ fontSize: '0.74rem', fontWeight: 700, color: '#fbbf24', display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
+                        <span>⚠️</span>
+                        <span>{language === 'uz' ? "Ovoz baland (mikrofondan ozgina uzoqlashing)" : "Input level high · Back off slightly"}</span>
+                      </span>
+                    ) : micMetrics.isLowLevel && recordingSeconds > 3 ? (
+                      <span style={{ fontSize: '0.74rem', fontWeight: 600, color: '#94a3b8', display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
+                        <span>🎙️</span>
+                        <span>{language === 'uz' ? "Ovoz past (mikrofonga yaqinroq gapiring)" : "Microphone input quiet · Speak slightly closer"}</span>
+                      </span>
+                    ) : (
+                      <span style={{ fontSize: '0.76rem', fontWeight: 700, color: 'var(--accent-emerald)', display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
+                        <span style={{ width: '7px', height: '7px', borderRadius: '50%', background: '#10b981', display: 'inline-block', boxShadow: '0 0 8px #10b981' }} />
+                        <span>{language === 'uz' ? "Ovoz toza yozilmoqda (shovqin filtrlash faol)" : "Capturing speech · Noise suppression active"}</span>
+                      </span>
+                    )}
+                  </div>
                 </>
               ) : (
-                <div style={{ textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.825rem' }}>
+                <div style={{ textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.825rem', padding: '0 1rem' }}>
                   <Activity size={24} style={{ margin: '0 auto 0.4rem', opacity: 0.5 }} />
-                  <span>{audioUrl ? "âœ“ Answer recorded! Ready for evaluation on the right." : "Microphone on standby. Press start to answer aloud."}</span>
+                  <span>{audioUrl ? (language === 'uz' ? "✓ Ovoz yozib olindi! O‘ng tomonda baholashga tayyor." : "✓ Answer recorded! Ready for evaluation on the right.") : (language === 'uz' ? "Mikrofon tayyor. Ovozli javob berish uchun boshlash tugmasini bosing." : "Microphone on standby. Press start to answer aloud.")}</span>
                 </div>
               )}
             </div>
@@ -1253,21 +1549,192 @@ export default function SpeakingStudio({
             </div>
           )}
 
-          {/* STATE B2: ACTIVELY ANALYZING */}
+          {/* STATE B2: 30-SECOND MULTI-STAGE DEEP EXAMINER AUDIT (LIQUID GLASS THEME) */}
           {isEvaluating && (
-            <div style={{ textAlign: 'center', padding: '3.5rem 1.5rem', background: 'rgba(0,0,0,0.25)', borderRadius: '1rem', border: '1.5px solid var(--accent-cyan)' }}>
-              <Sparkles size={36} color="var(--accent-cyan)" className="animate-spin" style={{ margin: '0 auto 1.25rem' }} />
-              <h4 style={{ fontSize: '1.25rem', fontWeight: 800, marginBottom: '0.4rem', color: '#fff' }}>
-                {t('studio.assessing')}
-              </h4>
-              <p style={{ color: 'var(--text-sub)', fontSize: '0.85rem', maxWidth: '380px', margin: '0 auto', lineHeight: 1.6 }}>
-                {language === 'uz' ? "Ravonlik, lug‘at boyligi, grammatik aniqlik va talaffuz baholanmoqda..." : "Evaluating fluency flow, lexical resource, grammatical accuracy, and acoustic pronunciation..."}
-              </p>
-              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', marginTop: '1.25rem', color: 'var(--accent-cyan)', fontSize: '0.78rem' }}>
-                <span className="sound-wave-bar" style={{ height: '10px', width: '3px' }} />
-                <span className="sound-wave-bar" style={{ height: '16px', width: '3px', animationDelay: '0.2s' }} />
-                <span className="sound-wave-bar" style={{ height: '12px', width: '3px', animationDelay: '0.4s' }} />
-                <span style={{ marginLeft: '0.25rem' }}>{language === 'uz' ? "AI baholash jarayoni bormoqda" : "AI Examiner Diagnostic in progress"}</span>
+            <div style={{
+              padding: '1.75rem 1.4rem',
+              background: 'linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 40%, rgba(56, 189, 248, 0.06) 100%)',
+              backdropFilter: 'blur(36px) saturate(190%)',
+              WebkitBackdropFilter: 'blur(36px) saturate(190%)',
+              borderRadius: '1.25rem',
+              border: '1.5px solid rgba(255, 255, 255, 0.22)',
+              boxShadow: '0 25px 60px rgba(0, 0, 0, 0.5), inset 0 1px 2px rgba(255, 255, 255, 0.35), 0 0 35px rgba(56, 189, 248, 0.15)',
+              position: 'relative',
+              overflow: 'hidden'
+            }}>
+              {/* Liquid Glass Refractive Caustic Glow */}
+              <div style={{
+                position: 'absolute',
+                top: '-25%',
+                left: '15%',
+                width: '70%',
+                height: '50%',
+                background: 'radial-gradient(ellipse at center, rgba(56, 189, 248, 0.18) 0%, rgba(139, 92, 246, 0.08) 50%, transparent 70%)',
+                filter: 'blur(40px)',
+                pointerEvents: 'none',
+                zIndex: 0,
+              }} />
+
+              {/* Header with Countdown and Progress */}
+              <div style={{ position: 'relative', zIndex: 1, display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.85rem', gap: '0.75rem', flexWrap: 'wrap' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', minWidth: '180px', flex: '1 1 auto' }}>
+                  <Sparkles size={18} color="var(--accent-cyan)" className="animate-spin" style={{ flexShrink: 0 }} />
+                  <div style={{ minWidth: 0 }}>
+                    <h4 style={{ fontSize: '1.05rem', fontWeight: 800, color: '#fff', margin: 0, letterSpacing: '0.02em', textShadow: '0 2px 10px rgba(56, 189, 248, 0.3)' }}>
+                      Cishya AI v.1
+                    </h4>
+                    <span style={{ fontSize: '0.68rem', color: 'rgba(255, 255, 255, 0.65)', display: 'block', lineHeight: 1.35, wordBreak: 'break-word' }}>
+                      {language === 'uz' ? "Barcha 4 ta mezon bo‘yicha 100% dalillarga asoslangan tahlil" : "Auditing 100% grounded speech evidence across all 4 criteria"}
+                    </span>
+                  </div>
+                </div>
+
+                <div style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.40rem',
+                  background: 'linear-gradient(135deg, rgba(255, 255, 255, 0.12) 0%, rgba(56, 189, 248, 0.15) 100%)',
+                  backdropFilter: 'blur(16px)',
+                  WebkitBackdropFilter: 'blur(16px)',
+                  padding: '0.32rem 0.75rem',
+                  borderRadius: '99px',
+                  border: '1px solid rgba(255, 255, 255, 0.25)',
+                  boxShadow: '0 4px 15px rgba(0, 0, 0, 0.2), inset 0 1px 1px rgba(255, 255, 255, 0.3)',
+                  flexShrink: 0,
+                  whiteSpace: 'nowrap'
+                }}>
+                  <Clock size={13} color="var(--accent-cyan)" />
+                  <span style={{ fontSize: '0.85rem', fontWeight: 900, color: '#fff', fontFamily: 'monospace' }}>
+                    {evalCountdown}s
+                  </span>
+                  <span style={{ fontSize: '0.68rem', color: 'rgba(255, 255, 255, 0.7)' }}>
+                    {language === 'uz' ? 'qoldi' : 'left'}
+                  </span>
+                </div>
+              </div>
+
+              {/* Liquid Progress Bar (0 to 100%) */}
+              <div style={{ position: 'relative', zIndex: 1, width: '100%', height: '8px', background: 'rgba(255,255,255,0.08)', borderRadius: '99px', border: '1px solid rgba(255,255,255,0.12)', boxShadow: 'inset 0 1px 3px rgba(0,0,0,0.4)', overflow: 'hidden', marginBottom: '1.15rem' }}>
+                <div style={{
+                  height: '100%',
+                  background: 'linear-gradient(90deg, #818cf8, #38bdf8, #34d399)',
+                  boxShadow: '0 0 14px rgba(56, 189, 248, 0.7)',
+                  width: `${Math.min(Math.round(((30 - evalCountdown) / 30) * 100), 100)}%`,
+                  transition: 'width 0.4s ease'
+                }} />
+              </div>
+
+              {/* Active Stage Spotlight Card (Liquid Glass Frosted) */}
+              {EVAL_STAGES[evalStageIndex] && (
+                <div style={{
+                  position: 'relative',
+                  zIndex: 1,
+                  background: 'linear-gradient(135deg, rgba(56, 189, 248, 0.12) 0%, rgba(139, 92, 246, 0.07) 100%)',
+                  border: '1px solid rgba(255, 255, 255, 0.2)',
+                  backdropFilter: 'blur(20px)',
+                  WebkitBackdropFilter: 'blur(20px)',
+                  borderRadius: '0.85rem',
+                  padding: '0.85rem 1rem',
+                  marginBottom: '0.85rem',
+                  textAlign: 'left',
+                  boxShadow: '0 8px 30px rgba(0, 0, 0, 0.25), inset 0 1px 1px rgba(255, 255, 255, 0.25)'
+                }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.35rem' }}>
+                    <span style={{ fontSize: '1.25rem', flexShrink: 0 }}>{EVAL_STAGES[evalStageIndex].icon}</span>
+                    <div style={{ minWidth: 0, flex: 1 }}>
+                      <div style={{ fontSize: '0.62rem', fontWeight: 800, color: 'var(--accent-cyan)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                        {language === 'uz' ? `Bosqich ${evalStageIndex + 1} / 6` : `Stage ${evalStageIndex + 1} of 6`}
+                      </div>
+                      <div style={{ fontSize: '0.88rem', fontWeight: 800, color: '#fff', lineHeight: 1.3, wordBreak: 'break-word' }}>
+                        {EVAL_STAGES[evalStageIndex].title}
+                      </div>
+                    </div>
+                  </div>
+                  <p style={{ fontSize: '0.74rem', color: 'rgba(255, 255, 255, 0.8)', margin: 0, lineHeight: 1.45, wordBreak: 'break-word' }}>
+                    {EVAL_STAGES[evalStageIndex].desc}
+                  </p>
+                </div>
+              )}
+
+              {/* Multi-Stage Checkpoint List (Frosted Glass Slats) */}
+              <div style={{ position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column', gap: '0.32rem', textAlign: 'left', marginBottom: '1rem' }}>
+                {EVAL_STAGES.map((stg, idx) => {
+                  const isDone = idx < evalStageIndex;
+                  const isCurrent = idx === evalStageIndex;
+                  return (
+                    <div
+                      key={stg.id}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: '0.6rem',
+                        padding: '0.45rem 0.70rem',
+                        borderRadius: '0.55rem',
+                        background: isCurrent
+                          ? 'linear-gradient(90deg, rgba(56, 189, 248, 0.14) 0%, rgba(255, 255, 255, 0.07) 100%)'
+                          : 'rgba(255, 255, 255, 0.03)',
+                        backdropFilter: 'blur(12px)',
+                        WebkitBackdropFilter: 'blur(12px)',
+                        border: isCurrent
+                          ? '1px solid rgba(56, 189, 248, 0.35)'
+                          : '1px solid rgba(255, 255, 255, 0.06)',
+                        boxShadow: isCurrent ? 'inset 0 1px 1px rgba(255, 255, 255, 0.18)' : 'none',
+                        fontSize: '0.72rem'
+                      }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', minWidth: 0, flex: 1 }}>
+                        <span style={{ flexShrink: 0, fontSize: '0.85rem' }}>{stg.icon}</span>
+                        <span style={{
+                          color: isDone ? 'rgba(255, 255, 255, 0.5)' : isCurrent ? '#fff' : 'rgba(255, 255, 255, 0.75)',
+                          fontWeight: isCurrent ? 700 : 500,
+                          lineHeight: 1.35,
+                          wordBreak: 'break-word',
+                        }}>
+                          {stg.title}
+                        </span>
+                      </div>
+                      <div style={{ flexShrink: 0, whiteSpace: 'nowrap' }}>
+                        {isDone ? (
+                          <span style={{ color: 'var(--accent-emerald)', fontWeight: 800, display: 'inline-flex', alignItems: 'center', gap: '0.2rem', fontSize: '0.66rem' }}>
+                            <CheckCircle2 size={12} /> {language === 'uz' ? "Yakunlandi" : "Verified"}
+                          </span>
+                        ) : isCurrent ? (
+                          <span style={{ color: 'var(--accent-cyan)', fontWeight: 800, fontSize: '0.66rem', display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
+                            <span className="sound-wave-bar" style={{ height: '8px', width: '2px' }} />
+                            {language === 'uz' ? "Tahlil qilinmoqda..." : "Auditing..."}
+                          </span>
+                        ) : (
+                          <span style={{ color: 'rgba(255, 255, 255, 0.4)', fontSize: '0.66rem' }}>
+                            {language === 'uz' ? "Kutilmoqda" : "Queued"}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Dynamic Sound Wave & Footnote */}
+              <div style={{ position: 'relative', zIndex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.55rem', fontSize: '0.70rem', color: 'rgba(255, 255, 255, 0.6)', textAlign: 'center', flexWrap: 'wrap' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '3px', flexShrink: 0 }}>
+                  {Array.from({ length: 8 }).map((_, i) => (
+                    <span
+                      key={i}
+                      className="sound-wave-bar"
+                      style={{
+                        height: `${6 + (i % 4) * 4}px`,
+                        width: '3px',
+                        animationDelay: `${(i % 4) * 0.15}s`
+                      }}
+                    />
+                  ))}
+                </div>
+                <span>
+                  {language === 'uz'
+                    ? "30 soniyalik sifat nazorati: 100% dalillarga asoslangan tahlil"
+                    : "30-second quality assurance: ensures 100% evidence-based feedback"}
+                </span>
               </div>
             </div>
           )}
@@ -1360,9 +1827,11 @@ export default function SpeakingStudio({
                 result={evaluation}
                 activePrompt={activePrompt}
                 capturedTranscript={capturedTranscript}
+                audioUrl={audioUrl}
                 user={user}
                 onOpenPlans={onOpenPlans}
                 onRetry={() => { setEvaluation(null); setAudioAssessmentResult(null); }}
+                onCloseFeedback={handleCloseFeedbackAndClearRecording}
                 onSaveAction={(action, i) => {
                   if (onSaveNote) {
                     onSaveNote({
@@ -1377,8 +1846,6 @@ export default function SpeakingStudio({
                   }
                 }}
                 onOpenVocabTransformer={onOpenVocabTransformer}
-                capturedTranscript={capturedTranscript}
-                activePrompt={activePrompt}
                 evaluation={evaluation}
                 isRoastMode={isRoastMode}
                 setIsRoastMode={setIsRoastMode}

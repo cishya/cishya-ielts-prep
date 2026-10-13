@@ -161,11 +161,29 @@ export async function detectPauses(audioBlob) {
  * @param {string} [candidateTranscript]
  * @returns {Promise<AudioAssessmentResult>}
  */
-export async function runFullAudioPipeline(audioBlob, question, part, candidateTranscript = '') {
+async function withAuxiliaryTimeout(promise, ms = 8000) {
+  let timer;
+  const timeoutPromise = new Promise((resolve) => {
+    timer = setTimeout(() => resolve({ status: 'worker_down', error: `Optional worker timed out after ${ms}ms` }), ms);
+  });
+  return Promise.race([promise, timeoutPromise]).finally(() => clearTimeout(timer));
+}
+
+export async function runFullAudioPipeline(audioBlob, question, part, candidateTranscript = '', options = {}) {
+  let sourceAudioHash = options.sourceAudioHash || null;
+  if (!sourceAudioHash && audioBlob) {
+    try {
+      const { computeAudioHash } = await import('./audioCaptureHelper.js');
+      sourceAudioHash = await computeAudioHash(audioBlob);
+    } catch {
+      sourceAudioHash = `hash-${Date.now()}`;
+    }
+  }
+
   const [geminiResult, timestampResult, vadResult] = await Promise.allSettled([
     assessWithGemini(audioBlob, question, part, candidateTranscript),
-    getWordTimestamps(audioBlob),
-    detectPauses(audioBlob),
+    withAuxiliaryTimeout(getWordTimestamps(audioBlob), 8000),
+    withAuxiliaryTimeout(detectPauses(audioBlob), 8000),
   ]);
 
   const gemini   = geminiResult.status === 'fulfilled' ? geminiResult.value : { status: 'api_error', error: geminiResult.reason?.message };
@@ -177,6 +195,14 @@ export async function runFullAudioPipeline(audioBlob, question, part, candidateT
   const timestampOk = timestamps.status === 'ok';
   const vadOk      = vad.status === 'ok';
 
+  // Merge quality observations and segments from Gemini and faster-whisper worker
+  const rawGemini = geminiOk ? (gemini.data?.assessment || gemini.data) : null;
+  const mergedQualityObservations = [
+    ...(rawGemini?.qualityObservations || []),
+    ...(timestamps.data?.quality_observations || []),
+  ];
+  const mergedSegments = timestamps.data?.segments || [];
+
   return {
     // Pipeline metadata
     pipelineStatus: {
@@ -185,8 +211,13 @@ export async function runFullAudioPipeline(audioBlob, question, part, candidateT
       vad:        { status: vad.status,        configured: vad.status !== 'worker_down' },
     },
 
+    sourceAudioHash,
+    qualityObservations: mergedQualityObservations,
+    segments: mergedSegments,
+    signalMetrics: timestamps.data?.signal_metrics || null,
+
     // Gemini assessment data (or error) — unwraps { success: true, assessment: { ... } }
-    geminiAssessment: geminiOk ? (gemini.data?.assessment || gemini.data) : null,
+    geminiAssessment: rawGemini,
     geminiError:      geminiOk ? null : { status: gemini.status, message: gemini.error, setupInstructions: gemini.setupInstructions },
 
     // Word timestamps (or null if unavailable)
@@ -203,6 +234,8 @@ export async function runFullAudioPipeline(audioBlob, question, part, candidateT
       wordTimestamps:          timestampOk,
       pauseDetection:          vadOk,
       overallBandEstimate:     geminiOk, // only when all 4 criteria assessed
+      qualityObservations:     mergedQualityObservations.length > 0,
+      segmentUncertainty:      Boolean(timestamps.data?.capabilities?.uncertainty_detection),
     },
 
     // Integration state — controls what the UI shows

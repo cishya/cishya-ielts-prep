@@ -16,13 +16,14 @@ export async function authenticateUser(req, res, next) {
   const authHeader = req.headers.authorization;
 
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
-    // Guest or unauthenticated request: bounded free guest permissions
+    // Guest or unauthenticated request: bounded free guest permissions, respecting verified entitlement if assigned
     const rawIp = req.ip || req.connection?.remoteAddress || 'guest';
     const guestId = 'guest_' + String(rawIp).replace(/[^a-zA-Z0-9]/g, '_').slice(0, 32);
+    const entitlement = getVerifiedEntitlement(guestId);
     req.user = {
       uid: guestId,
       isGuest: true,
-      plan: 'free',
+      plan: entitlement.plan || 'free',
       email: null,
     };
     return next();
@@ -34,10 +35,11 @@ export async function authenticateUser(req, res, next) {
   if (token === 'guest') {
     const rawIp = req.ip || req.connection?.remoteAddress || 'guest';
     const guestId = 'guest_' + String(rawIp).replace(/[^a-zA-Z0-9]/g, '_').slice(0, 32);
+    const entitlement = getVerifiedEntitlement(guestId);
     req.user = {
       uid: guestId,
       isGuest: true,
-      plan: 'free',
+      plan: entitlement.plan || 'free',
       email: null,
     };
     return next();

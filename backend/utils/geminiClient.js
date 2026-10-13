@@ -137,6 +137,12 @@ CRITICAL PRINCIPLES:
    - Pronunciation (PR) must be based on acoustic features heard in audio (clarity, rhythm, word stress, intonation).
    - Never penalize a non-native regional accent unless it directly hinders intelligibility.
    - Relevance feedback should guide candidates on topic development without claiming memorisation can be definitively proven from a single response.
+5. NOISY ENVIRONMENTS & COMPETING SOUNDS:
+   - Candidates often record in real-world environments with fans, traffic, keyboard clicks, or distant voices.
+   - Do NOT penalize acoustic background noise or reduce band scores solely for environmental sounds.
+   - Do NOT mistake muffled syllables or background masking for candidate grammar errors. If a word is unclear due to environmental noise, do NOT report it as a confirmed grammar mistake.
+   - If competing speech or another person speaks nearby, attribute only the candidate's speech and note competing speech in audioQuality.observations.
+   - Never fabricate corrections for words that were ambiguous in the recording.
 `;
 
 // ─── Response JSON Schema ─────────────────────────────────────────────────────
@@ -154,6 +160,13 @@ You must respond with valid JSON matching EXACTLY this structure:
     "examinerVerdict": "<clear analysis of how well the question was answered and whether topic divergence occurred>",
     "penaltyApplied": "<explanation of any cap applied to FC or LR, or null if on-topic>"
   },
+  "qualityObservations": [
+    {
+      "reason": "ambient_noise" | "competing_speech" | "low_level" | "clipping_suspected" | "playback_overlap",
+      "observation": "<brief description>",
+      "affectsEvaluation": false
+    }
+  ],
   "audioQuality": {
     "status": "assessable" | "limited_evidence" | "cannot_assess",
     "isEnglish": true | false,
@@ -395,7 +408,7 @@ ${RESPONSE_SCHEMA_PROMPT}`;
       });
     }
     assessment.confirmedCorrections = [];
-  } else if (isNonEnglish || allBandsNull) {
+  } else if (isNonEnglish) {
     const lang = detectedNonEnglish.isNonEnglish
       ? detectedNonEnglish.language
       : (aq.languageDetected || 'Non-English');
@@ -407,6 +420,23 @@ ${RESPONSE_SCHEMA_PROMPT}`;
       languageDetected: lang,
       rejectionReason: aq.rejectionReason || `Non-English speech detected (${lang}). IELTS Speaking evaluates English proficiency exclusively. Please record your response in English.`,
       observations: aq.observations || [`Speech detected in ${lang}.`],
+    };
+    assessment.provisionalBand = null;
+    assessment.overallBand = null;
+    if (assessment.criteria) {
+      ['fc', 'lr', 'gra', 'pr'].forEach((k) => {
+        if (assessment.criteria[k]) assessment.criteria[k].band = null;
+      });
+    }
+    assessment.confirmedCorrections = [];
+  } else if (allBandsNull) {
+    assessment.audioQuality = {
+      ...aq,
+      status: 'cannot_assess',
+      isEnglish: true,
+      languageDetected: 'English',
+      rejectionReason: aq.rejectionReason || 'Insufficient sample or audio unusable to evaluate criterion bands.',
+      observations: aq.observations || ['Audio sample had insufficient clear evidence to evaluate criterion bands.'],
     };
     assessment.provisionalBand = null;
     assessment.overallBand = null;
@@ -475,14 +505,17 @@ ${RESPONSE_SCHEMA_PROMPT}`;
     // Honest provisional band calculation:
     // Full overall band is ONLY valid when all 4 criteria are present.
     if (validBands.length === 4) {
-      const mean = validBands.reduce((a, b) => a + b, 0) / 4;
-      assessment.provisionalBand = Math.round(mean * 2) / 2;
+      const rawMean = validBands.reduce((a, b) => a + b, 0) / 4;
+      assessment.rawMean = rawMean;
+      assessment.provisionalBand = Math.round(rawMean * 2) / 2;
       assessment.overallBand = assessment.provisionalBand.toFixed(1);
     } else if (validBands.length > 0) {
-      const mean = validBands.reduce((a, b) => a + b, 0) / validBands.length;
-      assessment.provisionalBand = Math.round(mean * 2) / 2;
+      const rawMean = validBands.reduce((a, b) => a + b, 0) / validBands.length;
+      assessment.rawMean = rawMean;
+      assessment.provisionalBand = Math.round(rawMean * 2) / 2;
       assessment.overallBand = null; // Partial evidence: do not claim official 4-criteria overall
     } else {
+      assessment.rawMean = null;
       assessment.provisionalBand = null;
       assessment.overallBand = null;
       assessment.audioQuality.status = 'cannot_assess';

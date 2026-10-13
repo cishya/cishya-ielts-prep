@@ -43,8 +43,13 @@ router.post('/', async (req, res) => {
       });
     }
 
+    // --- Compute immutable source audio hash ---
+    import('crypto').then(() => {}); // ESM sanity
+    const crypto = await import('crypto');
+    const sourceAudioHash = crypto.createHash('sha256').update(file.buffer).digest('hex');
+
     // --- Call Gemini ---
-    console.log('[assess] Calling Gemini 3.8 Flash for audio assessment...');
+    console.log('[assess] Calling Gemini for audio assessment...');
     const assessment = await assessAudio({
       audioBuffer: file.buffer,
       mimeType: validation.mimeType,
@@ -52,6 +57,10 @@ router.post('/', async (req, res) => {
       part: (part || 'Part 1').trim(),
       candidateTranscript: candidateTranscript?.trim() || undefined,
     });
+
+    if (assessment) {
+      assessment.sourceAudioHash = sourceAudioHash;
+    }
 
     console.log('[assess] Assessment complete. audioQuality:', JSON.stringify(assessment?.audioQuality), 'provisionalBand:', assessment?.provisionalBand);
 
@@ -62,7 +71,7 @@ router.post('/', async (req, res) => {
       }
     }
 
-    return res.json({ success: true, assessment });
+    return res.json({ success: true, assessment, sourceAudioHash });
   } catch (err) {
     console.error('[assess] Error:', err.message);
 

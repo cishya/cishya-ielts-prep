@@ -29,18 +29,36 @@ export default function ProfileModal({
   currentTheme, 
   onThemeChange, 
   onLogout,
-  onOpenPlans
+  onOpenPlans,
+  onOpenAuth
 }) {
-  const [name, setName] = useState(user?.name || '');
-  const [nickname, setNickname] = useState(user?.nickname || user?.name || '');
-  const [email, setEmail] = useState(user?.email || '');
-  const [avatar, setAvatar] = useState(user?.avatar || PRESET_AVATARS[0]);
-  const [targetScore, setTargetScore] = useState(user?.targetScore || '7.5');
-  const [hasExamDate, setHasExamDate] = useState(!!user?.examDate);
-  const [examDate, setExamDate] = useState(user?.examDate || '');
-  const [weakPoints, setWeakPoints] = useState(user?.weakPoints || ['fluency']);
   const { t, language, setLanguage } = useTranslation();
-  const [currentLang, setCurrentLang] = useState(user?.language || language || 'en');
+
+  const effectiveUser = {
+    id: user?.id || user?.uid || 'guest_candidate',
+    name: user?.name || 'Candidate',
+    nickname: user?.nickname || user?.name || 'Candidate',
+    email: user?.email || '',
+    avatar: user?.avatar || PRESET_AVATARS[0],
+    targetScore: user?.targetScore || '7.5',
+    examDate: user?.examDate || '',
+    weakPoints: user?.weakPoints || ['fluency'],
+    plan: user?.plan || 'free',
+    isGuest: user ? !!user.isGuest : true,
+    language: user?.language || language || 'en'
+  };
+
+  const currentUser = user || effectiveUser;
+
+  const [name, setName] = useState(currentUser.name);
+  const [nickname, setNickname] = useState(currentUser.nickname);
+  const [email, setEmail] = useState(currentUser.email);
+  const [avatar, setAvatar] = useState(currentUser.avatar);
+  const [targetScore, setTargetScore] = useState(currentUser.targetScore);
+  const [hasExamDate, setHasExamDate] = useState(!!currentUser.examDate);
+  const [examDate, setExamDate] = useState(currentUser.examDate);
+  const [weakPoints, setWeakPoints] = useState(currentUser.weakPoints);
+  const [currentLang, setCurrentLang] = useState(currentUser.language);
   const [savedSuccess, setSavedSuccess] = useState(false);
   const [cloudError, setCloudError] = useState('');
   const [resetSent, setResetSent] = useState(false);
@@ -48,17 +66,16 @@ export default function ProfileModal({
   const fileInputRef = useRef(null);
 
   useEffect(() => {
-    if (user) {
-      setName(user.name || '');
-      setNickname(user.nickname || user.name || '');
-      setEmail(user.email || '');
-      setAvatar(user.avatar || PRESET_AVATARS[0]);
-      setTargetScore(user.targetScore || '7.5');
-      setHasExamDate(!!user.examDate);
-      setExamDate(user.examDate || '');
-      setWeakPoints(user.weakPoints || ['fluency']);
-      if (user.language) setCurrentLang(user.language);
-    }
+    const active = user || effectiveUser;
+    setName(active.name || 'Candidate');
+    setNickname(active.nickname || active.name || 'Candidate');
+    setEmail(active.email || '');
+    setAvatar(active.avatar || PRESET_AVATARS[0]);
+    setTargetScore(active.targetScore || '7.5');
+    setHasExamDate(!!active.examDate);
+    setExamDate(active.examDate || '');
+    setWeakPoints(active.weakPoints || ['fluency']);
+    if (active.language) setCurrentLang(active.language);
   }, [user]);
 
   const handleLanguageChange = (langCode) => {
@@ -66,7 +83,7 @@ export default function ProfileModal({
     setLanguage(langCode);
   };
 
-  if (!isOpen || !user) return null;
+  if (!isOpen) return null;
 
   const themes = [
     { id: 'liquid-glass', label: 'Pure Liquid Glass ✨', preview: 'linear-gradient(135deg, #989898 0%, #7dd3fc 60%, #ffffff 100%)' },
@@ -114,12 +131,13 @@ export default function ProfileModal({
   const handleSave = async (e) => {
     e.preventDefault();
     setCloudError('');
-    const { password: _p, ...cleanPrevUser } = user;
+    const baseUser = user || effectiveUser;
+    const { password: _p, ...cleanPrevUser } = baseUser;
     const updated = {
       ...cleanPrevUser,
-      name,
-      nickname,
-      email,
+      name: name.trim() || 'Candidate',
+      nickname: nickname.trim() || name.trim() || 'Candidate',
+      email: email.trim(),
       avatar,
       targetScore,
       examDate: hasExamDate ? examDate : null,
@@ -231,7 +249,7 @@ export default function ProfileModal({
               {nickname || name}
             </h2>
             <p style={{ fontSize: '0.82rem', color: '#475569', fontWeight: 600 }}>
-              {email || (user.isGuest ? t('profile.guestMode') : '')}
+              {email || (currentUser.isGuest ? (t('profile.guestMode') || 'Guest Mode') : '')}
             </p>
             
             {/* Quick avatar preset picker */}
@@ -266,16 +284,16 @@ export default function ProfileModal({
                 letterSpacing: '0.05em',
                 padding: '0.22rem 0.65rem',
                 borderRadius: '9999px',
-                background: user?.plan === 'pro' 
+                background: currentUser.plan === 'pro' 
                   ? 'linear-gradient(135deg, rgba(236, 72, 153, 0.15), rgba(168, 85, 247, 0.2))'
-                  : user?.plan === 'plus'
+                  : currentUser.plan === 'plus'
                   ? 'linear-gradient(135deg, rgba(56, 189, 248, 0.18), rgba(99, 102, 241, 0.2))'
                   : 'rgba(255, 255, 255, 0.65)',
-                color: user?.plan === 'pro' ? '#9333ea' : user?.plan === 'plus' ? '#0284c7' : '#090d16',
-                border: user?.plan === 'pro' ? '1.5px solid #d946ef' : user?.plan === 'plus' ? '1.5px solid #38bdf8' : '1.5px solid #ffffff',
+                color: currentUser.plan === 'pro' ? '#9333ea' : currentUser.plan === 'plus' ? '#0284c7' : '#090d16',
+                border: currentUser.plan === 'pro' ? '1.5px solid #d946ef' : currentUser.plan === 'plus' ? '1.5px solid #38bdf8' : '1.5px solid #ffffff',
                 boxShadow: 'inset 0 1px 1.5px #ffffff, 0 2px 6px rgba(0,0,0,0.05)'
               }}>
-                {user?.plan === 'pro' ? '👑 Pro Mastery' : user?.plan === 'plus' ? '✨ Plus Accelerator' : '🌱 Free Starter'}
+                {currentUser.plan === 'pro' ? '👑 Pro Mastery' : currentUser.plan === 'plus' ? '✨ Plus Accelerator' : '🌱 Free Starter'}
               </span>
 
               {onOpenPlans && (
@@ -295,7 +313,7 @@ export default function ProfileModal({
                     textDecoration: 'underline'
                   }}
                 >
-                  {user?.plan === 'pro' ? t('profile.managePlan') : t('profile.upgradePlan')}
+                  {currentUser.plan === 'pro' ? t('profile.managePlan') : t('profile.upgradePlan')}
                 </button>
               )}
             </div>
@@ -304,7 +322,7 @@ export default function ProfileModal({
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', marginTop: '0.45rem', flexWrap: 'wrap' }}>
               <span style={{ fontSize: '0.7rem', color: '#64748b', fontWeight: 800 }}>⚡ Bypass:</span>
               {['free', 'plus', 'pro'].map((pId) => {
-                const isCurrent = (user?.plan || 'free') === pId;
+                const isCurrent = (currentUser.plan || 'free') === pId;
                 return (
                   <button
                     key={pId}
@@ -316,18 +334,18 @@ export default function ProfileModal({
                           headers: { 'Content-Type': 'application/json' },
                           body: JSON.stringify({
                             planId: pId,
-                            uid: user?.uid || user?.id || (typeof localStorage !== 'undefined' ? JSON.parse(localStorage.getItem('cishya_auth_user') || '{}').uid : null) || 'guest_admin',
+                            uid: currentUser.uid || currentUser.id || (typeof localStorage !== 'undefined' ? JSON.parse(localStorage.getItem('cishya_auth_user') || '{}').uid : null) || 'guest_admin',
                           }),
                         });
                         if (onUpdateUser) {
-                          onUpdateUser({ ...user, plan: pId });
+                          onUpdateUser({ ...currentUser, plan: pId });
                         }
                         setSavedSuccess(true);
                         setTimeout(() => setSavedSuccess(false), 2000);
                       } catch (err) {
                         console.warn('Admin bypass error:', err);
                         if (onUpdateUser) {
-                          onUpdateUser({ ...user, plan: pId });
+                          onUpdateUser({ ...currentUser, plan: pId });
                         }
                       }
                     }}
@@ -351,6 +369,46 @@ export default function ProfileModal({
             </div>
           </div>
         </div>
+
+        {/* Guest Banner if not signed in */}
+        {currentUser.isGuest && onOpenAuth && (
+          <div style={{
+            marginBottom: '1.25rem',
+            padding: '0.75rem 1rem',
+            borderRadius: '1rem',
+            background: 'rgba(2, 132, 199, 0.08)',
+            border: '1.5px solid rgba(56, 189, 248, 0.35)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '0.75rem'
+          }}>
+            <div style={{ fontSize: '0.78rem', color: '#0369a1', fontWeight: 600 }}>
+              👤 Practicing as Guest. Sign in to sync your score history & streak.
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                onOpenAuth();
+              }}
+              style={{
+                background: 'linear-gradient(135deg, #0284c7, #0ea5e9)',
+                color: '#ffffff',
+                border: 'none',
+                padding: '0.35rem 0.85rem',
+                borderRadius: '9999px',
+                fontWeight: 800,
+                fontSize: '0.75rem',
+                cursor: 'pointer',
+                whiteSpace: 'nowrap',
+                boxShadow: '0 2px 8px rgba(2, 132, 199, 0.35)'
+              }}
+            >
+              Sign In / Register
+            </button>
+          </div>
+        )}
 
         {savedSuccess && (
           <div style={{
@@ -674,7 +732,7 @@ export default function ProfileModal({
                   className="glass-input"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  disabled={user.authMethod === 'google'}
+                  disabled={currentUser.authMethod === 'google'}
                   style={{
                     background: 'rgba(255, 255, 255, 0.85)',
                     border: '1.5px solid #ffffff',
@@ -701,16 +759,16 @@ export default function ProfileModal({
             }}>
               <div>
                 <div style={{ fontSize: '0.76rem', fontWeight: 800, color: '#1e293b' }}>
-                  {user.authMethod === 'google' ? t('profile.googleConnected') : (user.isGuest ? t('profile.guestAccess') : t('profile.emailAccount'))}
+                  {currentUser.authMethod === 'google' ? t('profile.googleConnected') : (currentUser.isGuest ? t('profile.guestAccess') : t('profile.emailAccount'))}
                 </div>
                 <div style={{ fontSize: '0.72rem', color: '#64748b' }}>
-                  {user.authMethod === 'google' 
+                  {currentUser.authMethod === 'google' 
                     ? t('profile.googleSecurity') 
-                    : (user.isGuest ? t('profile.guestNotice') : t('profile.emailSecurity'))}
+                    : (currentUser.isGuest ? t('profile.guestNotice') : t('profile.emailSecurity'))}
                 </div>
               </div>
 
-              {user.authMethod === 'email' && email && (
+              {currentUser.authMethod === 'email' && email && (
                 <button
                   type="button"
                   onClick={handlePasswordReset}

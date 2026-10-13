@@ -33,7 +33,8 @@ export default function DiagnosticCertificateModal({
 
   if (!isOpen) return null;
 
-  const overallBand = mockScore?.overallBand || practiceStats?.latestBand || '7.5';
+  const isProvisional = !mockScore?.overallBand && Boolean(mockScore?.provisionalBand);
+  const overallBand = mockScore?.overallBand || mockScore?.provisionalBand || practiceStats?.latestBand || '7.5';
   const criteria = mockScore?.criteria || {
     fc: '7.5',
     lr: '8.0',
@@ -312,13 +313,13 @@ Report ID: ${trfNumber}`;
             }}>
               <div>
                 <span style={{ fontSize: '0.75rem', color: '#854d0e', textTransform: 'uppercase', fontWeight: 800, letterSpacing: '0.05em' }}>
-                  Overall Speaking Proficiency Band
+                  {isProvisional ? 'Provisional Speaking Practice Band' : 'Overall Speaking Proficiency Band'}
                 </span>
                 <div style={{ fontSize: '3rem', fontWeight: 900, color: '#854d0e', lineHeight: 1.1, fontFamily: 'serif' }}>
                   Band {overallBand}
                 </div>
                 <div style={{ fontSize: '0.85rem', color: '#713f12', fontWeight: 600 }}>
-                  CEFR Equivalency: {getCefrLevel(overallBand)}
+                  CEFR Equivalency: {getCefrLevel(overallBand)}{isProvisional ? ' · Provisional 3-Criteria Estimate' : ''}
                 </div>
               </div>
 

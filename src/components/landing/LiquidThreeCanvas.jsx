@@ -120,7 +120,7 @@ export default function LiquidThreeCanvas() {
       });
 
       const orb = new THREE.Mesh(orbGeom, mat);
-      const scale = 0.35 + Math.random() * 0.55;
+      const scale = 0.18 + Math.random() * 0.28;
       orb.scale.set(scale, scale, scale);
 
       // Distribute in 3D space around the scene

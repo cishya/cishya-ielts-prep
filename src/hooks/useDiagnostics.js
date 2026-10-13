@@ -23,15 +23,23 @@ export function useDiagnostics() {
 
   // Update from a mock exam result: criteria = { fc, lr, gra, pr } each scored 1-9
   const updateFromMockScore = (criteria, targetBand) => {
+    if (!criteria) return;
     setDiagnostics(prev => {
-      const next = { ...prev, sessionCount: prev.sessionCount + 1, lastUpdated: new Date().toISOString().split('T')[0] };
+      const current = prev || DEFAULT_DIAGNOSTICS;
+      const next = {
+        ...current,
+        sessionCount: (current.sessionCount || 0) + 1,
+        lastUpdated: new Date().toISOString().split('T')[0]
+      };
       ['fc', 'lr', 'gra', 'pr'].forEach(k => {
-        const score = parseFloat(criteria[k]) || 0;
-        const isWeak = score < (parseFloat(targetBand) - 0.5);
+        const rawScore = criteria[k]?.band ?? criteria[k]?.score ?? criteria[k];
+        const score = parseFloat(rawScore) || 0;
+        const isWeak = score > 0 && score < (parseFloat(targetBand) - 0.5);
+        const prevCrit = current[k] || { score: null, issues: [], weight: 0 };
         next[k] = {
-          score,
-          issues: prev[k].issues,
-          weight: isWeak ? prev[k].weight + 1 : Math.max(0, prev[k].weight - 1)
+          score: score > 0 ? score : prevCrit.score,
+          issues: Array.isArray(prevCrit.issues) ? prevCrit.issues : [],
+          weight: isWeak ? (prevCrit.weight || 0) + 1 : Math.max(0, (prevCrit.weight || 0) - 1)
         };
       });
       return next;

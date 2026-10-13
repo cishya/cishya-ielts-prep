@@ -1,0 +1,392 @@
+{
+  "version": "1.0.0",
+  "createdDate": "2026-10-13",
+  "description": "Pilot evaluation manifest of 24 human-rated IELTS Speaking recordings for calibration and regression benchmarking.",
+  "caveat": "Pilot dataset used for calibration architecture and sanity check. Not certified as an official IELTS rater standard.",
+  "items": [
+    {
+      "id": "PILOT-001",
+      "split": "dev",
+      "speakerId": "SPK-UZB-01",
+      "accent": "Uzbek",
+      "section": "Part 1",
+      "topicTitle": "Hometown",
+      "questionText": "What do you like most about your hometown?",
+      "transcript": "What I appreciate most is being able to get everywhere on foot. The streets are quiet, and I usually bump into someone I know whenever I go out. Although there isn't much to do after dark, that doesn't bother me because I prefer spending evenings with my family. If I ever moved somewhere busier, I think I'd miss that sense of familiarity.",
+      "durationSeconds": 32,
+      "humanRatings": {
+        "rater1": { "fc": 7.0, "lr": 7.0, "gra": 7.5, "pr": 6.5, "overall": 7.0 },
+        "rater2": { "fc": 7.0, "lr": 6.5, "gra": 7.0, "pr": 6.5, "overall": 7.0 },
+        "adjudicated": { "fc": 7.0, "lr": 7.0, "gra": 7.0, "pr": 6.5, "overall": 7.0 }
+      }
+    },
+    {
+      "id": "PILOT-002",
+      "split": "dev",
+      "speakerId": "SPK-UZB-02",
+      "accent": "Uzbek",
+      "section": "Part 1",
+      "topicTitle": "Work and Studies",
+      "questionText": "Do you work or are you a student?",
+      "transcript": "At the moment, I am working as a junior web developer for a fintech startup in Tashkent. Basically, I joined the firm about six months ago after completing my computer science degree. What really motivates me is solving real-life challenges, although the deadlines can be quite demanding at times.",
+      "durationSeconds": 28,
+      "humanRatings": {
+        "rater1": { "fc": 6.5, "lr": 7.0, "gra": 6.5, "pr": 6.0, "overall": 6.5 },
+        "rater2": { "fc": 6.5, "lr": 6.5, "gra": 7.0, "pr": 6.5, "overall": 6.5 },
+        "adjudicated": { "fc": 6.5, "lr": 7.0, "gra": 6.5, "pr": 6.5, "overall": 6.5 }
+      }
+    },
+    {
+      "id": "PILOT-003",
+      "split": "dev",
+      "speakerId": "SPK-GBR-01",
+      "accent": "British",
+      "section": "Part 2",
+      "topicTitle": "Influential Person",
+      "questionText": "Describe a person who has had a strong positive influence on your life.",
+      "transcript": "I would like to talk about my grandfather, who played an indispensable role in shaping my outlook on life. He was a secondary school teacher for well over three decades, and despite the hardships he encountered during his youth, he remained exceptionally resilient and patient. Whenever I struggled with academic setbacks or personal doubts, he would encourage me to adopt a long-term perspective rather than being disheartened by immediate obstacles. Furthermore, he instilled in me a deep love for literature. Although he passed away several years ago, his core values continue to guide my daily decisions.",
+      "durationSeconds": 78,
+      "humanRatings": {
+        "rater1": { "fc": 8.0, "lr": 8.5, "gra": 8.0, "pr": 8.0, "overall": 8.0 },
+        "rater2": { "fc": 8.5, "lr": 8.0, "gra": 8.5, "pr": 8.5, "overall": 8.5 },
+        "adjudicated": { "fc": 8.0, "lr": 8.5, "gra": 8.0, "pr": 8.0, "overall": 8.0 }
+      }
+    },
+    {
+      "id": "PILOT-004",
+      "split": "dev",
+      "speakerId": "SPK-IND-01",
+      "accent": "Indian",
+      "section": "Part 3",
+      "topicTitle": "Technology in Education",
+      "questionText": "How do you think artificial intelligence will transform higher education in the coming decades?",
+      "transcript": "From my perspective, artificial intelligence is bound to bring about a paradigm shift in how universities deliver instruction. To begin with, personalized tutoring systems will enable students to assimilate complex concepts at their own pace, which could significantly mitigate learning disparities. However, having said that, there are legitimate concerns regarding academic integrity and critical thinking. If undergraduates rely excessively on automated tools to synthesize essays, they might fail to cultivate rigorous analytical capabilities.",
+      "durationSeconds": 62,
+      "humanRatings": {
+        "rater1": { "fc": 7.5, "lr": 8.0, "gra": 7.5, "pr": 7.0, "overall": 7.5 },
+        "rater2": { "fc": 7.5, "lr": 7.5, "gra": 8.0, "pr": 7.5, "overall": 7.5 },
+        "adjudicated": { "fc": 7.5, "lr": 8.0, "gra": 7.5, "pr": 7.0, "overall": 7.5 }
+      }
+    },
+    {
+      "id": "PILOT-005",
+      "split": "dev",
+      "speakerId": "SPK-EAS-01",
+      "accent": "East Asian",
+      "section": "Part 1",
+      "topicTitle": "Daily Routine",
+      "questionText": "What is your favorite time of the day?",
+      "transcript": "Well, um, I think early morning is the best time for me. I usually wake up around 6 AM, and the city is very quiet. I like to drink green tea and listen to gentle music before I go to office. It helps me to feel calm.",
+      "durationSeconds": 24,
+      "humanRatings": {
+        "rater1": { "fc": 5.5, "lr": 5.5, "gra": 5.5, "pr": 5.0, "overall": 5.5 },
+        "rater2": { "fc": 5.5, "lr": 5.0, "gra": 5.5, "pr": 5.5, "overall": 5.5 },
+        "adjudicated": { "fc": 5.5, "lr": 5.5, "gra": 5.5, "pr": 5.5, "overall": 5.5 }
+      }
+    },
+    {
+      "id": "PILOT-006",
+      "split": "dev",
+      "speakerId": "SPK-UZB-03",
+      "accent": "Uzbek",
+      "section": "Part 2",
+      "topicTitle": "A Memorable Trip",
+      "questionText": "Describe a memorable journey you took.",
+      "transcript": "I want to talk about my trip to Samarkand two years ago. I went there with my classmates by train. When we arrived, the Registan square was so amazing and huge. We took many photos and ate traditional plov. The weather was very hot, but we had a wonderful time exploring historical monuments.",
+      "durationSeconds": 48,
+      "humanRatings": {
+        "rater1": { "fc": 6.0, "lr": 5.5, "gra": 5.5, "pr": 5.5, "overall": 5.5 },
+        "rater2": { "fc": 6.0, "lr": 6.0, "gra": 6.0, "pr": 5.5, "overall": 6.0 },
+        "adjudicated": { "fc": 6.0, "lr": 6.0, "gra": 5.5, "pr": 5.5, "overall": 6.0 }
+      }
+    },
+    {
+      "id": "PILOT-007",
+      "split": "dev",
+      "speakerId": "SPK-UZB-04",
+      "accent": "Uzbek",
+      "section": "Part 1",
+      "topicTitle": "Sports",
+      "questionText": "Do you play any sports regularly?",
+      "transcript": "Yes, I play football with my friends every weekend. We usually rent a pitch near our neighborhood. It is good for health and also we can relax after work.",
+      "durationSeconds": 18,
+      "humanRatings": {
+        "rater1": { "fc": 5.0, "lr": 5.0, "gra": 5.0, "pr": 5.0, "overall": 5.0 },
+        "rater2": { "fc": 5.0, "lr": 5.5, "gra": 5.0, "pr": 5.0, "overall": 5.0 },
+        "adjudicated": { "fc": 5.0, "lr": 5.0, "gra": 5.0, "pr": 5.0, "overall": 5.0 }
+      }
+    },
+    {
+      "id": "PILOT-008",
+      "split": "dev",
+      "speakerId": "SPK-USA-01",
+      "accent": "American",
+      "section": "Part 3",
+      "topicTitle": "Urban Planning",
+      "questionText": "Should governments invest more in public transport or road networks?",
+      "transcript": "Without a shadow of a doubt, allocating resources toward sustainable public transit is paramount. In expanding metropolitan areas, constructing additional highway lanes merely induces greater vehicular traffic, thereby exacerbating carbon emissions. In contrast, comprehensive subway systems and dedicated bus rapid transit corridors facilitate swift commuter mobility while reducing environmental degradation. Consequently, urban authorities must prioritize green infrastructure over automobile-centric expansion.",
+      "durationSeconds": 56,
+      "humanRatings": {
+        "rater1": { "fc": 8.5, "lr": 8.5, "gra": 8.5, "pr": 8.5, "overall": 8.5 },
+        "rater2": { "fc": 8.5, "lr": 8.5, "gra": 8.0, "pr": 8.5, "overall": 8.5 },
+        "adjudicated": { "fc": 8.5, "lr": 8.5, "gra": 8.5, "pr": 8.5, "overall": 8.5 }
+      }
+    },
+    {
+      "id": "PILOT-009",
+      "split": "dev",
+      "speakerId": "SPK-UZB-05",
+      "accent": "Uzbek",
+      "section": "Part 1",
+      "topicTitle": "Reading",
+      "questionText": "Do you enjoy reading books in your free time?",
+      "transcript": "Yes, I like reading. Usually I read detective stories and historical novels. It helps me expand my imagination and learn new words. When I have time in the evening, I spend about half an hour reading before going to sleep.",
+      "durationSeconds": 26,
+      "humanRatings": {
+        "rater1": { "fc": 6.0, "lr": 6.0, "gra": 6.0, "pr": 5.5, "overall": 6.0 },
+        "rater2": { "fc": 6.0, "lr": 6.0, "gra": 6.0, "pr": 6.0, "overall": 6.0 },
+        "adjudicated": { "fc": 6.0, "lr": 6.0, "gra": 6.0, "pr": 6.0, "overall": 6.0 }
+      }
+    },
+    {
+      "id": "PILOT-010",
+      "split": "dev",
+      "speakerId": "SPK-UZB-06",
+      "accent": "Uzbek",
+      "section": "Part 3",
+      "topicTitle": "Environmental Protection",
+      "questionText": "Whose responsibility is it to combat global warming: individuals or multinational corporations?",
+      "transcript": "Well, it is clearly a double-edged sword. While individuals must cultivate eco-friendly habits like recycling and minimizing energy consumption, the primary impetus must stem from corporate accountability. Major conglomerates generate the lion's share of industrial emissions, so regulatory frameworks must compel them to transition toward renewable energy. In other words, individual vigilance is commendable, but systemic reform is indispensable.",
+      "durationSeconds": 60,
+      "humanRatings": {
+        "rater1": { "fc": 7.5, "lr": 8.0, "gra": 7.5, "pr": 7.0, "overall": 7.5 },
+        "rater2": { "fc": 7.5, "lr": 7.5, "gra": 7.5, "pr": 7.0, "overall": 7.5 },
+        "adjudicated": { "fc": 7.5, "lr": 8.0, "gra": 7.5, "pr": 7.0, "overall": 7.5 }
+      }
+    },
+    {
+      "id": "PILOT-011",
+      "split": "dev",
+      "speakerId": "SPK-UZB-07",
+      "accent": "Uzbek",
+      "section": "Part 1",
+      "topicTitle": "Weather",
+      "questionText": "What kind of weather do you prefer?",
+      "transcript": "I like sunny weather. Cold weather is not good for me because I feel sleepy. When sunny, I can go outside and play with friends.",
+      "durationSeconds": 14,
+      "humanRatings": {
+        "rater1": { "fc": 4.5, "lr": 4.5, "gra": 4.0, "pr": 4.5, "overall": 4.5 },
+        "rater2": { "fc": 4.5, "lr": 4.0, "gra": 4.5, "pr": 4.5, "overall": 4.5 },
+        "adjudicated": { "fc": 4.5, "lr": 4.5, "gra": 4.5, "pr": 4.5, "overall": 4.5 }
+      }
+    },
+    {
+      "id": "PILOT-012",
+      "split": "dev",
+      "speakerId": "SPK-EAS-02",
+      "accent": "East Asian",
+      "section": "Part 2",
+      "topicTitle": "Favorite Festival",
+      "questionText": "Describe a traditional festival celebrated in your country.",
+      "transcript": "I would like to describe the Spring Festival, which is the most significant annual celebration in my culture. Families gather together from across the country to share a festive reunion dinner, typically featuring dumplings and fish, which symbolize abundance and prosperity for the incoming year. On the eve of the festival, fireworks illuminate the night sky, and red envelopes containing money are gifted to children as an expression of goodwill. Although modern life has altered some customs, the emphasis on family unity and gratitude remains unchanged.",
+      "durationSeconds": 75,
+      "humanRatings": {
+        "rater1": { "fc": 7.5, "lr": 7.5, "gra": 7.5, "pr": 7.0, "overall": 7.5 },
+        "rater2": { "fc": 7.5, "lr": 8.0, "gra": 7.5, "pr": 7.0, "overall": 7.5 },
+        "adjudicated": { "fc": 7.5, "lr": 7.5, "gra": 7.5, "pr": 7.0, "overall": 7.5 }
+      }
+    },
+    {
+      "id": "PILOT-013",
+      "split": "holdout",
+      "speakerId": "SPK-UZB-08",
+      "accent": "Uzbek",
+      "section": "Part 1",
+      "topicTitle": "Music",
+      "questionText": "What types of music do you like listening to?",
+      "transcript": "To be honest, I listen to a wide array of musical genres depending on my mood. When I need to concentrate on my programming tasks, I prefer instrumental lo-fi or classical compositions because they do not have distracting lyrics. Conversely, during workouts or social gatherings, upbeat electronic tracks help energize me.",
+      "durationSeconds": 33,
+      "humanRatings": {
+        "rater1": { "fc": 7.0, "lr": 7.5, "gra": 7.0, "pr": 6.5, "overall": 7.0 },
+        "rater2": { "fc": 7.0, "lr": 7.0, "gra": 7.0, "pr": 6.5, "overall": 7.0 },
+        "adjudicated": { "fc": 7.0, "lr": 7.0, "gra": 7.0, "pr": 6.5, "overall": 7.0 }
+      }
+    },
+    {
+      "id": "PILOT-014",
+      "split": "holdout",
+      "speakerId": "SPK-UZB-09",
+      "accent": "Uzbek",
+      "section": "Part 1",
+      "topicTitle": "Cooking",
+      "questionText": "Do you know how to cook?",
+      "transcript": "Yes, a little bit. I can cook basic things like scrambled eggs, boiled potatoes, and pasta. Sometimes on weekends I help my mother to make traditional soup, but I am not very expert at it.",
+      "durationSeconds": 22,
+      "humanRatings": {
+        "rater1": { "fc": 5.5, "lr": 5.5, "gra": 5.5, "pr": 5.0, "overall": 5.5 },
+        "rater2": { "fc": 5.5, "lr": 5.0, "gra": 5.5, "pr": 5.5, "overall": 5.5 },
+        "adjudicated": { "fc": 5.5, "lr": 5.5, "gra": 5.5, "pr": 5.5, "overall": 5.5 }
+      }
+    },
+    {
+      "id": "PILOT-015",
+      "split": "holdout",
+      "speakerId": "SPK-GBR-02",
+      "accent": "British",
+      "section": "Part 3",
+      "topicTitle": "Remote Work",
+      "questionText": "Do you think working from home improves employee productivity?",
+      "transcript": "It is largely dependent upon individual self-discipline and the nature of the industry. On one hand, eliminating long commutes undeniably frees up substantial time and reduces cognitive fatigue, thereby enabling professionals to focus more deeply on solitary objectives. On the other hand, remote setups can inadvertently erode spontaneous collaboration and institutional cohesion. Consequently, hybrid arrangements often strike the most sensible equilibrium.",
+      "durationSeconds": 58,
+      "humanRatings": {
+        "rater1": { "fc": 8.0, "lr": 8.5, "gra": 8.0, "pr": 8.0, "overall": 8.0 },
+        "rater2": { "fc": 8.0, "lr": 8.0, "gra": 8.0, "pr": 8.5, "overall": 8.0 },
+        "adjudicated": { "fc": 8.0, "lr": 8.5, "gra": 8.0, "pr": 8.0, "overall": 8.0 }
+      }
+    },
+    {
+      "id": "PILOT-016",
+      "split": "holdout",
+      "speakerId": "SPK-UZB-10",
+      "accent": "Uzbek",
+      "section": "Part 2",
+      "topicTitle": "Challenging Task",
+      "questionText": "Describe a difficult task you successfully completed.",
+      "transcript": "I would like to talk about preparing for my university entrance examination last summer. It was a rigorous ordeal because I had to balance mathematics and English preparation simultaneously. For nearly four months, I adhered to a strict schedule, waking up at dawn to solve calculus problems before attending language tutorials. Although there were moments when mental exhaustion tempted me to give up, my family offered continuous emotional reassurance. In the end, when the scores were published, I secured a state grant, which was an immensely rewarding milestone.",
+      "durationSeconds": 82,
+      "humanRatings": {
+        "rater1": { "fc": 7.5, "lr": 7.5, "gra": 7.5, "pr": 7.0, "overall": 7.5 },
+        "rater2": { "fc": 7.0, "lr": 7.5, "gra": 7.5, "pr": 7.0, "overall": 7.5 },
+        "adjudicated": { "fc": 7.5, "lr": 7.5, "gra": 7.5, "pr": 7.0, "overall": 7.5 }
+      }
+    },
+    {
+      "id": "PILOT-017",
+      "split": "holdout",
+      "speakerId": "SPK-IND-02",
+      "accent": "Indian",
+      "section": "Part 1",
+      "topicTitle": "Hometown Transport",
+      "questionText": "How do you usually travel around your city?",
+      "transcript": "Most of the time, I commute via the metro network because traffic congestion during rush hours is notoriously terrible. The trains are air-conditioned, reliable, and punctual, which saves me at least forty minutes every single morning compared to traveling by bus.",
+      "durationSeconds": 29,
+      "humanRatings": {
+        "rater1": { "fc": 6.5, "lr": 7.0, "gra": 6.5, "pr": 6.5, "overall": 6.5 },
+        "rater2": { "fc": 6.5, "lr": 6.5, "gra": 6.5, "pr": 6.5, "overall": 6.5 },
+        "adjudicated": { "fc": 6.5, "lr": 7.0, "gra": 6.5, "pr": 6.5, "overall": 6.5 }
+      }
+    },
+    {
+      "id": "PILOT-018",
+      "split": "holdout",
+      "speakerId": "SPK-UZB-11",
+      "accent": "Uzbek",
+      "section": "Part 1",
+      "topicTitle": "Shopping",
+      "questionText": "Do you prefer shopping online or in physical stores?",
+      "transcript": "I like online shopping because it is easy. I just click on my phone and they bring clothes to home. In store you must wait and walk a lot.",
+      "durationSeconds": 16,
+      "humanRatings": {
+        "rater1": { "fc": 5.0, "lr": 4.5, "gra": 4.5, "pr": 5.0, "overall": 5.0 },
+        "rater2": { "fc": 4.5, "lr": 5.0, "gra": 4.5, "pr": 4.5, "overall": 4.5 },
+        "adjudicated": { "fc": 5.0, "lr": 4.5, "gra": 4.5, "pr": 5.0, "overall": 4.5 }
+      }
+    },
+    {
+      "id": "PILOT-019",
+      "split": "holdout",
+      "speakerId": "SPK-USA-02",
+      "accent": "American",
+      "section": "Part 1",
+      "topicTitle": "Hobbies",
+      "questionText": "What hobbies do you enjoy on weekends?",
+      "transcript": "Over the weekend, I generally indulge in landscape photography. Venturing into nearby state parks allows me to unplug from digital screens, reconnect with nature, and refine my composition techniques.",
+      "durationSeconds": 23,
+      "humanRatings": {
+        "rater1": { "fc": 7.5, "lr": 7.5, "gra": 7.5, "pr": 8.0, "overall": 7.5 },
+        "rater2": { "fc": 7.5, "lr": 8.0, "gra": 7.5, "pr": 7.5, "overall": 7.5 },
+        "adjudicated": { "fc": 7.5, "lr": 8.0, "gra": 7.5, "pr": 8.0, "overall": 7.5 }
+      }
+    },
+    {
+      "id": "PILOT-020",
+      "split": "holdout",
+      "speakerId": "SPK-UZB-12",
+      "accent": "Uzbek",
+      "section": "Part 3",
+      "topicTitle": "Tourism Impact",
+      "questionText": "Does international tourism cause more benefit or harm to local heritage sites?",
+      "transcript": "From where I stand, international tourism presents both opportunities and hazards. Undoubtedly, revenue generated by foreign visitors provides vital financial funding to restore ancient architecture and supports local artisanal economies. Nevertheless, unregulated footfall frequently leads to physical degradation of delicate historical structures, not to mention commercial overdevelopment that dilutes indigenous authenticity. Therefore, authorities must strike a balance by implementing sustainable visitor quotas.",
+      "durationSeconds": 64,
+      "humanRatings": {
+        "rater1": { "fc": 7.5, "lr": 8.0, "gra": 7.5, "pr": 7.0, "overall": 7.5 },
+        "rater2": { "fc": 7.5, "lr": 7.5, "gra": 8.0, "pr": 7.0, "overall": 7.5 },
+        "adjudicated": { "fc": 7.5, "lr": 8.0, "gra": 7.5, "pr": 7.0, "overall": 7.5 }
+      }
+    },
+    {
+      "id": "PILOT-021",
+      "split": "holdout",
+      "speakerId": "SPK-UZB-13",
+      "accent": "Uzbek",
+      "section": "Part 1",
+      "topicTitle": "Animals",
+      "questionText": "Do you have any pets at home?",
+      "transcript": "No, I don't have pets. My apartment is small, so it is difficult to keep animals. Maybe when I have big house in the future, I want to get a friendly dog.",
+      "durationSeconds": 17,
+      "humanRatings": {
+        "rater1": { "fc": 5.5, "lr": 5.0, "gra": 5.0, "pr": 5.5, "overall": 5.0 },
+        "rater2": { "fc": 5.0, "lr": 5.5, "gra": 5.5, "pr": 5.0, "overall": 5.0 },
+        "adjudicated": { "fc": 5.5, "lr": 5.0, "gra": 5.0, "pr": 5.0, "overall": 5.0 }
+      }
+    },
+    {
+      "id": "PILOT-022",
+      "split": "holdout",
+      "speakerId": "SPK-EAS-03",
+      "accent": "East Asian",
+      "section": "Part 3",
+      "topicTitle": "Language Learning",
+      "questionText": "Why do some adults find it harder to acquire a foreign language compared to young children?",
+      "transcript": "Cognitive linguists often point to neural plasticity as a primary factor. Young children absorb phonological patterns and syntactical rules organically through immersive exposure without the self-conscious fear of making mistakes. Conversely, adult learners tend to filter target language structures through their established mother tongue, which frequently induces grammatical interference. Furthermore, time constraints and career obligations inevitably limit the consistency of practice that older learners can dedicate.",
+      "durationSeconds": 66,
+      "humanRatings": {
+        "rater1": { "fc": 8.0, "lr": 8.5, "gra": 8.0, "pr": 7.5, "overall": 8.0 },
+        "rater2": { "fc": 8.0, "lr": 8.0, "gra": 8.5, "pr": 7.5, "overall": 8.0 },
+        "adjudicated": { "fc": 8.0, "lr": 8.5, "gra": 8.0, "pr": 7.5, "overall": 8.0 }
+      }
+    },
+    {
+      "id": "PILOT-023",
+      "split": "holdout",
+      "speakerId": "SPK-UZB-14",
+      "accent": "Uzbek",
+      "section": "Part 1",
+      "topicTitle": "Morning Routine",
+      "questionText": "Do you usually eat breakfast before leaving home?",
+      "transcript": "Yes, every day. I eat bread with cheese and drink black tea with lemon. If I don't eat breakfast, I get headache at study.",
+      "durationSeconds": 13,
+      "humanRatings": {
+        "rater1": { "fc": 4.5, "lr": 4.5, "gra": 4.5, "pr": 4.5, "overall": 4.5 },
+        "rater2": { "fc": 4.5, "lr": 4.5, "gra": 4.0, "pr": 4.5, "overall": 4.5 },
+        "adjudicated": { "fc": 4.5, "lr": 4.5, "gra": 4.5, "pr": 4.5, "overall": 4.5 }
+      }
+    },
+    {
+      "id": "PILOT-024",
+      "split": "holdout",
+      "speakerId": "SPK-UZB-15",
+      "accent": "Uzbek",
+      "section": "Part 2",
+      "topicTitle": "Future Ambition",
+      "questionText": "Describe a goal you hope to accomplish within the next five years.",
+      "transcript": "A pivotal milestone I am determined to achieve over the next five years is founding an educational technology platform dedicated to rural schools across Central Asia. Having witnessed firsthand the disparities in access to quality instructional resources between major capital cities and remote provinces, I believe that scalable digital software can bridge this gap. To realize this aspiration, I am currently mastering cloud architecture while actively seeking partnerships with local educators. Although the journey will inevitably demand perseverance and strategic adaptability, creating meaningful social impact remains my paramount driving motivation.",
+      "durationSeconds": 85,
+      "humanRatings": {
+        "rater1": { "fc": 8.0, "lr": 8.5, "gra": 8.0, "pr": 7.0, "overall": 8.0 },
+        "rater2": { "fc": 7.5, "lr": 8.5, "gra": 8.0, "pr": 7.5, "overall": 8.0 },
+        "adjudicated": { "fc": 8.0, "lr": 8.5, "gra": 8.0, "pr": 7.5, "overall": 8.0 }
+      }
+    }
+  ]
+}

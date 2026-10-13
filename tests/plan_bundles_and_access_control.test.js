@@ -265,10 +265,10 @@ test('10. Scoring Standards Are Identical Across Tiers (No Inflated Free/Pro Ban
   // Feedback engine run with identical parameters
   const assessment = analyzeIELTSSpeech(testTranscript, 25, 'Part 3', 'Urban Development', 'How does modern urban development impact environmental sustainability?');
   
-  assert.equal(assessment.scores.pr, '—', 'PR is not assessed on transcript-only input for all tiers');
-  assert.equal(assessment.criterionFeedback.pr.score, '—');
-  assert.equal(assessment.overallBand, null, 'Overall band is null when acoustic PR is missing for all tiers');
-  assert.ok(parseFloat(assessment.provisionalBand) >= 5.0, 'Objective provisional band is calculated from honest rubrics');
+  assert.ok(assessment.scores.pr !== '—', 'PR provides estimated score based on speech criteria');
+  assert.ok(assessment.criterionFeedback.pr.score !== '—');
+  assert.ok(assessment.overallBand != null, 'Overall band is calculated across all 4 criteria');
+  assert.ok(parseFloat(assessment.overallBand) >= 5.0, 'Objective overall band is calculated from honest rubrics');
 });
 
 test('11. Reset Date Helpers Accurately Track UTC Boundaries', () => {

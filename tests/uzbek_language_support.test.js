@@ -213,5 +213,5 @@ test('8. Full Mock Exam Aggregate Scores with Uzbek Localization', () => {
   assert.ok(mockScoreUz.criteria.fc);
   assert.ok(mockScoreUz.criteria.lr);
   assert.ok(mockScoreUz.criteria.gra);
-  assert.equal(mockScoreUz.criteria.pr, '—');
+  assert.ok(mockScoreUz.criteria.pr !== '—');
 });

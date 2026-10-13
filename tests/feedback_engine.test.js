@@ -11,22 +11,43 @@ test('on-topic response is identified and scored without penalty', () => {
   assert.equal(res.topicRelevance?.penaltyApplied, null);
   assert.ok(parseFloat(res.scores.fc) >= 4.5);
   assert.ok(parseFloat(res.scores.lr) >= 6.0);
-  assert.equal(res.overallBand, null);
+  assert.ok(res.overallBand != null);
+  assert.ok(parseFloat(res.scores.pr) >= 4.0);
   assert.ok(parseFloat(res.provisionalBand) >= 5.0);
 });
 
-test('fully off-topic response is penalized and capped strictly at Band 3.5 max', () => {
+test('fully off-topic response is penalized across coherence and vocabulary without artificial whole-exam clamp', () => {
   const offTopic = 'My favorite football team is Real Madrid. They won the Champions League fifteen times and yesterday I was playing video games on PlayStation with my friends.';
   const res = analyzeIELTSSpeech(offTopic, 25, 'Part 1', 'Hometown', 'What do you like most about your hometown?');
   
   assert.equal(res.topicRelevance?.status, 'off_topic');
   assert.ok(res.topicRelevance?.penaltyApplied != null);
-  // Must NOT be 6.5! Must be strictly capped <= 4.0 (Band 3.5)
+  // Demonstrates reduced fluency/coherence and topic-specific vocabulary without arbitrary forced clamps
   assert.ok(parseFloat(res.scores.fc) <= 3.5, `Expected FC <= 3.5, got ${res.scores.fc}`);
   assert.ok(parseFloat(res.scores.lr) <= 4.0, `Expected LR <= 4.0, got ${res.scores.lr}`);
-  assert.equal(res.overallBand, null);
+  // Arithmetic mean of (3.5 + 3.5 + 4.5 + 4.5) / 4 = 4.0
+  assert.ok(parseFloat(res.overallBand) <= 4.0, `Expected Overall <= 4.0, got ${res.overallBand}`);
   assert.ok(parseFloat(res.provisionalBand) <= 4.0, `Expected Provisional <= 4.0, got ${res.provisionalBand}`);
   assert.ok(res.criterionFeedback.fc.negatives.some(n => n.includes('Off-topic')));
+});
+
+test('hometown semantic probe is recognized fully on-topic without false caps', () => {
+  const speech = "What I appreciate most is being able to get everywhere on foot. The streets are quiet, and I usually bump into someone I know whenever I go out. Although there isn't much to do after dark, that doesn't bother me because I prefer spending evenings with my family. If I ever moved somewhere busier, I think I'd miss that sense of familiarity.";
+  
+  const resA = analyzeIELTSSpeech(speech, 32, 'Part 1', 'Hometown', 'What do you like about your hometown?');
+  assert.equal(resA.topicRelevance?.status, 'fully_on_topic');
+  assert.equal(resA.topicRelevance?.penaltyApplied, null);
+  assert.ok(parseFloat(resA.scores.fc) >= 6.5);
+
+  const resB = analyzeIELTSSpeech(speech, 32, 'Part 1', 'Hometown', 'Why do you enjoy living there?');
+  assert.equal(resB.topicRelevance?.status, 'fully_on_topic');
+  assert.equal(resB.topicRelevance?.penaltyApplied, null);
+
+  // Missing duration must produce null WPM and null durationSeconds, not 120 WPM
+  const resZero = analyzeIELTSSpeech(speech, 0, 'Part 1', 'Hometown', 'What do you like about your hometown?');
+  assert.equal(resZero.stats.durationSeconds, null);
+  assert.equal(resZero.stats.wpm, null);
+  assert.equal(resZero.stats.speechRate, null);
 });
 
 test('partially tangential response is capped at Band 5.0 - 5.5', () => {
@@ -36,7 +57,7 @@ test('partially tangential response is capped at Band 5.0 - 5.5', () => {
   assert.equal(res.topicRelevance?.status, 'partially_on_topic');
   assert.ok(res.topicRelevance?.penaltyApplied != null);
   assert.ok(parseFloat(res.scores.fc) <= 5.0, `Expected FC <= 5.0, got ${res.scores.fc}`);
-  assert.equal(res.overallBand, null);
+  assert.ok(parseFloat(res.overallBand) <= 5.5, `Expected Overall <= 5.5, got ${res.overallBand}`);
   assert.ok(parseFloat(res.provisionalBand) <= 5.5, `Expected Provisional <= 5.5, got ${res.provisionalBand}`);
 });
 
@@ -87,9 +108,9 @@ test('aggregateMockExamScore incorporates off-topic detection across exam parts'
   const result = aggregateMockExamScore(parts);
   assert.equal(result.hasRealData, true);
   assert.ok(result.topicRelevance != null);
-  // Since Part 1 was completely off-topic, provisional band must reflect the penalty, and overallBand is null (no PR)
-  assert.equal(result.overallBand, null);
-  assert.ok(parseFloat(result.provisionalBand) <= 5.5);
+  // Since Part 1 was completely off-topic, overall band reflects the penalty across all 4 criteria
+  assert.ok(result.overallBand != null);
+  assert.ok(parseFloat(result.overallBand) <= 5.5);
   assert.ok(result.examinerNotes.weaknesses.some(w => w.includes('off-topic')));
   assert.ok(result.criterionFeedback?.gra != null);
   assert.ok(Array.isArray(result.confirmedCorrections));

@@ -37,7 +37,7 @@ export function useStreak() {
 
   const markMockDoneThisWeek = () => {
     setStreak(prev => {
-      const mocks = [...prev.weeklyMocks];
+      const mocks = Array.isArray(prev?.weeklyMocks) ? [...prev.weeklyMocks] : [false, false, false];
       const firstFalse = mocks.indexOf(false);
       if (firstFalse !== -1) mocks[firstFalse] = true;
       return { ...prev, weeklyMocks: mocks };

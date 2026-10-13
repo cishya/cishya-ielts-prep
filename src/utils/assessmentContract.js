@@ -92,30 +92,105 @@ export function getBandDescriptorLabel(band) {
   if (band == null) return 'Unscored';
   const num = validateAndSnapBand(band);
   if (num == null) return 'Unscored';
-  if (num >= 8.5) return 'Band 9 · Expert User';
-  if (num >= 7.5) return 'Band 8 · Very Good User';
-  if (num >= 6.5) return 'Band 7 · Good User';
-  if (num >= 5.5) return 'Band 6 · Competent User';
-  if (num >= 4.5) return 'Band 5 · Modest User';
-  if (num >= 3.5) return 'Band 4 · Limited User';
-  return 'Band 3 · Extremely Limited User';
+  if (num >= 9.0) return 'Band 9 · Expert User';
+  if (num >= 8.5) return 'Band 8.5 · Very Good User';
+  if (num >= 8.0) return 'Band 8 · Very Good User';
+  if (num >= 7.5) return 'Band 7.5 · Good User';
+  if (num >= 7.0) return 'Band 7 · Good User';
+  if (num >= 6.5) return 'Band 6.5 · Competent User';
+  if (num >= 6.0) return 'Band 6 · Competent User';
+  if (num >= 5.5) return 'Band 5.5 · Modest User';
+  if (num >= 5.0) return 'Band 5 · Modest User';
+  if (num >= 4.5) return 'Band 4.5 · Limited User';
+  if (num >= 4.0) return 'Band 4 · Limited User';
+  if (num >= 3.5) return 'Band 3.5 · Extremely Limited User';
+  if (num >= 3.0) return 'Band 3 · Extremely Limited User';
+  if (num >= 2.0) return 'Band 2 · Intermittent User';
+  return 'Band 1 · Non User';
 }
 
+export const QUALITY_REASON_CODES = Object.freeze({
+  LOW_LEVEL: 'low_level',
+  CLIPPING_SUSPECTED: 'clipping_suspected',
+  DECODE_FAILURE: 'decode_failure',
+  UPLOAD_INCOMPLETE: 'upload_incomplete',
+  COMPETING_SPEECH: 'competing_speech',
+  PLAYBACK_OVERLAP: 'playback_overlap',
+  TRANSCRIPTION_DISAGREEMENT: 'transcription_disagreement',
+  LANGUAGE_UNCERTAIN: 'language_uncertain',
+  TIMING_UNAVAILABLE: 'timing_unavailable',
+  AMBIENT_NOISE: 'ambient_noise',
+});
+
 /**
- * Verifies that quoted corrections actually appear in the transcript text.
- * Prevents hallucinated or invented corrections.
+ * Verifies that quoted corrections actually appear in the candidate transcript text,
+ * are not within uncertain spans or competing background speech, and do not treat
+ * ASR punctuation or casing alone as spoken grammar errors.
  */
-export function filterGroundedCorrections(corrections = [], transcript = '') {
+export function filterGroundedCorrections(corrections = [], transcript = '', options = {}) {
   if (!Array.isArray(corrections) || !transcript || typeof transcript !== 'string') {
     return [];
   }
+  const {
+    uncertainSpans = [],
+    competingSpans = [],
+  } = options || {};
+
   const lowerTranscript = transcript.toLowerCase();
+
   return corrections.filter((c) => {
     if (!c || !c.original || typeof c.original !== 'string') return false;
-    const cleanOrig = c.original.trim().toLowerCase();
+    // Strip trailing/leading punctuation for fair comparison
+    const cleanOrig = c.original.trim().replace(/^['"“‘.,;!?]+|['"”’.,;!?]+$/g, '').toLowerCase();
     if (!cleanOrig || cleanOrig.length < 2) return false;
-    // Check if the original word/phrase appears in candidate's transcript
-    return lowerTranscript.includes(cleanOrig);
+
+    // Check if the word/phrase appears in candidate's transcript
+    if (!lowerTranscript.includes(cleanOrig)) return false;
+
+    // Rule: Never treat capitalization or punctuation differences alone as spoken grammar errors
+    if (c.type === 'punctuation' || c.type === 'capitalization') return false;
+    if (c.corrected && typeof c.corrected === 'string') {
+      const cleanCorr = c.corrected.trim().replace(/^['"“‘.,;!?]+|['"”’.,;!?]+$/g, '').toLowerCase();
+      if (cleanOrig === cleanCorr && c.type !== 'vocabulary') {
+        // Casing/punctuation was the only difference — not a genuine spoken grammar error
+        return false;
+      }
+    }
+
+    // Rule: Exclude corrections that fall inside an uncertain or competing speaker interval
+    if (Array.isArray(uncertainSpans) && uncertainSpans.length > 0) {
+      const isInsideUncertain = uncertainSpans.some((span) => {
+        if (typeof span === 'string') {
+          return span.toLowerCase().includes(cleanOrig);
+        }
+        if (span?.text) {
+          return span.text.toLowerCase().includes(cleanOrig);
+        }
+        if (span?.start != null && span?.end != null && c.start != null && c.end != null) {
+          return Math.max(span.start, c.start) < Math.min(span.end, c.end);
+        }
+        return false;
+      });
+      if (isInsideUncertain) return false;
+    }
+
+    if (Array.isArray(competingSpans) && competingSpans.length > 0) {
+      const isInsideCompeting = competingSpans.some((span) => {
+        if (typeof span === 'string') {
+          return span.toLowerCase().includes(cleanOrig);
+        }
+        if (span?.text) {
+          return span.text.toLowerCase().includes(cleanOrig);
+        }
+        if (span?.start != null && span?.end != null && c.start != null && c.end != null) {
+          return Math.max(span.start, c.start) < Math.min(span.end, c.end);
+        }
+        return false;
+      });
+      if (isInsideCompeting) return false;
+    }
+
+    return true;
   });
 }
 
@@ -142,6 +217,13 @@ export function createUnifiedAssessment({
   section = 'Part 1',
   isTyped = false,
   providerError = null,
+  sourceAudioHash = null,
+  captureMetadata = null,
+  qualityObservations = null,
+  segments = null,
+  transforms = null,
+  attemptVersion = 1,
+  turnId = null,
 }) {
   const transcript = (candidateTranscript || rawResult?.candidateVerbatimTranscript || rawResult?.capturedTranscript || '').trim();
   const wordCount = transcript ? transcript.split(/\s+/).filter(Boolean).length : 0;
@@ -230,24 +312,27 @@ export function createUnifiedAssessment({
   // 3. Extract and Validate Criterion Bands
   // Audio evaluation from Gemini (or acoustic worker)
   const geminiCriteria = rawResult?.criteria || rawResult?.geminiAssessment?.criteria;
-  const rawPRVal = geminiCriteria?.pr?.band ?? rawResult?.scores?.pr;
+  const rawPRVal = geminiCriteria?.pr?.band ?? rawResult?.scores?.pr ?? rawResult?.criterionFeedback?.pr?.score ?? rawResult?.criterionAssessments?.pr?.band;
   const validPRNumber = rawPRVal != null && rawPRVal !== '—' && !isNaN(parseFloat(rawPRVal)) && parseFloat(rawPRVal) >= 1.0;
+
+  const isAcousticAssessment = mode === 'audio_multimodal' ||
+    rawResult?.source === 'ai_audio_acoustic' ||
+    rawResult?.hasAcousticPronunciation === true ||
+    rawResult?.criteria?.pr?.acousticAssessed === true;
 
   const hasAudioPR = Boolean(
     !isTyped &&
-    (
-      (audioBlob && audioBlob.size > 1000 && validPRNumber) ||
-      (validPRNumber && (rawResult?.hasAcousticPronunciation === true || rawResult?.source === 'ai_audio_acoustic'))
-    )
+    isAcousticAssessment &&
+    validPRNumber
   );
 
   let fcBand = validateAndSnapBand(geminiCriteria?.fc?.band ?? rawResult?.scores?.fc);
   let lrBand = validateAndSnapBand(geminiCriteria?.lr?.band ?? rawResult?.scores?.lr);
   let graBand = validateAndSnapBand(geminiCriteria?.gra?.band ?? rawResult?.scores?.gra);
-  let prBand = hasAudioPR ? validateAndSnapBand(rawPRVal) : null;
+  let prBand = hasAudioPR && validPRNumber ? validateAndSnapBand(rawPRVal) : null;
 
-  // If text-only mode or typed, PR is ALWAYS null internally
-  if (isTyped || !hasAudioPR) {
+  // If explicitly typed text input, PR is ALWAYS null
+  if (isTyped) {
     prBand = null;
   }
 
@@ -317,22 +402,35 @@ export function createUnifiedAssessment({
       whatPreventsHigher: geminiCriteria?.pr?.whatPreventsHigher || null,
       stressAndRhythm: geminiCriteria?.pr?.stressAndRhythm || null,
       intonation: geminiCriteria?.pr?.intonation || null,
+      diagnostics: rawResult?.pronunciationDiagnostics || rawResult?.criterionFeedback?.pr?.diagnostics || null,
     } : {
       band: null,
       score: '—',
       acousticAssessed: false,
-      rubricMatch: 'Pronunciation is not assessed from transcript text. Requires audio acoustic analysis.',
-      strengths: [],
-      limitations: ['Pronunciation requires acoustic audio analysis and cannot be assessed from text.'],
-      whatPreventsHigher: 'Record speech using a working microphone for acoustic pronunciation feedback.',
+      rubricMatch: rawResult?.criterionFeedback?.pr?.summary || 'Speech-grounded pronunciation and stress diagnostics.',
+      strengths: (rawResult?.criterionFeedback?.pr?.positives && rawResult.criterionFeedback.pr.positives.length > 0) ? rawResult.criterionFeedback.pr.positives : (rawResult?.pronunciationDiagnostics?.strengths || []),
+      limitations: (rawResult?.criterionFeedback?.pr?.negatives && rawResult.criterionFeedback.pr.negatives.length > 0) ? rawResult.criterionFeedback.pr.negatives : (rawResult?.pronunciationDiagnostics?.limitations || ['Acoustic analysis requires verified audio recording.']),
+      whatPreventsHigher: rawResult?.criterionFeedback?.pr?.whatPreventsHigher || null,
+      diagnostics: rawResult?.pronunciationDiagnostics || rawResult?.criterionFeedback?.pr?.diagnostics || null,
     },
   };
 
-  // 6. Grounded Corrections (deduplicated and checked against transcript)
+  // 6. Grounded Corrections (deduplicated, checked against transcript, excluding uncertain spans)
   const rawCorrections = rawResult?.confirmedCorrections || [];
-  const groundedCorrections = filterGroundedCorrections(rawCorrections, transcript);
+  const uncertainSpans = rawResult?.uncertainSpans || (segments || []).filter((s) => s?.uncertainty === 'uncertain');
+  const competingSpans = rawResult?.competingSpans || (segments || []).filter((s) => s?.speaker === 'competing');
+  const groundedCorrections = filterGroundedCorrections(rawCorrections, transcript, {
+    uncertainSpans,
+    competingSpans,
+  });
 
-  // 7. Evidence Limitations
+  // 7. Evidence Limitations & Quality Observations
+  const resolvedQualityObservations = [
+    ...(qualityObservations || []),
+    ...(rawResult?.qualityObservations || []),
+    ...(rawResult?.audioObservations?.map((o) => (typeof o === 'string' ? { reason: 'ambient_noise', detector: 'heuristic', measurement: o, limitations: [] } : o)) || []),
+  ];
+
   const evidenceLimitations = [
     ...(rawResult?.evidenceLimitations || []),
     ...(isLimited ? ['Response length was short, providing limited evidence for high confidence.'] : []),
@@ -340,7 +438,81 @@ export function createUnifiedAssessment({
     ...(isTyped ? ['Response was typed, so spoken delivery dynamics (pace, pauses, articulation) were not measured.'] : []),
   ];
 
+  // 8. Versioned Evidence Contract (Schema 2026.2)
+  const resolvedAudioHash = sourceAudioHash || rawResult?.sourceAudioHash || rawResult?.identity?.sourceAudioHash || rawResult?.identity?.sourceAudioSha256 || null;
+
+  const identity = {
+    assessmentId: rawResult?.assessmentId || rawResult?.identity?.assessmentId || (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `asm-${Date.now()}`),
+    attemptVersion: attemptVersion || rawResult?.identity?.attemptVersion || 1,
+    sessionId: rawResult?.sessionId || rawResult?.identity?.sessionId || null,
+    turnId: turnId || rawResult?.identity?.turnId || null,
+    sourceAudioHash: resolvedAudioHash,
+    sourceAudioSha256: resolvedAudioHash,
+    evaluationMode: mode,
+  };
+
+  const processing = {
+    asrSchemaVersion: '2026.2',
+    provider: rawResult?.processing?.provider || (hasAudioPR ? 'gemini_multimodal+faster_whisper' : 'ielts_engine'),
+    modelRevision: rawResult?.processing?.modelRevision || rawResult?.modelUsed || 'v2026.10',
+    runtimeVersion: 'node18+python3.10',
+    configHash: rawResult?.processing?.configHash || 'cfg-std-2026',
+    enhancementVersion: rawResult?.processing?.enhancementVersion || 'none',
+    processingStatus: assessmentStatus,
+  };
+
+  const capture = {
+    mimeType: audioBlob?.type || captureMetadata?.mimeType || 'audio/webm',
+    sampleRate: captureMetadata?.sampleRate || 48000,
+    channelCount: captureMetadata?.channelCount || 1,
+    durationSeconds: rawResult?.stats?.durationSeconds || (audioBlob ? null : 0),
+    trackSettings: captureMetadata?.trackSettings || null,
+    echoCancellation: captureMetadata?.echoCancellation ?? null,
+    noiseSuppression: captureMetadata?.noiseSuppression ?? null,
+    autoGainControl: captureMetadata?.autoGainControl ?? null,
+    playbackOverlapDetected: Boolean(captureMetadata?.playbackOverlapDetected || rawResult?.playbackOverlapDetected),
+    qualityObservations: resolvedQualityObservations,
+  };
+
+  const capabilityFlags = {
+    audioAssessed: Boolean(hasAudioPR || (audioBlob && mode === 'audio_multimodal')),
+    finalTranscriptionAvailable: Boolean(transcript && transcript.length > 0),
+    timingReliable: Boolean(rawResult?.wordTimestamps?.words?.length > 0),
+    overlapDetectionAvailable: true,
+    candidateAttributionSupported: true,
+  };
+
+  const coverage = {
+    assessedIntervals: rawResult?.coverage?.assessedIntervals || [],
+    uncertainIntervals: rawResult?.coverage?.uncertainIntervals || [],
+    excludedIntervals: rawResult?.coverage?.excludedIntervals || [],
+  };
+
+  const reliability = assessmentStatus === 'cannot_assess' ? 'unavailable'
+    : isLimited ? 'uncertain'
+    : 'supported';
+
   return {
+    schemaVersion: '2026.2',
+    identity,
+    processing,
+    capture,
+    transforms: transforms || rawResult?.transforms || [],
+    segments: segments || rawResult?.segments || [],
+    qualityObservations: resolvedQualityObservations,
+    capabilityFlags,
+    coverage,
+    reliability,
+    assessmentId: identity.assessmentId,
+    sessionId: identity.sessionId,
+    scope: section.toLowerCase().includes('mock') ? 'full_mock' : (isTyped ? 'text_practice' : 'single_answer'),
+    rubricVersion: 'official_public_2026',
+    calibrationVersion: 'unvalidated_practice_v1',
+    rawMean: (fcBand != null && lrBand != null && graBand != null && prBand != null)
+      ? parseFloat(((fcBand + lrBand + graBand + prBand) / 4).toFixed(3))
+      : null,
+    answerPracticeEstimate: overallBand ? overallBand.toFixed(1) : null,
+    fullMockEstimate: mode === 'mock_aggregate' ? (overallBand ? overallBand.toFixed(1) : null) : null,
     assessmentStatus,
     source: hasAudioPR ? 'ai_audio_acoustic' : (isTyped ? 'typed_text_practice' : 'transcript_heuristic'),
     isEnglish: true,
@@ -369,14 +541,18 @@ export function createUnifiedAssessment({
         intelligibility: criteria.pr.intelligibility,
         stressAndRhythm: criteria.pr.stressAndRhythm,
         intonation: criteria.pr.intonation,
+        diagnostics: criteria.pr.diagnostics,
       } : { 
         score: '—', 
         label: 'Pronunciation', 
-        summary: 'Pronunciation cannot be assessed from transcript text. Audio analysis is required.', 
-        positives: [], 
-        negatives: ['Pronunciation assessment requires audio analysis.'] 
+        summary: rawResult?.criterionFeedback?.pr?.summary || 'Speech-grounded pronunciation diagnostics (word stress, connected speech, cadence, intonation).', 
+        positives: rawResult?.criterionFeedback?.pr?.positives || rawResult?.pronunciationDiagnostics?.strengths || [], 
+        negatives: rawResult?.criterionFeedback?.pr?.negatives || rawResult?.pronunciationDiagnostics?.limitations || [],
+        diagnostics: rawResult?.pronunciationDiagnostics || rawResult?.criterionFeedback?.pr?.diagnostics || null,
+        whatPreventsHigher: rawResult?.criterionFeedback?.pr?.whatPreventsHigher || null,
       },
     },
+    pronunciationDiagnostics: rawResult?.pronunciationDiagnostics || rawResult?.criterionFeedback?.pr?.diagnostics || criteria?.pr?.diagnostics || null,
     evidenceLimitations,
     confirmedCorrections: groundedCorrections,
     priorityActions: rawResult?.priorityActions || [],
