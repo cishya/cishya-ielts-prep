@@ -20,6 +20,7 @@ import {
   Lock
 } from 'lucide-react';
 import { isContentUnlocked } from '../utils/planConfig';
+import AcousticIntonationMirror from './common/AcousticIntonationMirror';
 
 export default function ShadowingLab({ onSaveNote, onIncrementShadowing, user, onOpenPlans, onOpenFeatureLock }) {
   // Load custom clips from localStorage
@@ -729,6 +730,15 @@ export default function ShadowingLab({ onSaveNote, onIncrementShadowing, user, o
                 )}
               </div>
             </div>
+
+            {/* 🎙️ Acoustic Pitch & Intonation Mirror */}
+            <AcousticIntonationMirror
+              sentence={clip?.sentences?.[activeSentenceIndex]}
+              isRecording={userRecording}
+              userAudioUrl={userAudioUrl}
+              currentTime={currentTime}
+              isPlaying={isPlaying}
+            />
           </div>
 
         </div>

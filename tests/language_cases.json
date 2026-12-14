@@ -1,0 +1,352 @@
+[
+  {
+    "id": "L001",
+    "text": "O'zbekcha gapir",
+    "expected": "uz"
+  },
+  {
+    "id": "L002",
+    "text": "O'zbek tilida gapiring",
+    "expected": "uz"
+  },
+  {
+    "id": "L003",
+    "text": "O‘zbekcha javob ber",
+    "expected": "uz"
+  },
+  {
+    "id": "L004",
+    "text": "Oʻzbek tilida davom eting",
+    "expected": "uz"
+  },
+  {
+    "id": "L005",
+    "text": "Uzbekcha ayting",
+    "expected": "uz"
+  },
+  {
+    "id": "L006",
+    "text": "Respond in Uzbek please",
+    "expected": "uz"
+  },
+  {
+    "id": "L007",
+    "text": "Speak Uzbek",
+    "expected": "uz"
+  },
+  {
+    "id": "L008",
+    "text": "Let's talk in Uzbek",
+    "expected": "uz"
+  },
+  {
+    "id": "L009",
+    "text": "Can you reply in Uzbek?",
+    "expected": "uz"
+  },
+  {
+    "id": "L010",
+    "text": "Switch to Uzbek",
+    "expected": "uz"
+  },
+  {
+    "id": "L011",
+    "text": "Use Uzbek",
+    "expected": "uz"
+  },
+  {
+    "id": "L012",
+    "text": "In Uzbek please",
+    "expected": "uz"
+  },
+  {
+    "id": "L013",
+    "text": "O'zbekcha",
+    "expected": "uz"
+  },
+  {
+    "id": "L014",
+    "text": "ўзбекча гапиринг",
+    "expected": "uz"
+  },
+  {
+    "id": "L015",
+    "text": "Ўзбек тилида жавоб беринг",
+    "expected": "uz"
+  },
+  {
+    "id": "L016",
+    "text": "Nega o'zbekcha gapirmayapsiz?",
+    "expected": "uz"
+  },
+  {
+    "id": "L017",
+    "text": "Nega o'zbek tilida gapirmayapsan?",
+    "expected": "uz"
+  },
+  {
+    "id": "L018",
+    "text": "Bugun ishda charchadim",
+    "expected": "uz"
+  },
+  {
+    "id": "L019",
+    "text": "Men charchadim",
+    "expected": "uz"
+  },
+  {
+    "id": "L020",
+    "text": "Salom",
+    "expected": "uz"
+  },
+  {
+    "id": "L021",
+    "text": "Ishlar qalay?",
+    "expected": "uz"
+  },
+  {
+    "id": "L022",
+    "text": "Bugun speaking practice qilamizmi?",
+    "expected": "uz"
+  },
+  {
+    "id": "L023",
+    "text": "Menga savol bering",
+    "expected": "uz"
+  },
+  {
+    "id": "L024",
+    "text": "O'rganmoqchiman, lekin vaqtim yo'q",
+    "expected": "uz"
+  },
+  {
+    "id": "L025",
+    "text": "Let's continue in English",
+    "expected": "en",
+    "state": {
+      "conversation": "uz"
+    }
+  },
+  {
+    "id": "L026",
+    "text": "Speak English please",
+    "expected": "en",
+    "state": {
+      "conversation": "uz"
+    }
+  },
+  {
+    "id": "L027",
+    "text": "Inglizcha gapiring",
+    "expected": "en",
+    "state": {
+      "conversation": "uz"
+    }
+  },
+  {
+    "id": "L028",
+    "text": "Ingliz tilida javob bering",
+    "expected": "en",
+    "state": {
+      "conversation": "uz"
+    }
+  },
+  {
+    "id": "L029",
+    "text": "English please",
+    "expected": "en",
+    "state": {
+      "conversation": "uz"
+    }
+  },
+  {
+    "id": "L030",
+    "text": "Endi ingliz tilida davom eting",
+    "expected": "en",
+    "state": {
+      "conversation": "uz"
+    }
+  },
+  {
+    "id": "L031",
+    "text": "What would you like to discuss?",
+    "expected": "en",
+    "state": {
+      "conversation": "uz"
+    }
+  },
+  {
+    "id": "L032",
+    "text": "I am tired today.",
+    "expected": "en",
+    "state": {
+      "conversation": "uz"
+    }
+  },
+  {
+    "id": "L033",
+    "text": "OK",
+    "expected": "uz",
+    "state": {
+      "conversation": "uz"
+    }
+  },
+  {
+    "id": "L034",
+    "text": "Yes",
+    "expected": "uz",
+    "state": {
+      "conversation": "uz"
+    }
+  },
+  {
+    "id": "L035",
+    "text": "Ha",
+    "expected": "uz",
+    "state": {
+      "conversation": "uz"
+    }
+  },
+  {
+    "id": "L036",
+    "text": "Hmm",
+    "expected": "uz",
+    "state": {
+      "conversation": "uz"
+    }
+  },
+  {
+    "id": "L037",
+    "text": "Normal",
+    "expected": "uz",
+    "state": {
+      "conversation": "uz"
+    }
+  },
+  {
+    "id": "L038",
+    "text": "Xo‘p",
+    "expected": "uz",
+    "state": {
+      "conversation": "uz"
+    }
+  },
+  {
+    "id": "L039",
+    "text": "Don't switch to Uzbek",
+    "expected": "en"
+  },
+  {
+    "id": "L040",
+    "text": "Do not speak Uzbek",
+    "expected": "en"
+  },
+  {
+    "id": "L041",
+    "text": "O'zbekcha gapirmang",
+    "expected": "en"
+  },
+  {
+    "id": "L042",
+    "text": "Translate \"speak Uzbek\" into English.",
+    "expected": "en"
+  },
+  {
+    "id": "L043",
+    "text": "How do I say 'speak Uzbek' in English?",
+    "expected": "en"
+  },
+  {
+    "id": "L044",
+    "text": "The phrase \"O‘zbekcha gapiring\" is an example.",
+    "expected": "en"
+  },
+  {
+    "id": "L045",
+    "text": "Don't speak English, speak Uzbek please",
+    "expected": "uz"
+  },
+  {
+    "id": "L046",
+    "text": "Speak Uzbek; continue in English",
+    "expected": "en"
+  },
+  {
+    "id": "L047",
+    "text": "Speak English; O'zbekcha gapiring",
+    "expected": "uz"
+  },
+  {
+    "id": "L048",
+    "text": "I usually study in the evening.",
+    "expected": "uz",
+    "state": {
+      "conversation": "uz",
+      "mode": "assisted",
+      "awaiting_practice_answer": true
+    }
+  },
+  {
+    "id": "L049",
+    "text": "I usually study in the evening.",
+    "expected": "en",
+    "state": {
+      "conversation": "uz",
+      "mode": "assisted",
+      "awaiting_practice_answer": false
+    }
+  },
+  {
+    "id": "L050",
+    "text": "O'zbekcha gapir",
+    "expected": "uz",
+    "state": {
+      "conversation": "en",
+      "mode": "strict_mock",
+      "lock": "en"
+    }
+  },
+  {
+    "id": "L051",
+    "text": "Universitetdagilar bilan uchrashuvdamiz",
+    "expected": "en",
+    "review": true
+  },
+  {
+    "id": "L052",
+    "text": "Universitetdagilar bilan uchrashuvdamiz",
+    "expected": "uz",
+    "evidence": {
+      "frame": "uz",
+      "role": "conversation",
+      "confidence": 0.95
+    }
+  },
+  {
+    "id": "L053",
+    "text": "Please answer using the Uzbek language from now on.",
+    "expected": "uz",
+    "evidence": {
+      "frame": "en",
+      "role": "conversation",
+      "confidence": 0.95,
+      "requested_language": "uz"
+    }
+  },
+  {
+    "id": "L054",
+    "text": "The human is here.",
+    "expected": "en",
+    "state": {
+      "conversation": "en"
+    }
+  },
+  {
+    "id": "L055",
+    "text": "The human is here.",
+    "expected": "en",
+    "state": {
+      "conversation": "uz"
+    }
+  }
+]

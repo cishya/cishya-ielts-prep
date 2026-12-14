@@ -14,7 +14,13 @@ import {
   X,
   Smartphone,
   Bot,
-  Sparkles
+  Sparkles,
+  FileText,
+  Volume2,
+  Layers,
+  PenTool,
+  Gamepad2,
+  LayoutGrid
 } from 'lucide-react';
 import Logo from './Logo';
 import AiPartnerTrackingIcon from './AiPartnerTrackingIcon';
@@ -36,13 +42,31 @@ export default function Navbar({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { t, language } = useTranslation();
 
+  // Streamlined, punchy labels so all sections fit stylishly without overlapping
+  const navItems = [
+    { id: 'home', label: t('nav.home'), icon: Home },
+    { id: 'reading', label: t('nav.reading') || 'Reading', icon: FileText },
+    { id: 'listening', label: t('nav.listening') || 'Listening', icon: Headphones },
+    { id: 'speaking', label: t('nav.speaking') || 'Speaking', icon: Mic, match: ['speaking', 'parts', 'part1', 'master-stories', 'part3', 'speaking-studio', 'shadowing'] },
+    { id: 'writing', label: t('nav.writing') || 'Writing', icon: PenTool },
+    { id: 'mock-exam', label: t('nav.exam'), icon: Award },
+    { id: 'analytics', label: t('nav.stats'), icon: BarChart3 },
+    { id: 'notes', label: t('nav.revise'), badgeCount: notesCount, icon: Bookmark },
+    { id: 'other', label: t('nav.other') || 'Other', icon: LayoutGrid, match: ['other', 'arcade', 'games', 'movies', 'podcasts'] },
+  ];
+
+  // Resolve matching nav item ID for active tab (e.g. part1, master-stories, part3 all highlight 'parts')
+  const activeNavId = navItems.find((item) => 
+    item.match ? item.match.includes(activeTab) : item.id === activeTab
+  )?.id || activeTab;
+
   // Smooth sliding active pill indicator state and refs
   const [sliderStyle, setSliderStyle] = useState({ left: 0, top: 0, width: 0, height: 0, ready: false });
   const tabRefs = useRef({});
   const pillsBarRef = useRef(null);
 
   const updateSlider = useCallback(() => {
-    const activeEl = tabRefs.current[activeTab];
+    const activeEl = tabRefs.current[activeNavId];
     const barEl = pillsBarRef.current;
     if (activeEl && barEl) {
       const activeRect = activeEl.getBoundingClientRect();
@@ -54,8 +78,10 @@ export default function Navbar({
         height: Math.round(activeRect.height),
         ready: prev.width > 0,
       }));
+    } else {
+      setSliderStyle({ left: 0, top: 0, width: 0, height: 0, ready: false });
     }
-  }, [activeTab, language]);
+  }, [activeNavId, language]);
 
   useLayoutEffect(() => {
     updateSlider();
@@ -84,19 +110,6 @@ export default function Navbar({
   };
 
   const daysLeft = calculateDaysLeft();
-
-  // Streamlined, punchy labels so all sections fit stylishly without overlapping
-  const navItems = [
-    { id: 'home', label: t('nav.home'), icon: Home },
-    { id: 'mock-exam', label: t('nav.exam'), icon: Award },
-    { id: 'analytics', label: t('nav.stats'), icon: BarChart3 },
-    { id: 'part1', label: t('nav.part1'), icon: MessageSquare },
-    { id: 'master-stories', label: t('nav.part2'), icon: BookOpen },
-    { id: 'part3', label: t('nav.part3'), icon: Brain },
-    { id: 'speaking-studio', label: t('nav.studio'), icon: Mic },
-    { id: 'shadowing', label: t('nav.shadow'), icon: Headphones },
-    { id: 'notes', label: t('nav.revise'), badgeCount: notesCount, icon: Bookmark },
-  ];
 
   return (
     <header className="glass-nav" style={{ position: 'sticky', top: 0, zIndex: 100, width: '100%' }}>
@@ -186,10 +199,11 @@ export default function Navbar({
 
             {navItems.map((item) => {
               const Icon = item.icon;
-              const isActive = activeTab === item.id;
+              const isActive = activeNavId === item.id;
               return (
                 <button
                   key={item.id}
+                  data-nav-id={item.id}
                   ref={(el) => { tabRefs.current[item.id] = el; }}
                   onClick={() => setActiveTab(item.id)}
                   className={`nav-tab-item ${isActive ? 'active' : ''}`}
@@ -249,22 +263,27 @@ export default function Navbar({
           
           {/* Practice with AI Button - Optical 3D Liquid Glass with Specular Glint */}
           <button
+            data-nav-id="ai-partner"
             onClick={onOpenAIPartner}
-            className="glass-badge nav-ai-partner-btn"
+            className={`glass-badge nav-ai-partner-btn ${activeTab === 'ai-partner' ? 'active-ai-partner' : ''}`}
             style={{
               position: 'relative',
               overflow: 'hidden',
               marginLeft: '0.25rem',
-              background: 'linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(224, 242, 254, 0.6) 42%, rgba(186, 230, 253, 0.35) 75%, rgba(255, 255, 255, 0.75) 100%)',
-              border: '1.5px solid #ffffff',
-              color: '#0284c7',
+              background: activeTab === 'ai-partner'
+                ? 'linear-gradient(135deg, rgba(2, 132, 199, 0.95) 0%, rgba(56, 189, 248, 0.85) 100%)'
+                : 'linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(224, 242, 254, 0.6) 42%, rgba(186, 230, 253, 0.35) 75%, rgba(255, 255, 255, 0.75) 100%)',
+              border: activeTab === 'ai-partner' ? '1.5px solid #38bdf8' : '1.5px solid #ffffff',
+              color: activeTab === 'ai-partner' ? '#ffffff' : '#0284c7',
               cursor: 'pointer',
               display: 'inline-flex',
               alignItems: 'center',
               gap: '0.40rem',
               borderRadius: '0.75rem',
               padding: '0.40rem 0.72rem',
-              boxShadow: 'inset 0 2px 3px 0 #ffffff, inset 0 -1.5px 2px 0 rgba(56, 189, 248, 0.45), inset 2px 0 2.5px rgba(255, 255, 255, 0.75), inset -2px 0 2.5px rgba(255, 255, 255, 0.75), 0 0 20px rgba(56, 189, 248, 0.38), 0 4px 14px rgba(255, 255, 255, 0.4)',
+              boxShadow: activeTab === 'ai-partner'
+                ? '0 0 24px rgba(56, 189, 248, 0.65), inset 0 1px 2px rgba(255, 255, 255, 0.8)'
+                : 'inset 0 2px 3px 0 #ffffff, inset 0 -1.5px 2px 0 rgba(56, 189, 248, 0.45), inset 2px 0 2.5px rgba(255, 255, 255, 0.75), inset -2px 0 2.5px rgba(255, 255, 255, 0.75), 0 0 20px rgba(56, 189, 248, 0.38), 0 4px 14px rgba(255, 255, 255, 0.4)',
               backdropFilter: 'blur(28px)',
               WebkitBackdropFilter: 'blur(28px)',
               whiteSpace: 'nowrap',
@@ -273,12 +292,12 @@ export default function Navbar({
               minHeight: '36px',
               transition: 'all 0.22s cubic-bezier(0.16, 1, 0.3, 1)'
             }}
-            title="Practice with IELTS AI Speaking Partner"
+            title="Practice with Cishya AI Speaking Partner"
           >
             {/* Optical Top Specular Streak */}
             <span style={{ position: 'absolute', top: 0, left: '12%', right: '12%', height: '1.5px', background: 'linear-gradient(90deg, transparent, #ffffff 50%, transparent)', pointerEvents: 'none' }} />
-            <AiPartnerTrackingIcon size={21} color="#0284c7" />
-            <span style={{ fontWeight: 800, textShadow: '0 1px 0 rgba(255, 255, 255, 0.8)' }}>AI Partner</span>
+            <AiPartnerTrackingIcon size={23} />
+            <span className={activeTab === 'ai-partner' ? '' : 'cishya-ai-metallic-text'} style={{ fontSize: '0.82rem', fontWeight: 800, color: activeTab === 'ai-partner' ? '#ffffff' : undefined }}>Cishya AI</span>
           </button>
 
           {/* Group FREE / PRO right next to Profile - Optical 3D Liquid Glass with Specular Glint */}
@@ -478,7 +497,7 @@ export default function Navbar({
             <div style={{ padding: '1rem', display: 'flex', flexDirection: 'column', gap: '0.45rem', flex: 1 }}>
               {navItems.map((item) => {
                 const Icon = item.icon;
-                const isActive = activeTab === item.id;
+                const isActive = activeNavId === item.id;
                 return (
                   <button
                     key={item.id}

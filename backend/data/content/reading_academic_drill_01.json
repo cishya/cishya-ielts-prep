@@ -1,0 +1,192 @@
+{
+  "id": "reading_academic_drill_01",
+  "skill": "reading",
+  "testProfile": "academic",
+  "scope": "drill",
+  "revision": "1.0.0",
+  "status": "published",
+  "title": "Passage 1: The Engineering of Ancient Mesopotamian Cities",
+  "timingPolicy": {
+    "mode": "practice",
+    "durationMinutes": 20
+  },
+  "provenance": {
+    "author": "Cishya Academic Assessment Group",
+    "permittedUse": "Proprietary Educational Practice",
+    "reviewer": "Senior IELTS Examiner Lead",
+    "reviewedAt": "2026-10-13T00:00:00Z",
+    "notes": "Authentic academic reading text matching IELTS Academic Section 1 complexity."
+  },
+  "supportedQuestionTypes": [
+    "single_choice",
+    "true_false_not_given",
+    "sentence_completion",
+    "summary_completion"
+  ],
+  "sections": [
+    {
+      "id": "sec_mesopotamia",
+      "title": "The Engineering of Ancient Mesopotamian Cities",
+      "passage": "A  Archaeological excavations across the southern floodplains of the Tigris and Euphrates rivers have demonstrated that the emergence of urban civilization in Mesopotamia was intimately bound to the mastery of hydrological engineering. Settlements that arose between 4000 and 3000 BCE, such as Uruk and Ur, faced an environment marked by capricious seasonal inundation interspersed with severe arid spells. Survival necessitated a transformation of the landscape: civic engineers constructed extensive arterial canals that diverted water from river channels into agricultural basins and municipal cisterns. These waterways acted not merely as conduits for crop irrigation, but formed the physical skeleton of municipal commerce, facilitating barge transportation of bitumen, grain, and timber into the urban core.\n\nB  The monumental architecture of these early metropolises was constrained by the absolute scarcity of natural stone and structural hardwood in the alluvial plain. Consequently, Mesopotamian builders elevated mud-brick manufacturing to an industrial science. Alluvial silt was mixed with chopped straw or animal dung to temper shrinkage during drying, then pressed into rectangular wooden moulds and cured beneath the blazing sun. To counteract the inherent vulnerability of sun-dried brick to groundwater erosion, engineers introduced composite construction techniques. Alternating courses of sun-baked bricks were laid over heavy woven reed mats impregnated with naturally occurring asphalt, a petroleum derivative known as bitumen. This bituminous damp-proof layer prevented capillary moisture from destabilizing city ramparts.\n\nC  Defensive walls delineated the boundary between civil order and the hostile frontier. The legendary fortifications of Uruk, commemorated in the Epic of Gilgamesh, stretched over nine kilometers and enclosed an area exceeding six square kilometers. Gateways were fortified with projecting bastions and elevated parapets designed to maximize the firing lines of slingers and archers. However, city planning was distinctly non-uniform; rather than adhering to rigid orthogonal grids seen in later Roman encampments, Mesopotamian residential quarters evolved organically as dense labyrinths of narrow alleys connecting windowless, courtyard-centered dwellings.\n\nD  Despite their hydraulic prowess, the longevity of these pristine cities was fatally undermined by ecological consequences of their own making. Prolonged furrow irrigation in an arid climate with high water tables and intense solar evaporation steadily concentrated mineral salts in the upper soil horizons. By 2200 BCE, historical cuneiform tablets register a catastrophic collapse in wheat yields, forcing agrarian administrators to substitute salt-tolerant barley. The progressive salinization of the soil eroded the agricultural surplus that sustained bureaucratic and military institutions, precipitating demographic dispersal long before external nomadic invaders breached city gates.",
+      "questions": [
+        {
+          "id": "R_D01_Q01",
+          "skill": "reading",
+          "type": "single_choice",
+          "instructions": "Choose the correct letter, A, B, C, or D.",
+          "sectionIndex": 0,
+          "order": 1,
+          "prompt": "According to Paragraph A, what dual role did Mesopotamian arterial canals fulfill?",
+          "options": [
+            "A) Supplying military moats and controlling floodwaters",
+            "B) Irrigating agricultural fields and serving as transport routes for urban goods",
+            "C) Protecting mud-brick foundations and purifying drinking reserves",
+            "D) Demarcating municipal boundaries and housing canal workers"
+          ],
+          "markSlots": 1,
+          "skillTags": ["detail_finding"],
+          "privateGradingData": {
+            "acceptedAnswers": ["B"],
+            "evidenceSpan": {
+              "quote": "These waterways acted not merely as conduits for crop irrigation, but formed the physical skeleton of municipal commerce, facilitating barge transportation of bitumen, grain, and timber"
+            },
+            "explanation": "Paragraph A states the canals acted as conduits for irrigation and facilitated barge transport of commerce into the urban core."
+          }
+        },
+        {
+          "id": "R_D01_Q02",
+          "skill": "reading",
+          "type": "true_false_not_given",
+          "instructions": "Do the following statements agree with the information given in the text? Choose TRUE, FALSE, or NOT GIVEN.",
+          "sectionIndex": 0,
+          "order": 2,
+          "prompt": "Bitumen was an artificial chemical compound synthesized in Mesopotamian workshops.",
+          "options": ["TRUE", "FALSE", "NOT GIVEN"],
+          "markSlots": 1,
+          "skillTags": ["identifying_information"],
+          "privateGradingData": {
+            "acceptedAnswers": ["FALSE"],
+            "evidenceSpan": {
+              "quote": "naturally occurring asphalt, a petroleum derivative known as bitumen"
+            },
+            "explanation": "Paragraph B explicitly states bitumen is 'naturally occurring asphalt', contradicting the statement that it was artificially synthesized."
+          }
+        },
+        {
+          "id": "R_D01_Q03",
+          "skill": "reading",
+          "type": "true_false_not_given",
+          "instructions": "Do the following statements agree with the information given in the text? Choose TRUE, FALSE, or NOT GIVEN.",
+          "sectionIndex": 0,
+          "order": 3,
+          "prompt": "Mesopotamian residential districts were designed according to a strict orthogonal grid system.",
+          "options": ["TRUE", "FALSE", "NOT GIVEN"],
+          "markSlots": 1,
+          "skillTags": ["identifying_information"],
+          "privateGradingData": {
+            "acceptedAnswers": ["FALSE"],
+            "evidenceSpan": {
+              "quote": "rather than adhering to rigid orthogonal grids seen in later Roman encampments, Mesopotamian residential quarters evolved organically as dense labyrinths"
+            },
+            "explanation": "Paragraph C states residential quarters did not adhere to orthogonal grids, but evolved as dense labyrinths."
+          }
+        },
+        {
+          "id": "R_D01_Q04",
+          "skill": "reading",
+          "type": "true_false_not_given",
+          "instructions": "Do the following statements agree with the information given in the text? Choose TRUE, FALSE, or NOT GIVEN.",
+          "sectionIndex": 0,
+          "order": 4,
+          "prompt": "The Epic of Gilgamesh was written on papyrus scrolls imported from Egypt.",
+          "options": ["TRUE", "FALSE", "NOT GIVEN"],
+          "markSlots": 1,
+          "skillTags": ["identifying_information"],
+          "privateGradingData": {
+            "acceptedAnswers": ["NOT GIVEN"],
+            "evidenceSpan": {
+              "quote": "commemorated in the Epic of Gilgamesh, stretched over nine kilometers"
+            },
+            "explanation": "Paragraph C mentions the Epic of Gilgamesh, but does not provide any information about what material it was written on or where it was imported from."
+          }
+        },
+        {
+          "id": "R_D01_Q05",
+          "skill": "reading",
+          "type": "true_false_not_given",
+          "instructions": "Do the following statements agree with the information given in the text? Choose TRUE, FALSE, or NOT GIVEN.",
+          "sectionIndex": 0,
+          "order": 5,
+          "prompt": "Barley proved to be more resistant to soil salinity than wheat.",
+          "options": ["TRUE", "FALSE", "NOT GIVEN"],
+          "markSlots": 1,
+          "skillTags": ["identifying_information"],
+          "privateGradingData": {
+            "acceptedAnswers": ["TRUE"],
+            "evidenceSpan": {
+              "quote": "collapse in wheat yields, forcing agrarian administrators to substitute salt-tolerant barley"
+            },
+            "explanation": "Paragraph D states administrators substituted 'salt-tolerant barley' due to wheat collapse, confirming barley's greater resistance."
+          }
+        },
+        {
+          "id": "R_D01_Q06",
+          "skill": "reading",
+          "type": "sentence_completion",
+          "instructions": "Complete the sentences below. Choose NO MORE THAN TWO WORDS from the passage for each answer.",
+          "sectionIndex": 0,
+          "order": 6,
+          "prompt": "Builders added chopped straw or animal dung to alluvial silt in order to curb ____________ when drying in the sun.",
+          "inputRules": { "maxWords": 2, "placeholder": "Write 1 or 2 words" },
+          "markSlots": 1,
+          "skillTags": ["sentence_completion"],
+          "privateGradingData": {
+            "acceptedAnswers": ["shrinkage"],
+            "evidenceSpan": {
+              "quote": "mixed with chopped straw or animal dung to temper shrinkage during drying"
+            },
+            "explanation": "Paragraph B states the mixture was created 'to temper shrinkage during drying'."
+          }
+        },
+        {
+          "id": "R_D01_Q07",
+          "skill": "reading",
+          "type": "sentence_completion",
+          "instructions": "Complete the sentences below. Choose NO MORE THAN TWO WORDS from the passage for each answer.",
+          "sectionIndex": 0,
+          "order": 7,
+          "prompt": "The bituminous damp-proof course stopped ____________ from destabilizing city fortifications.",
+          "inputRules": { "maxWords": 2, "placeholder": "Write 1 or 2 words" },
+          "markSlots": 1,
+          "skillTags": ["sentence_completion"],
+          "privateGradingData": {
+            "acceptedAnswers": ["capillary moisture", "moisture"],
+            "evidenceSpan": {
+              "quote": "prevented capillary moisture from destabilizing city ramparts."
+            },
+            "explanation": "Paragraph B explains the layer prevented 'capillary moisture' from destabilizing city ramparts."
+          }
+        },
+        {
+          "id": "R_D01_Q08",
+          "skill": "reading",
+          "type": "sentence_completion",
+          "instructions": "Complete the sentences below. Choose NO MORE THAN TWO WORDS from the passage for each answer.",
+          "sectionIndex": 0,
+          "order": 8,
+          "prompt": "Projecting bastions around city gateways were built to optimize firing lines for ____________ and archers.",
+          "inputRules": { "maxWords": 2, "placeholder": "Write 1 or 2 words" },
+          "markSlots": 1,
+          "skillTags": ["sentence_completion"],
+          "privateGradingData": {
+            "acceptedAnswers": ["slingers"],
+            "evidenceSpan": {
+              "quote": "elevated parapets designed to maximize the firing lines of slingers and archers."
+            },
+            "explanation": "Paragraph C explicitly identifies 'slingers and archers'."
+          }
+        }
+      ]
+    }
+  ]
+}

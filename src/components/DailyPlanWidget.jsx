@@ -1,11 +1,6 @@
 import React from 'react';
 import { CheckCircle2, Circle, ArrowRight, Flame, AlertTriangle, Calendar } from 'lucide-react';
-
-const PHASE_LABELS = {
-  foundation: { label: 'Foundation Phase', color: 'var(--accent-cyan)' },
-  intensive:  { label: 'Intensive Phase',  color: 'var(--accent-amber)' },
-  sprint:     { label: 'Final Sprint',     color: 'var(--accent-rose)' }
-};
+import { useTranslation } from '../context/LanguageContext';
 
 function daysBetweenNow(examDate) {
   if (!examDate) return null;
@@ -29,10 +24,18 @@ export default function DailyPlanWidget({
   onOpenAIPartner,
   onOpenVocabTransformer
 }) {
+  const { t, isUzbek } = useTranslation();
+
+  const phaseLabels = {
+    foundation: { label: isUzbek ? t('home.foundationPhase') : 'Foundation Phase', color: 'var(--accent-cyan)' },
+    intensive:  { label: isUzbek ? t('home.intensivePhase') : 'Intensive Phase',  color: 'var(--accent-amber)' },
+    sprint:     { label: isUzbek ? t('home.sprintPhase') : 'Final Sprint',     color: 'var(--accent-rose)' }
+  };
+
   if (!user?.onboardingDone || !dailyPlan?.tasks?.length) return null;
 
   const daysLeft = daysBetweenNow(user.examDate);
-  const phaseInfo = PHASE_LABELS[dailyPlan.phase] || PHASE_LABELS.foundation;
+  const phaseInfo = phaseLabels[dailyPlan.phase] || phaseLabels.foundation;
 
   const handleGo = (task) => {
     if (task.nav?.tab)               onNavigateTask(task.nav.tab);
@@ -65,7 +68,7 @@ export default function DailyPlanWidget({
             </span>
             {daysLeft !== null && (
               <span style={{ fontSize: '0.76rem', color: 'var(--text-sub)', display: 'flex', alignItems: 'center', gap: '0.28rem', fontWeight: 600 }}>
-                <Calendar size={11} /> {daysLeft} day{daysLeft !== 1 ? 's' : ''} until exam
+                <Calendar size={11} /> {isUzbek ? `Imtihongacha ${daysLeft} kun qoldi` : `${daysLeft} day${daysLeft !== 1 ? 's' : ''} until exam`}
               </span>
             )}
             {user.targetScore && (
@@ -76,7 +79,7 @@ export default function DailyPlanWidget({
           </div>
           {streak?.count > 0 && (
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', fontSize: '0.8rem', fontWeight: 700, color: '#ea580c' }}>
-              <Flame size={14} color="#ea580c" /> {streak.count}-day streak
+              <Flame size={14} color="#ea580c" /> {isUzbek ? `${streak.count} kunlik seriya` : `${streak.count}-day streak`}
             </div>
           )}
         </div>
@@ -85,10 +88,10 @@ export default function DailyPlanWidget({
         <div style={{ padding: '1.15rem 1.5rem 0', borderBottom: '1px solid rgba(255, 255, 255, 0.4)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.55rem' }}>
             <span style={{ fontSize: '0.86rem', fontWeight: 800, color: 'var(--text-main)', fontFamily: "'Outfit',sans-serif" }}>
-              Today's Mission
+              {t('home.todaysMission')}
             </span>
             <span style={{ fontSize: '0.76rem', fontWeight: 700, color: progressPct === 100 ? '#059669' : '#0284c7' }}>
-              {completedCount}/{totalCount} done · {progressPct}%
+              {isUzbek ? `${completedCount}/${totalCount} bajarildi · ${progressPct}%` : `${completedCount}/${totalCount} done · ${progressPct}%`}
             </span>
           </div>
           <div style={{ height: '5px', borderRadius: '9999px', background: 'rgba(0, 0, 0, 0.08)', marginBottom: '1.15rem', overflow: 'hidden' }}>
@@ -132,7 +135,7 @@ export default function DailyPlanWidget({
                 }}>
                   {task.label}
                 </span>
-                <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)', fontWeight: 600 }}>{task.duration} min</span>
+                <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)', fontWeight: 600 }}>{task.duration} {isUzbek ? 'daq' : 'min'}</span>
                 {task.badge === 'weak' && !task.done && (
                   <span style={{
                     fontSize: '0.6rem', fontWeight: 700, padding: '0.12rem 0.4rem',
@@ -140,7 +143,7 @@ export default function DailyPlanWidget({
                     border: '1px solid rgba(251,191,36,0.28)', color: '#fbbf24',
                     display: 'flex', alignItems: 'center', gap: '0.22rem'
                   }}>
-                    <AlertTriangle size={8} /> Weak Area
+                    <AlertTriangle size={8} /> {t('home.weakArea')}
                   </span>
                 )}
                 {task.badge === 'weekly' && !task.done && (
@@ -150,7 +153,7 @@ export default function DailyPlanWidget({
                     border: '1px solid rgba(56,189,248,0.22)', color: 'var(--accent-cyan)',
                     display: 'flex', alignItems: 'center', gap: '0.22rem'
                   }}>
-                    <Calendar size={8} /> Weekly
+                    <Calendar size={8} /> {t('home.weekly')}
                   </span>
                 )}
               </div>
@@ -169,7 +172,7 @@ export default function DailyPlanWidget({
                   onMouseEnter={e => { e.currentTarget.style.background = 'rgba(56,189,248,0.22)'; }}
                   onMouseLeave={e => { e.currentTarget.style.background = 'rgba(56,189,248,0.11)'; }}
                 >
-                  Go <ArrowRight size={10} />
+                  {t('home.goButton')} <ArrowRight size={10} />
                 </button>
               )}
             </div>
@@ -185,7 +188,7 @@ export default function DailyPlanWidget({
         }}>
           {streak?.weeklyMocks && (
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.38rem', fontSize: '0.72rem', color: 'var(--text-muted)' }}>
-              <span style={{ fontWeight: 600 }}>Weekly mocks:</span>
+              <span style={{ fontWeight: 600 }}>{t('home.weeklyMocks')}</span>
               {streak.weeklyMocks.map((done, i) => (
                 <span key={i} style={{ color: done ? '#059669' : 'var(--glass-border-strong)', fontSize: '0.85rem' }}>
                   {done ? '●' : '○'}
@@ -195,7 +198,7 @@ export default function DailyPlanWidget({
           )}
           {streak?.longestStreak > 0 && (
             <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 600 }}>
-              Best: {streak.longestStreak} days
+              {isUzbek ? `Eng yaxshi: ${streak.longestStreak} kun` : `Best: ${streak.longestStreak} days`}
             </span>
           )}
           <span style={{ fontSize: '0.72rem', color: phaseInfo.color, fontWeight: 700, marginLeft: 'auto' }}>

@@ -1,0 +1,65 @@
+{
+  "id": "listening_academic_seed_01",
+  "skill": "listening",
+  "testProfile": "academic",
+  "scope": "drill",
+  "revision": "1.0.0",
+  "status": "published",
+  "title": "University Student Services Orientation",
+  "timingPolicy": {
+    "mode": "practice",
+    "durationMinutes": 15,
+    "allowedCheckingMinutes": 2
+  },
+  "provenance": {
+    "author": "Cishya Academic Assessment Team",
+    "permittedUse": "Proprietary Educational Practice",
+    "reviewer": "Senior Examiner Lead",
+    "reviewedAt": "2026-10-13T00:00:00Z",
+    "notes": "Original dialogue crafted for IELTS Section 1 everyday campus contexts."
+  },
+  "supportedQuestionTypes": [
+    "form_completion",
+    "single_choice"
+  ],
+  "assets": [
+    {
+      "id": "audio_campus_01",
+      "type": "audio",
+      "uri": "/assets/audio/listening_seed_campus.mp3",
+      "durationSeconds": 180
+    }
+  ],
+  "sections": [
+    {
+      "id": "lis_sec_1",
+      "title": "Campus Housing Registration",
+      "questions": [
+        {
+          "id": "L_S01_Q1",
+          "skill": "listening",
+          "type": "form_completion",
+          "instructions": "Write NO MORE THAN TWO WORDS AND/OR A NUMBER for each answer.",
+          "sectionIndex": 0,
+          "order": 1,
+          "prompt": "Preferred hall of residence: ____________ Hall",
+          "inputRules": {
+            "maxWords": 2,
+            "placeholder": "e.g., Victoria"
+          },
+          "markSlots": 1,
+          "skillTags": [
+            "specific_information"
+          ],
+          "privateGradingData": {
+            "acceptedAnswers": [
+              "Victoria",
+              "victoria"
+            ],
+            "explanation": "The student explicitly mentions Victoria Hall as their first preference."
+          }
+        }
+      ]
+    }
+  ]
+}

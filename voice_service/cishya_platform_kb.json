@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "product_name": "Cishya IELTS Prep",
+  "assistant_name": "Cishya AI",
+  "generated_at": "2026-10-18T07:14:45.528234+00:00",
+  "records": [
+    {
+      "id": "kb-identity",
+      "topic": "identity",
+      "status": "verified_product_core",
+      "claim_en": "Cishya AI is the interactive bilingual (English and Uzbek) conversation partner and IELTS Speaking coach built into the Cishya IELTS Prep platform.",
+      "claim_uz": "Cishya AI — Cishya IELTS Prep platformasi ichidagi ingliz va oʻzbek tillarida erkin muloqot qiluvchi hamda IELTS Speaking mashqlariga yordam beruvchi sunʼiy intellekt suhbatdoshdir."
+    },
+    {
+      "id": "kb-platform-overview",
+      "topic": "platform",
+      "status": "verified_product_core",
+      "claim_en": "Cishya IELTS Prep is an AI-powered IELTS preparation platform featuring a signature liquid-glass interface, focused primarily on realistic IELTS Speaking practice, bilingual coaching for Uzbek and English learners, and structured skill building.",
+      "claim_uz": "Cishya IELTS Prep — zamonaviy 'liquid-glass' dizayniga ega, asosiy eʼtiborni IELTS Speaking koʻnikmalarini rivojlantirish va oʻzbek hamda ingliz tillarida jonli mashq qilishga qaratgan tayyorgarlik platformasidir."
+    },
+    {
+      "id": "kb-casual-30min",
+      "topic": "casual_partner",
+      "status": "verified_product_core",
+      "claim_en": "The 30-Minute Casual Talking Partner gives you 1,800 seconds of active speaking time per session to chat naturally in English, Uzbek, or a mix of both. Pausing the session pauses the timer, and you can interrupt Cishya AI at any time just like a real conversation.",
+      "claim_uz": "30 daqiqalik erkin suhbat rejimi sizga har bir sessiyada 1800 soniya faol muloqot vaqtini beradi. Unda ingliz, oʻzbek yoki aralash tilda bemalol gaplashishingiz, suhbatni vaqtincha pauza qilishingiz va oddiy insoniy suhbatdagidek istalgan paytda fikr bildirishingiz mumkin."
+    },
+    {
+      "id": "kb-speaking-modes",
+      "topic": "ielts_modes",
+      "status": "verified_product_core",
+      "claim_en": "Cishya AI supports three speaking modes: (1) Casual Conversation for stress-free fluency building, (2) Assisted IELTS Practice where coaching and explanations can stay in Uzbek while Part 1, Part 2, and Part 3 questions are asked in authentic English, and (3) Strict Mock Mode where the entire session stays in English to simulate test conditions.",
+      "claim_uz": "Cishya AI uch xil rejimda ishlaydi: (1) Erkin suhbat (bosimsiz ravonlikni oshirish uchun), (2) Koʻmaklashuvchi IELTS mashqi (tushuntirishlar oʻzbek tilida boʻlib, Part 1, Part 2 va Part 3 savollari sof ingliz tilida beriladi) hamda (3) Qatʼiy Mock Test rejimi (haqiqiy imtihon kabi toʻliq ingliz tilida oʻtkaziladi)."
+    },
+    {
+      "id": "kb-feedback-criteria",
+      "topic": "feedback",
+      "status": "verified_product_core",
+      "claim_en": "When you request feedback, Cishya AI evaluates your speaking across the four IELTS criteria: Fluency and Coherence, Lexical Resource (vocabulary), Grammatical Range and Accuracy, and Pronunciation. Any band score provided is an educational estimate, not an official IELTS certificate.",
+      "claim_uz": "Fikr-mulohaza (feedback) soʻraganingizda, Cishya AI nutqingizni IELTSning 4 ta mezoni boʻyicha tahlil qiladi: Fluency & Coherence (ravonlik va mantiqiy bogʻliqlik), Lexical Resource (soʻz boyligi), Grammatical Range & Accuracy (grammatika) hamda Pronunciation (talaffuz). Berilgan ballar oʻquv taxmini hisoblanadi."
+    },
+    {
+      "id": "kb-privacy-local",
+      "topic": "privacy",
+      "status": "verified_product_core",
+      "claim_en": "In local voice mode, speech recognition, reply generation, and voice synthesis run on the local speech service without sending your audio to paid third-party voice APIs. Saving session transcripts is optional.",
+      "claim_uz": "Mahalliy ovoz rejimida nutqni aniqlash, javob yaratish va ovoz sintezi tashqi pullik ovoz API-larisiz mahalliy xizmatda bajariladi. Suhbat matnini saqlash esa ixtiyoriydir."
+    },
+    {
+      "id": "kb-roadmap-modules",
+      "topic": "roadmap",
+      "status": "planned_or_repo_dependent",
+      "claim_en": "Speaking is the primary interactive focus of Cishya IELTS Prep; availability of dedicated Reading, Listening, and Writing practice modules or specific subscription pricing depends on the active routes and tier configuration in your current app version.",
+      "claim_uz": "Speaking boʻlimi Cishya platformasining asosiy yoʻnalishi hisoblanadi; Reading, Listening va Writing modullari yoki aniq tarif narxlari joriy ilova versiyasidagi faol sahifalar tarkibiga bogʻliq."
+    }
+  ],
+  "live_repo_routes": [
+    {
+      "route": "/cishya-ielts-prep.apk",
+      "source_path": "src\\components\\InstallAndroidModal.jsx"
+    }
+  ],
+  "live_tiers": []
+}

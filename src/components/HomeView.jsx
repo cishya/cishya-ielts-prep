@@ -1,5 +1,5 @@
-import React from 'react';
 import DailyPlanWidget from './DailyPlanWidget';
+import CrossSkillPlanCard from './CrossSkillPlanCard';
 import { 
   Award, 
   Bot, 
@@ -23,9 +23,11 @@ import {
   Clock,
   Printer,
   Flame,
-  Waves
+  Waves,
+  PenTool
 } from 'lucide-react';
 import AiPartnerTrackingIcon from './AiPartnerTrackingIcon';
+import { useTranslation } from '../context/LanguageContext';
 
 export default function HomeView({ 
   setActiveTab, 
@@ -49,19 +51,20 @@ export default function HomeView({
   onMarkTaskDone,
   onOpenFeatureLock,
 }) {
+  const { t, isUzbek } = useTranslation();
   const targetBand = user?.targetScore || '7.5';
   const totalDrilled = practiceStats?.totalPracticed || 0;
 
   const sections = [
     {
       id: 'ai-partner',
-      title: 'Adaptive AI Partner',
-      badge: 'Live Interactive AI',
+      title: t('home.aiPartnerTitle'),
+      badge: t('home.aiPartnerBadge'),
       badgeColor: '#0284c7',
-      description: 'Multi-turn conversational IELTS speaking practice with adaptive examiner follow-up questions and real-time voice feedback.',
+      description: t('home.aiPartnerDesc'),
       image: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop&q=80',
       icon: Bot,
-      actionText: 'Start Live Conversation',
+      actionText: t('home.aiPartnerAction'),
       onClick: () => {
         if (onOpenAIPartner) {
           onOpenAIPartner();
@@ -72,192 +75,228 @@ export default function HomeView({
     },
     {
       id: 'speaking-partner-peer',
-      title: 'Find Speaking Partner',
-      badge: '⚡ Coming Soon',
+      title: t('home.speakingPartnerTitle'),
+      badge: t('home.speakingPartnerBadge'),
       badgeColor: '#fbbf24',
-      description: 'Match live with fellow IELTS candidates worldwide for 1-on-1 peer mock interviews, timed cue-card exchanges, and mutual band score feedback.',
+      description: t('home.speakingPartnerDesc'),
       image: 'https://images.unsplash.com/photo-1521737604893-d14cc237f11d?w=800&auto=format&fit=crop&q=80',
       icon: Users,
-      actionText: 'Join Partner Waitlist',
+      actionText: t('home.speakingPartnerAction'),
       isComingSoon: true,
       onClick: () => {
         if (onShowToast) {
-          onShowToast('✨ You are prioritized on the early access waitlist for Live Speaking Partner matching!');
+          onShowToast(isUzbek ? '✨ Jonli Speaking Hamrohi kutish ro‘yxatiga muvaffaqiyatli kiritildingiz!' : '✨ You are prioritized on the early access waitlist for Live Speaking Partner matching!');
         }
       }
     },
     {
+      id: 'reading-module',
+      title: t('home.readingModuleTitle'),
+      badge: t('home.readingModuleBadge'),
+      badgeColor: '#06b6d4',
+      description: t('home.readingModuleDesc'),
+      image: 'https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?w=800&auto=format&fit=crop&q=80',
+      icon: BookOpen,
+      actionText: t('home.readingModuleAction'),
+      onClick: () => setActiveTab('reading'),
+      highlight: true
+    },
+    {
+      id: 'listening-module',
+      title: t('home.listeningModuleTitle'),
+      badge: t('home.listeningModuleBadge'),
+      badgeColor: '#a855f7',
+      description: t('home.listeningModuleDesc'),
+      image: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=800&auto=format&fit=crop&q=80',
+      icon: Headphones,
+      actionText: t('home.listeningModuleAction'),
+      onClick: () => setActiveTab('listening'),
+      highlight: true
+    },
+    {
+      id: 'writing-module',
+      title: t('home.writingModuleTitle'),
+      badge: t('home.writingModuleBadge'),
+      badgeColor: '#10b981',
+      description: t('home.writingModuleDesc'),
+      image: 'https://images.unsplash.com/photo-1455390582262-044cdead277a?w=800&auto=format&fit=crop&q=80',
+      icon: PenTool,
+      actionText: t('home.writingModuleAction'),
+      onClick: () => setActiveTab('writing'),
+      highlight: true
+    },
+    {
       id: 'mock-exam',
-      title: 'Full IELTS Mock Exam',
-      badge: 'Official Simulation',
+      title: t('home.mockExamTitle'),
+      badge: t('home.mockExamBadge'),
       badgeColor: 'var(--accent-rose)',
-      description: 'Experience an authentic 14-minute IELTS speaking test across Parts 1, 2, and 3 with instant Band Score assessment.',
+      description: t('home.mockExamDesc'),
       image: 'https://images.unsplash.com/photo-1434030216411-0b793f4b4173?w=800&auto=format&fit=crop&q=80',
       icon: Award,
-      actionText: 'Start Full Exam',
+      actionText: t('home.mockExamAction'),
       onClick: () => setActiveTab('mock-exam'),
       highlight: true
     },
     {
       id: 'part1',
-      title: 'Part 1 Topic Vault',
-      badge: '25 Forecast Topics',
+      title: t('home.part1Title'),
+      badge: t('home.part1Badge'),
       badgeColor: 'var(--accent-cyan)',
-      description: 'Drill all essential forecast topics including Work & Study, Hometown, and Accommodation with native Band 8+ model answers.',
+      description: t('home.part1Desc'),
       image: 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=800&auto=format&fit=crop&q=80',
       icon: MessageSquare,
-      actionText: 'Explore Part 1 Topics',
+      actionText: t('home.part1Action'),
       onClick: () => setActiveTab('part1')
     },
     {
       id: 'master-stories',
-      title: 'Part 2 Master Stories',
-      badge: '35+ Cue Cards & Archetypes',
+      title: t('home.part2Title'),
+      badge: t('home.part2Badge'),
       badgeColor: 'var(--accent-emerald)',
-      description: 'Master universal story frameworks that adapt to any cue card with 1-minute planning notes and 2-minute timed delivery.',
+      description: t('home.part2Desc'),
       image: 'https://images.unsplash.com/photo-1457369804613-52c61a468e7d?w=800&auto=format&fit=crop&q=80',
       icon: BookOpen,
-      actionText: 'Browse Story Bank',
+      actionText: t('home.part2Action'),
       onClick: () => setActiveTab('master-stories')
     },
     {
       id: 'part3',
-      title: 'Part 3 Deep Discussion',
-      badge: 'PEEL Framework Hub',
+      title: t('home.part3Title'),
+      badge: t('home.part3Badge'),
       badgeColor: 'var(--accent-purple)',
-      description: 'Elevate your critical thinking on complex societal themes using the PEEL method with Band 8+ transitional markers.',
+      description: t('home.part3Desc'),
       image: 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?w=800&auto=format&fit=crop&q=80',
       icon: Brain,
-      actionText: 'Drill Discussion Themes',
+      actionText: t('home.part3Action'),
       onClick: () => setActiveTab('part3')
     },
     {
       id: 'speaking-studio',
-      title: 'Speaking Studio',
-      badge: 'Live Fluency & Filler Radar',
+      title: t('home.studioTitle'),
+      badge: t('home.studioBadge'),
       badgeColor: 'var(--accent-indigo)',
-      description: 'Record your voice aloud with a real-time Fluency & Filler Velocity Meter (WPM pacing speedometer + filler detection), topic roulette, and examiner scoring.',
+      description: t('home.studioDesc'),
       image: 'https://images.unsplash.com/photo-1590602847861-f357a9332bbc?w=800&auto=format&fit=crop&q=80',
       icon: Mic,
-      actionText: 'Open Speaking Studio',
+      actionText: t('home.studioAction'),
       onClick: () => setActiveTab('speaking-studio')
     },
     {
       id: 'shadowing',
-      title: 'Shadowing Lab',
-      badge: 'Synchronized Speech Video',
+      title: t('home.shadowingTitle'),
+      badge: t('home.shadowingBadge'),
       badgeColor: 'var(--accent-cyan)',
-      description: 'Synchronize your speech sentence-by-sentence with native speakers (Huberman & TED) to train natural intonation and cadence.',
+      description: t('home.shadowingDesc'),
       image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800&auto=format&fit=crop&q=80',
       icon: Headphones,
-      actionText: 'Start Shadowing Drill',
+      actionText: t('home.shadowingAction'),
       onClick: () => setActiveTab('shadowing')
     },
     {
       id: 'analytics',
-      title: 'Performance Analytics',
-      badge: '4-Criteria Diagnostics',
+      title: t('home.analyticsTitle'),
+      badge: t('home.analyticsBadge'),
       badgeColor: 'var(--accent-amber)',
-      description: 'Track your sub-scores across Fluency & Coherence, Lexical Resource, Grammatical Range, and Pronunciation towards Band 7.5+.',
+      description: t('home.analyticsDesc'),
       image: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&auto=format&fit=crop&q=80',
       icon: BarChart3,
-      actionText: 'Inspect Analytics',
+      actionText: t('home.analyticsAction'),
       onClick: () => setActiveTab('analytics')
     },
     {
       id: 'vocab-transformer',
-      title: 'Band 6.5 ➔ 8.5 Vocab Transformer',
-      badge: 'AI Lexical Upgrader',
+      title: t('home.vocabTransformerTitle'),
+      badge: t('home.vocabTransformerBadge'),
       badgeColor: 'var(--accent-cyan)',
-      description: 'Transform basic sentences into high-scoring native C2 collocations and idiomatic discourse with instant audio cadence comparison.',
+      description: t('home.vocabTransformerDesc'),
       image: 'https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?w=800&auto=format&fit=crop&q=80',
       icon: Wand2,
-      actionText: 'Launch Vocab Transformer',
+      actionText: t('home.vocabTransformerAction'),
       onClick: onOpenVocabTransformer,
       highlight: true
     },
     {
       id: 'scratchpad-simulator',
-      title: '1-Min Part 2 Scratchpad',
-      badge: 'Spidergram & Chimes',
+      title: t('home.scratchpadTitle'),
+      badge: t('home.scratchpadBadge'),
       badgeColor: 'var(--accent-rose)',
-      description: 'Simulate the official 60-second cue card preparation phase with live countdown chimes, 4-quadrant mind mapping, and power collocations.',
+      description: t('home.scratchpadDesc'),
       image: 'https://images.unsplash.com/photo-1517842645767-c639042777db?w=800&auto=format&fit=crop&q=80',
       icon: Clock,
-      actionText: 'Open 60s Scratchpad',
+      actionText: t('home.scratchpadAction'),
       onClick: onOpenScratchpad
     },
     {
       id: 'diagnostic-certificate',
-      title: 'Official Diagnostic Certificate',
-      badge: 'Cambridge Certified Form',
+      title: t('home.certificateTitle'),
+      badge: t('home.certificateBadge'),
       badgeColor: 'var(--accent-amber)',
-      description: 'Generate, preview, and print your standardized IELTS Speaking Diagnostic Performance Certificate with official TRF tracking and CEFR rating.',
+      description: t('home.certificateDesc'),
       image: 'https://images.unsplash.com/photo-1606326608606-aa0b62935f2b?w=800&auto=format&fit=crop&q=80',
       icon: Printer,
-      actionText: 'Print Diagnostic PDF',
+      actionText: t('home.certificateAction'),
       onClick: onOpenCertificate
     },
     {
       id: 'examiner-persona',
-      title: 'Examiner Persona Gauntlet',
-      badge: 'Audio Psychology',
+      title: t('home.personaTitle'),
+      badge: t('home.personaBadge'),
       badgeColor: 'var(--accent-purple)',
-      description: 'Choose who examines you: strict Cambridge Don Dr. Evelyn Reed, stone-faced Marcus Vance, deceptive Chloe Jenkins, or fast Scottish Alistair.',
+      description: t('home.personaDesc'),
       image: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=800&auto=format&fit=crop&q=80',
       icon: Users,
-      actionText: 'Select Examiner Persona',
+      actionText: t('home.personaAction'),
       onClick: onOpenPersona,
       highlight: true
     },
     {
       id: 'fluency-survival',
-      title: '60s Fluency Survival Arcade',
-      badge: 'Vocal Stamina Arcade',
+      title: t('home.survivalTitle'),
+      badge: t('home.survivalBadge'),
       badgeColor: 'var(--accent-rose)',
-      description: 'Speak continuously with 100 HP. Pauses over 2 seconds drain health; crutch fillers deal -15 damage. Band 8.5 collocations heal +20 HP!',
+      description: t('home.survivalDesc'),
       image: 'https://images.unsplash.com/photo-1511512578047-dfb367046420?w=800&auto=format&fit=crop&q=80',
       icon: Flame,
-      actionText: 'Enter Survival Arcade',
+      actionText: t('home.survivalAction'),
       onClick: onOpenSurvival,
       highlight: true
     },
     {
       id: 'connected-speech',
-      title: 'Connected Speech & Linking Gym',
-      badge: 'British Cadence Trainer',
+      title: t('home.connectedSpeechTitle'),
+      badge: t('home.connectedSpeechBadge'),
       badgeColor: 'var(--accent-cyan)',
-      description: 'Master how native British and international speakers glide words together: Intrusive \'R\', consonant catenation, elision, and assimilation.',
+      description: t('home.connectedSpeechDesc'),
       image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800&auto=format&fit=crop&q=80',
       icon: Waves,
-      actionText: 'Train Native Linking',
+      actionText: t('home.connectedSpeechAction'),
       onClick: onOpenConnectedSpeech
     },
     {
       id: 'test-leak-radar',
-      title: 'Global Test Leak Radar',
-      badge: '⚡ Upcoming Feature',
+      title: t('home.radarTitle'),
+      badge: t('home.radarBadge'),
       badgeColor: '#fbbf24',
-      description: 'Live 24-hour real-exam forecast feed tracking actual IELTS speaking questions reported this morning from test centers in London, Tashkent, Hanoi, and New Delhi.',
+      description: t('home.radarDesc'),
       image: 'https://images.unsplash.com/photo-1526778548025-fa2f459cd5c1?w=800&auto=format&fit=crop&q=80',
       icon: Compass,
-      actionText: 'Join Radar Early Access',
+      actionText: t('home.radarAction'),
       isComingSoon: true,
       onClick: () => {
         if (onShowToast) {
-          onShowToast('⚡ Global Test Leak Radar is currently in development for the next update!');
+          onShowToast(isUzbek ? '⚡ Global Imtihon Savollari Radari keyingi yangilanishda taqdim etiladi!' : '⚡ Global Test Leak Radar is currently in development for the next update!');
         }
       }
     },
     {
       id: 'notes',
-      title: 'Saved Vocabulary & Notes',
-      badge: notesCount > 0 ? `${notesCount} Saved Items` : 'Personal Notebook',
+      title: t('home.notesTitle'),
+      badge: notesCount > 0 ? (isUzbek ? `${notesCount} ta Saqlangan Qayd` : `${notesCount} Saved Items`) : (isUzbek ? 'Shaxsiy Daftar' : 'Personal Notebook'),
       badgeColor: 'var(--accent-emerald)',
-      description: 'Access your saved high-scoring collocations, idiomatic phrases, cue-card scripts, and model sentences in one organized vault.',
+      description: t('home.notesDesc'),
       image: 'https://images.unsplash.com/photo-1455390582262-044cdead277a?w=800&auto=format&fit=crop&q=80',
       icon: Bookmark,
-      actionText: 'Open Saved Notes',
+      actionText: t('home.notesAction'),
       onClick: () => setActiveTab('notes')
     }
   ];
@@ -282,6 +321,12 @@ export default function HomeView({
         onOpenVocabTransformer={onOpenVocabTransformer}
       />
 
+      {/* Stage 5: Cross-Skill Diagnostic Intelligence & 4-Skill Mock Status */}
+      <CrossSkillPlanCard 
+        user={user} 
+        onNavigateSkill={(tab) => setActiveTab(tab)} 
+      />
+
       {/* Hero Welcome Banner */}
       <div style={{ textAlign: 'center', marginBottom: '2.5rem' }}>
         <div 
@@ -298,7 +343,7 @@ export default function HomeView({
           }}
         >
           <Sparkles size={14} color="var(--accent-cyan)" />
-          <span>IELTS Speaking Band 7.5+ Operating System</span>
+          <span>{t('home.systemTitle')}</span>
         </div>
 
         <h1 style={{
@@ -308,17 +353,21 @@ export default function HomeView({
           lineHeight: 1.15,
           color: 'var(--text-main)'
         }}>
-          Master Every Part of the <span className="gradient-text">IELTS Speaking</span> Test
+          {isUzbek ? (
+            <>IELTS Speaking Imtihonining <span className="gradient-text">Har Bir Qismini</span> Mukammal Egallang</>
+          ) : (
+            <>Master Every Part of the <span className="gradient-text">IELTS Speaking</span> Test</>
+          )}
         </h1>
 
         <p style={{
-          fontSize: '0.95rem',
+          fontSize: '0.98rem',
           color: 'var(--text-sub)',
           maxWidth: '680px',
           margin: '0.65rem auto 0',
           lineHeight: 1.5
         }}>
-          Choose any module below to begin targeted training—from interactive 30-minute AI conversation partners and timed mock exams, to topic forecast vaults and audio shadowing drills.
+          {t('home.heroSubtitle')}
         </p>
       </div>
 

@@ -1,0 +1,73 @@
+{
+  "id": "writing_academic_drill_01_task1",
+  "skill": "writing",
+  "testProfile": "academic",
+  "scope": "drill",
+  "revision": "1.0.0",
+  "status": "published",
+  "title": "Academic Task 1 Drill: Global Energy Mix (2012 vs 2022)",
+  "timingPolicy": {
+    "mode": "timed_mock",
+    "durationMinutes": 20
+  },
+  "provenance": {
+    "author": "Cishya Academic Assessment Team",
+    "permittedUse": "Proprietary Educational Practice",
+    "reviewer": "Senior IELTS Examiner",
+    "reviewedAt": "2026-10-13T00:00:00Z"
+  },
+  "supportedQuestionTypes": [
+    "writing_task1"
+  ],
+  "sections": [
+    {
+      "id": "drill_wri_t1_sec",
+      "taskType": "task1",
+      "title": "Task 1: Global Energy Mix (2012 vs 2022)",
+      "questions": [
+        {
+          "id": "W_DRILL_T1_01",
+          "skill": "writing",
+          "type": "writing_task1",
+          "instructions": "You should spend about 20 minutes on this task. Write at least 150 words.",
+          "sectionIndex": 0,
+          "order": 1,
+          "prompt": "The table below shows the distribution of global primary energy consumption by source in 2012 and 2022. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+          "markSlots": 1,
+          "skillTags": [
+            "task_achievement",
+            "coherence_cohesion",
+            "lexical_resource",
+            "grammatical_range_accuracy"
+          ],
+          "structuredData": {
+            "chartType": "table",
+            "title": "Global Primary Energy Consumption by Source (% share)",
+            "columns": ["Energy Source", "Share in 2012 (%)", "Share in 2022 (%)", "Net Change (% pts)"],
+            "rows": [
+              ["Oil", "33.5%", "31.6%", "-1.9%"],
+              ["Coal", "29.9%", "26.7%", "-3.2%"],
+              ["Natural Gas", "23.9%", "23.5%", "-0.4%"],
+              ["Renewables (Solar/Wind)", "2.2%", "7.5%", "+5.3%"],
+              ["Hydroelectric", "6.4%", "6.7%", "+0.3%"],
+              ["Nuclear Energy", "4.1%", "4.0%", "-0.1%"]
+            ],
+            "footnotes": "Source: Global Energy Statistical Review (Synthesized educational dataset)."
+          },
+          "privateGradingData": {
+            "rubricRules": {
+              "minWords": 150,
+              "weighting": 1.0
+            },
+            "keyFeatures": [
+              "Fossil fuels (oil, coal, natural gas) remained dominant throughout both years, comprising over 80% total share.",
+              "Renewables experienced the most substantial relative and percentage growth, more than tripling from 2.2% to 7.5%.",
+              "Coal recorded the most significant decline, dropping by 3.2 percentage points.",
+              "Hydroelectric and nuclear power shares stayed relatively stable."
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

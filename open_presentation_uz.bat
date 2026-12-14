@@ -1,0 +1,3 @@
+@echo off
+echo Opening Cishya IELTS Prep O'zbekcha Master Taqdimoti...
+start "" "%~dp0Cishya_IELTS_Prep_Investor_Master_Deck_UZ.pptx"

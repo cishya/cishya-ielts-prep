@@ -5,10 +5,19 @@
  * verified authentication, server-enforced quotas, and billing boundary.
  */
 
-import 'dotenv/config';
+import dotenv from 'dotenv';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+dotenv.config();
+dotenv.config({ path: path.join(__dirname, '.env') });
+
 import express from 'express';
 import cors from 'cors';
 import multer from 'multer';
+import fs from 'fs';
 
 import assessRouter from './routes/assess.js';
 import transcribeRouter from './routes/transcribe.js';
@@ -18,6 +27,11 @@ import practicePartnerRouter from './routes/practicePartner.js';
 import billingRouter from './routes/billing.js';
 import mockSessionRouter from './routes/mockSession.js';
 import voiceRouter from './routes/voice.js';
+import contentRouter, { adminContentRouter } from './routes/content.js';
+import attemptsRouter from './routes/attempts.js';
+import intelligenceRouter from './routes/intelligence.js';
+import feedbackRouter from './routes/feedback.js';
+import translateRouter from './routes/translate.js';
 
 import { authenticateUser } from './middleware/auth.js';
 import { requireQuota } from './middleware/quota.js';
@@ -136,6 +150,39 @@ app.use('/api/billing', billingRouter);
 
 // Bounded Mock Exam Session boundary
 app.use('/api/mock-session', mockSessionRouter);
+
+// Content management boundary (learner sanitized & admin authoring)
+app.use('/api/content', contentRouter);
+app.use('/api/admin/content', adminContentRouter);
+
+// Unified Attempt lifecycle boundary
+app.use('/api/attempts', attemptsRouter);
+
+// Cross-Skill Diagnostic Intelligence boundary
+app.use('/api/intelligence', intelligenceRouter);
+
+// Companion Platform Feedback boundary
+app.use('/api/feedback', feedbackRouter);
+
+// Translation Proxy boundary
+app.use('/api/translate', translateRouter);
+
+// 3D Render Snapshot Capture Endpoint
+app.post('/api/save-render', express.json({ limit: '25mb' }), (req, res) => {
+  try {
+    const { image, name = 'render_output.png' } = req.body || {};
+    if (!image) return res.status(400).json({ error: 'missing_image' });
+    const base64Data = image.replace(/^data:image\/\w+;base64,/, '');
+    const buffer = Buffer.from(base64Data, 'base64');
+    const outPath = path.join(process.cwd(), 'public', 'companion', name);
+    fs.writeFileSync(outPath, buffer);
+    console.log('[RenderCapture] Successfully saved 3D render to:', outPath);
+    res.json({ success: true, path: outPath, bytes: buffer.length });
+  } catch (err) {
+    console.error('[RenderCapture] Error saving render:', err);
+    res.status(500).json({ error: err.message });
+  }
+});
 
 // Audio assessment (Gemini) — requires verified auth & answers/mock quota
 app.use(

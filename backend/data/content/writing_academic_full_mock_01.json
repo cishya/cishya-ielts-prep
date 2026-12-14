@@ -1,0 +1,107 @@
+{
+  "id": "writing_academic_full_mock_01",
+  "skill": "writing",
+  "testProfile": "academic",
+  "scope": "full_test",
+  "revision": "1.0.0",
+  "status": "published",
+  "title": "Academic Writing Full Mock Exam 01",
+  "timingPolicy": {
+    "mode": "timed_mock",
+    "durationMinutes": 60
+  },
+  "provenance": {
+    "author": "Cishya Academic Assessment Team",
+    "permittedUse": "Proprietary Educational Practice",
+    "reviewer": "Senior IELTS Writing Examiner",
+    "reviewedAt": "2026-10-13T00:00:00Z"
+  },
+  "supportedQuestionTypes": [
+    "writing_task1",
+    "writing_task2"
+  ],
+  "sections": [
+    {
+      "id": "full_mock_wri_sec_1",
+      "taskType": "task1",
+      "title": "Task 1: Electric Vehicle Sales by Region (2018–2024)",
+      "recommendedMinutes": 20,
+      "questions": [
+        {
+          "id": "W_FM1_T1_01",
+          "skill": "writing",
+          "type": "writing_task1",
+          "instructions": "You should spend about 20 minutes on this task. Write at least 150 words.",
+          "sectionIndex": 0,
+          "order": 1,
+          "prompt": "The bar chart below outlines the annual sales of electric vehicles (in millions) across three major markets—Europe, China, and North America—between 2018 and 2024. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+          "markSlots": 1,
+          "skillTags": [
+            "task_achievement",
+            "coherence_cohesion",
+            "lexical_resource",
+            "grammatical_range_accuracy"
+          ],
+          "structuredData": {
+            "chartType": "bar_chart",
+            "title": "Annual Electric Vehicle Sales (Millions of Units, 2018–2024)",
+            "columns": ["Region", "2018", "2020", "2022", "2024 (Projected)"],
+            "rows": [
+              ["China", "1.1", "1.3", "6.8", "9.5"],
+              ["Europe", "0.4", "1.4", "2.7", "4.2"],
+              ["North America", "0.4", "0.3", "1.0", "2.1"]
+            ],
+            "footnotes": "Figures in millions of vehicles. Compiled from International Transport Data."
+          },
+          "privateGradingData": {
+            "rubricRules": {
+              "minWords": 150,
+              "weighting": 0.333
+            },
+            "keyFeatures": [
+              "Rapid upward growth across all three markets over the six-year period.",
+              "China established and widened massive global leadership, climbing from 1.1 million to 9.5 million units.",
+              "Europe outpaced North America consistently, sustaining second position from 2020 onwards.",
+              "North America recorded steady growth but remained the lowest volume market throughout."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "full_mock_wri_sec_2",
+      "taskType": "task2",
+      "title": "Task 2: Public Transport vs Road Infrastructure",
+      "recommendedMinutes": 40,
+      "questions": [
+        {
+          "id": "W_FM1_T2_01",
+          "skill": "writing",
+          "type": "writing_task2",
+          "instructions": "You should spend about 40 minutes on this task. Write at least 250 words.",
+          "sectionIndex": 1,
+          "order": 2,
+          "prompt": "In response to worsening urban traffic and carbon emissions, some people believe governments should prioritize investment in railways and rapid public transit over constructing and widening motorways. Others argue that personal vehicle infrastructure remains crucial for economic mobility. Discuss both views and give your own opinion.",
+          "markSlots": 1,
+          "skillTags": [
+            "task_response",
+            "coherence_cohesion",
+            "lexical_resource",
+            "grammatical_range_accuracy"
+          ],
+          "privateGradingData": {
+            "rubricRules": {
+              "minWords": 250,
+              "weighting": 0.667
+            },
+            "keyArguments": [
+              "Public transit benefits: high passenger throughput, substantial emission reductions, equitable access for non-drivers.",
+              "Road network justification: freight logistics, flexible point-to-point delivery, accessibility in low-density suburban peripheries.",
+              "Clear thesis and balanced evaluation required."
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

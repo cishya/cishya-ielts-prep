@@ -1,0 +1,125 @@
+{
+  "version": 3,
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 1053,
+      "sha256": "2352295d9a405a042b886d129598ae2258838d766b1b9b4210d5b7139bb401ad"
+    },
+    {
+      "path": "TEST_REPORT.json",
+      "bytes": 7417,
+      "sha256": "29142d62305202f22eb8949af4bcac764e3dd6b7f1e5324e894789cd6e612681"
+    },
+    {
+      "path": "cishya_voice/__init__.py",
+      "bytes": 85,
+      "sha256": "d530f6aec9f9693ccf603ef55f433a82873068a015ce31a2d6bf84fe0a799168"
+    },
+    {
+      "path": "cishya_voice/audio_audit.py",
+      "bytes": 1614,
+      "sha256": "d72637d3b1df59b4c2c156a43b1138b3aa9c98fe699b8721fa44eb70812b1d82"
+    },
+    {
+      "path": "cishya_voice/contracts.py",
+      "bytes": 3968,
+      "sha256": "8bd4fff9f8df9a3f72bde7998d5167add7e25c1c43966ce9bf59edaf7ffed867"
+    },
+    {
+      "path": "cishya_voice/knowledge.py",
+      "bytes": 5047,
+      "sha256": "032564f73b522190e5c4d8e7c713f13d989a9d0008faf68a7d7963fcfd5b8124"
+    },
+    {
+      "path": "cishya_voice/language.py",
+      "bytes": 8408,
+      "sha256": "6e6c5102ddb348811daf3e6c0fa0d4366b3ba861c0b2a0bcb8b3aca0dde1f66e"
+    },
+    {
+      "path": "cishya_voice/normalization.py",
+      "bytes": 1354,
+      "sha256": "ef7fcd0423cd33d1d12788150d9c043e8abf07ae036bad10457506bb16a3df4c"
+    },
+    {
+      "path": "cishya_voice/recognition.py",
+      "bytes": 6729,
+      "sha256": "a102fb2d46319eff56468190bc2a5c3fd022c787f7b79a51bdd36ac299a009c7"
+    },
+    {
+      "path": "cishya_voice/runtime.py",
+      "bytes": 6097,
+      "sha256": "fd99544aedcdffb3c1f21da97bf9abe304a6624cc3d665b7a92ec1f507dd7f70"
+    },
+    {
+      "path": "cishya_voice/voice_profile.py",
+      "bytes": 3245,
+      "sha256": "a6419d93fffcc6f0a19e48cf3f90707f76dec6860c6a9c388ed3f31907f2e740"
+    },
+    {
+      "path": "clientGenerationGate.mjs",
+      "bytes": 1824,
+      "sha256": "658c30176278f038d6c305db26a5fb0979e7e65a6bfa4278d09cd097ea6d2d5e"
+    },
+    {
+      "path": "docs/ANTIGRAVITY_MASTER.md",
+      "bytes": 39317,
+      "sha256": "fe0cbcdc6b60464175295368d013d40d61fcf2959e0fa7f8352296f019afbb1e"
+    },
+    {
+      "path": "knowledge/PLATFORM_RESEARCH_REQUEST.md",
+      "bytes": 2490,
+      "sha256": "c8564d1ed047dc3a921d908d9634937a6a11929d50534a682af2e83fdf5f126e"
+    },
+    {
+      "path": "knowledge/approved_platform.json",
+      "bytes": 341,
+      "sha256": "c8aef0590de40c92864faf70a009cd04dff7bddab2cdd654efe2ba3a7c66d634"
+    },
+    {
+      "path": "knowledge/research_findings.json",
+      "bytes": 1091,
+      "sha256": "4eba52fe92922db33e3de2d6de20499c16c758e8dfc6003aa337e4f218ff9f74"
+    },
+    {
+      "path": "prompts/asr_candidate_review.txt",
+      "bytes": 1207,
+      "sha256": "5697dda094a2da9419612087c4bf1986131043850f00e0ab7e13604b6e554346"
+    },
+    {
+      "path": "prompts/conversation_system.txt",
+      "bytes": 3919,
+      "sha256": "5fe4783eccd3fe85b61e0a3271a81516bb98fd75cb7b6631773475edff1e51c9"
+    },
+    {
+      "path": "prompts/intent_classifier.txt",
+      "bytes": 1930,
+      "sha256": "7d631750a665e0b320d72b66f93888b57a2c2d1e93b31432ccfaba414fc182bc"
+    },
+    {
+      "path": "prompts/reply_language_review.txt",
+      "bytes": 1712,
+      "sha256": "d1b3f0a3c0a404817d4112e30e5d41d45dd9693e447793aa07fd595dde039d10"
+    },
+    {
+      "path": "tests/client_gate.test.mjs",
+      "bytes": 1962,
+      "sha256": "35c31154f7bedb90a11555dd609feb3c72c28cb3c8a63478c72b1d473e488bc1"
+    },
+    {
+      "path": "tests/language_cases.json",
+      "bytes": 6129,
+      "sha256": "10840f2f4c510365819c2c7b19781baa47daae01da803c3ff950f7eaf3105d04"
+    },
+    {
+      "path": "tests/test_control.py",
+      "bytes": 12697,
+      "sha256": "7ca59397d9d8e42bb176a02bf8e1991f4297ac9046babe142fd4a7940503ed5b"
+    },
+    {
+      "path": "tests/test_recognition_and_voice.py",
+      "bytes": 7701,
+      "sha256": "ef4ea5654db3850a31d409237d0fa794b3bd6c4c506c337c43e87e975ff2d1ae"
+    }
+  ]
+}

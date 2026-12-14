@@ -50,7 +50,7 @@ export default function ExaminerVoiceSummaryCard({
   const [voices, setVoices] = useState([]);
   const [activeClauseInfo, setActiveClauseInfo] = useState(null);
   const [activeVoiceName, setActiveVoiceName] = useState(() => {
-    return appLanguage === 'uz' ? 'Madina Neural (Studio 24kHz)' : 'Sulafat • Gemini AI Studio';
+    return selectedLang === 'uz' ? 'Sulafat (Studio 24kHz · O‘zbekcha)' : 'Sulafat • Gemini AI Studio';
   });
 
   const speakerRef = useRef(null);
@@ -70,9 +70,9 @@ export default function ExaminerVoiceSummaryCard({
     setSelectedLang(appLanguage === 'uz' ? 'uz' : 'en');
   }, [appLanguage]);
 
-  // Sync active voice display name to Sulafat for English, Madina for Uzbek
+  // Sync active voice display name to Sulafat across both languages
   useEffect(() => {
-    setActiveVoiceName(selectedLang === 'uz' ? 'Madina Neural (Studio 24kHz)' : 'Sulafat • Gemini AI Studio');
+    setActiveVoiceName(selectedLang === 'uz' ? 'Sulafat (Studio 24kHz · O‘zbekcha)' : 'Sulafat • Gemini AI Studio');
     if (typeof window !== 'undefined' && window.speechSynthesis) {
       const v = window.speechSynthesis.getVoices() || [];
       setVoices(v);

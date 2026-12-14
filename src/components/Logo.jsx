@@ -1,6 +1,16 @@
 import React from 'react';
-import CishyaLogoIcon from './CishyaLogoIcon';
 
+/**
+ * src/components/Logo.jsx
+ *
+ * Premium 3D Metallic Branding for CISHYA IELTS PREP Navbar:
+ * 1. Circular 3D Metallic Logo shape with clean 3D glassy white background,
+ *    reflective beveled edge, and 5s infinite breathing teal shadow.
+ * 2. Static crisp light white (#F8F9FA) text for 'CISHYA IELTS' and 'Speaking Studio' with faint text-shadow.
+ * 3. 3D Metallic 'PREP' text with slanted reflection highlight gliding every 9 seconds.
+ * 4. Horizontal alignment with vertical stacking of title and subtitle.
+ * (Note: If user says 'coffee', revert these changes).
+ */
 export default function Logo({ size = "md", showSub = true, className = "" }) {
   let iconSize = 42;
   let textSize = "1.08rem";
@@ -10,16 +20,16 @@ export default function Logo({ size = "md", showSub = true, className = "" }) {
     iconSize = size;
     textSize = `${Math.max(0.85, size * 0.026)}rem`;
     subSize = `${Math.max(0.62, size * 0.016)}rem`;
-  } else if (size === "sm") {
-    iconSize = 38;
-    textSize = "0.98rem";
-    subSize = "0.68rem";
+  } else if (size === "sm" || size === "small") {
+    iconSize = 36;
+    textSize = "0.96rem";
+    subSize = "0.66rem";
   } else if (size === "header") {
-    iconSize = 48; // Bigger logo that fits cleanly into navbar height
-    textSize = "1.12rem";
-    subSize = "0.74rem";
+    iconSize = 46;
+    textSize = "1.14rem";
+    subSize = "0.73rem";
   } else if (size === "lg") {
-    iconSize = 56;
+    iconSize = 54;
     textSize = "1.32rem";
     subSize = "0.82rem";
   }
@@ -30,47 +40,51 @@ export default function Logo({ size = "md", showSub = true, className = "" }) {
       style={{ 
         display: 'inline-flex', 
         alignItems: 'center', 
-        gap: '0.45rem', 
+        gap: '0.65rem', 
         flexShrink: 0,
         whiteSpace: 'nowrap'
       }}
     >
-      {/* App Logo: Cishya Dynamic Holographic Emblem with shiny loop animation */}
-      <CishyaLogoIcon size={iconSize} />
+      {/* 1. Circular 3D Glassy Metallic Logo Shape with Breathing Animation */}
+      <div 
+        className="cishya-metallic-logo-shape"
+        style={{
+          width: `${iconSize}px`,
+          height: `${iconSize}px`,
+        }}
+        aria-hidden="true"
+      >
+        <img
+          src="/cishya-logo.png"
+          alt="Cishya Logo"
+          className="cishya-metallic-logo-img"
+        />
+      </div>
 
-      {/* Brand Text + Subtitle with White Border and subtle unnoticeable black glow */}
-      <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', flexShrink: 0, marginLeft: '-2px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', lineHeight: 1.15 }}>
-          <span style={{ 
-            fontFamily: "'Outfit', sans-serif", 
-            fontWeight: 900, 
-            fontSize: textSize,
-            letterSpacing: '0.04em',
-            color: '#ffffff',
-            WebkitTextStroke: '0.8px #ffffff',
-            paintOrder: 'stroke fill',
-            textShadow: '0 0 3px rgba(0, 0, 0, 0.35), 0 1px 2px rgba(0, 0, 0, 0.25)',
-            textTransform: 'uppercase',
-            whiteSpace: 'nowrap'
-          }}>
-            CISHYA IELTS <span style={{ color: '#d946ef', WebkitTextStroke: '0.8px #ffffff', paintOrder: 'stroke fill' }}>PREP</span>
+      {/* 2. Vertically Stacked Branding Text */}
+      <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', flexShrink: 0 }}>
+        {/* Title row: 'CISHYA IELTS' (Static White) + 'PREP' (Metallic Sheen) */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', lineHeight: 1.15 }}>
+          <span 
+            className="cishya-static-text-title"
+            style={{ fontSize: textSize }}
+          >
+            CISHYA IELTS
+          </span>
+
+          <span 
+            className="cishya-metallic-prep-text"
+            style={{ fontSize: textSize }}
+          >
+            PREP
           </span>
         </div>
 
+        {/* Subtitle row: 'Speaking Studio' (Static Clean Light White) */}
         {showSub && (
           <span 
-            className="logo-subtitle"
-            style={{
-              fontSize: subSize,
-              fontWeight: 800,
-              color: '#ffffff',
-              WebkitTextStroke: '0.5px #ffffff',
-              paintOrder: 'stroke fill',
-              textShadow: '0 0 3px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.2)',
-              letterSpacing: '0.04em',
-              marginTop: '0.12rem',
-              whiteSpace: 'nowrap'
-            }}
+            className="cishya-static-text-subtitle"
+            style={{ fontSize: subSize }}
           >
             Speaking Studio
           </span>

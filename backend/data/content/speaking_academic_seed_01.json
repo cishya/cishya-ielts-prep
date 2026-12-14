@@ -1,0 +1,52 @@
+{
+  "id": "speaking_academic_seed_01",
+  "skill": "speaking",
+  "testProfile": "academic",
+  "scope": "full_test",
+  "revision": "1.0.0",
+  "status": "published",
+  "title": "Speaking Mock Form Alpha: Science & Innovation",
+  "timingPolicy": {
+    "mode": "timed_mock",
+    "durationMinutes": 15
+  },
+  "provenance": {
+    "author": "Cishya Academic Assessment Team",
+    "permittedUse": "Proprietary Educational Practice",
+    "reviewer": "Senior Examiner Lead",
+    "reviewedAt": "2026-10-13T00:00:00Z"
+  },
+  "supportedQuestionTypes": [
+    "speaking_part1",
+    "speaking_part2",
+    "speaking_part3"
+  ],
+  "sections": [
+    {
+      "id": "spk_sec_1",
+      "title": "Part 1: Introduction & Technology in Daily Life",
+      "questions": [
+        {
+          "id": "S_P1_01",
+          "skill": "speaking",
+          "type": "speaking_part1",
+          "instructions": "Answer clearly and naturally in 2 to 3 sentences.",
+          "sectionIndex": 0,
+          "order": 1,
+          "prompt": "How often do you use digital devices for study or work?",
+          "markSlots": 1,
+          "skillTags": [
+            "fluency_coherence",
+            "lexical_resource",
+            "grammatical_range_accuracy"
+          ],
+          "privateGradingData": {
+            "rubricRules": {
+              "minWords": 20
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -532,6 +532,7 @@ function ExaminerStage({
                 force2DFallback={!use3DAvatar}
                 overlayFooter={stageHUD}
                 isFullscreen={true}
+                enableAnxietySimulator={true}
               />
             </div>
           </div>,
@@ -704,6 +705,7 @@ function ExaminerStage({
           force2DFallback={!use3DAvatar}
           overlayFooter={stageHUD}
           isFullscreen={false}
+          enableAnxietySimulator={true}
         />
       </div>
     </div>

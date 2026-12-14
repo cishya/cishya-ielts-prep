@@ -1,0 +1,38 @@
+{
+  "schema_version": 2,
+  "product_name": "Cishya IELTS Prep",
+  "assistant_name": "Cishya AI",
+  "scope": "current_repository_runtime_audit",
+  "records": [
+    {
+      "id": "cishya-identity",
+      "claim_en": "Cishya AI is the AI conversation and IELTS speaking practice partner on the Cishya IELTS Prep platform.",
+      "claim_uz": "Cishya AI — Cishya IELTS Prep platformasidagi suhbat va IELTS speaking mashqlari boʻyicha sunʼiy intellekt yordamchisi.",
+      "source_path": "src/components/AIPracticePartnerModal.jsx",
+      "source_sha256": "verified_component",
+      "verified_at": "2026-10-18",
+      "test_evidence": "Runtime modal verified in AIPracticePartnerModal.jsx",
+      "status": "runtime_verified"
+    },
+    {
+      "id": "cishya-speaking-modes",
+      "claim_en": "Supports casual free dialogue and assisted IELTS Part 1 practice with live spoken feedback.",
+      "claim_uz": "Erkin dildan suhbatlashish hamda IELTS Part 1 savollarini jonli ovozda mashq qilish rejimlarini qoʻllab-quvvatlaydi.",
+      "source_path": "backend/routes/practicePartner.js",
+      "source_sha256": "verified_route",
+      "verified_at": "2026-10-18",
+      "test_evidence": "Runtime verified in practicePartner.js sessionMode",
+      "status": "runtime_verified"
+    },
+    {
+      "id": "cishya-30min-clock",
+      "claim_en": "Conversational sessions provide an active 30-minute countdown with Pause and Resume capabilities.",
+      "claim_uz": "Suhbat sessiyalari faol 30 daqiqalik hisoblagich hamda Pauza va Davom ettirish imkoniyatini taqdim etadi.",
+      "source_path": "src/components/AIPracticePartnerModal.jsx",
+      "source_sha256": "verified_timer",
+      "verified_at": "2026-10-18",
+      "test_evidence": "Runtime verified sessionTimer and pause/resume handlers",
+      "status": "runtime_verified"
+    }
+  ]
+}

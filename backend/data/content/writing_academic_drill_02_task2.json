@@ -1,0 +1,58 @@
+{
+  "id": "writing_academic_drill_02_task2",
+  "skill": "writing",
+  "testProfile": "academic",
+  "scope": "drill",
+  "revision": "1.0.0",
+  "status": "published",
+  "title": "Academic Task 2 Drill: Remote Work & Regional Development",
+  "timingPolicy": {
+    "mode": "timed_mock",
+    "durationMinutes": 40
+  },
+  "provenance": {
+    "author": "Cishya Academic Assessment Team",
+    "permittedUse": "Proprietary Educational Practice",
+    "reviewer": "Senior IELTS Examiner",
+    "reviewedAt": "2026-10-13T00:00:00Z"
+  },
+  "supportedQuestionTypes": [
+    "writing_task2"
+  ],
+  "sections": [
+    {
+      "id": "drill_wri_t2_sec",
+      "taskType": "task2",
+      "title": "Task 2: Remote Work & Regional Development",
+      "questions": [
+        {
+          "id": "W_DRILL_T2_01",
+          "skill": "writing",
+          "type": "writing_task2",
+          "instructions": "You should spend about 40 minutes on this task. Write at least 250 words.",
+          "sectionIndex": 0,
+          "order": 1,
+          "prompt": "Some people argue that widespread remote working is the most effective way to revitalize declining rural and regional communities, while others believe that major metropolitan cities will always remain the primary drivers of economic progress and innovation. Discuss both views and give your own opinion.",
+          "markSlots": 1,
+          "skillTags": [
+            "task_response",
+            "coherence_cohesion",
+            "lexical_resource",
+            "grammatical_range_accuracy"
+          ],
+          "privateGradingData": {
+            "rubricRules": {
+              "minWords": 250,
+              "weighting": 1.0
+            },
+            "keyArguments": [
+              "Rural perspective: injection of disposable income into local services, reducing urban congestion, improving work-life balance.",
+              "Metropolitan perspective: agglomeration economies, spontaneous collaboration, knowledge spillover, deep talent pools in global hubs.",
+              "Candidate position: synthesised stance on hybrid arrangements or balanced national development."
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

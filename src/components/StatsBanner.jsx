@@ -12,6 +12,7 @@ import {
   Clock
 } from 'lucide-react';
 import AiPartnerTrackingIcon from './AiPartnerTrackingIcon';
+import { useTranslation } from '../context/LanguageContext';
 
 export default function StatsBanner({ 
   user, 
@@ -20,6 +21,8 @@ export default function StatsBanner({
   onOpenProfile, 
   onOpenAIPartner 
 }) {
+  const { t, isUzbek } = useTranslation();
+
   const calculateDaysLeft = () => {
     if (!user?.examDate) return null;
     const exam = new Date(user.examDate);
@@ -141,7 +144,9 @@ export default function StatsBanner({
 
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
-                  <span style={{ fontSize: '0.85rem', color: '#ffffff', opacity: 0.85, fontWeight: 600, textShadow: '0 1px 2px rgba(0, 0, 0, 0.6)' }}>Welcome back,</span>
+                  <span style={{ fontSize: '0.85rem', color: '#ffffff', opacity: 0.85, fontWeight: 600, textShadow: '0 1px 2px rgba(0, 0, 0, 0.6)' }}>
+                    {t('stats.welcomeBack')}
+                  </span>
                   <span style={{ 
                     fontSize: '1.25rem', 
                     fontWeight: 900, 
@@ -160,11 +165,11 @@ export default function StatsBanner({
                     borderColor: 'rgba(56, 189, 248, 0.4)',
                     textShadow: '0 1px 2px rgba(0, 0, 0, 0.5)'
                   }}>
-                    Band {targetBand}+ Target
+                    {isUzbek ? `Band ${targetBand}+ Maqsad` : `Band ${targetBand}+ Target`}
                   </span>
                 </div>
                 <div style={{ fontSize: '0.8rem', color: '#ffffff', opacity: 0.9, marginTop: '0.2rem', fontWeight: 600, textShadow: '0 1px 2px rgba(0, 0, 0, 0.6)' }}>
-                  IELTS Speaking Studio & Diagnostic Assessment Cockpit
+                  {t('stats.cockpitSubtitle')}
                 </div>
               </div>
             </div>
@@ -192,7 +197,9 @@ export default function StatsBanner({
                 title="Adaptive AI Partner — Coming Soon"
               >
                 <AiPartnerTrackingIcon size={22} color="var(--accent-cyan)" />
-                <span style={{ color: '#ffffff', textShadow: '0 1px 2px rgba(0, 0, 0, 0.6)' }}>⚡ AI Partner (Soon)</span>
+                <span style={{ color: '#ffffff', textShadow: '0 1px 2px rgba(0, 0, 0, 0.6)' }}>
+                  {isUzbek ? '⚡ AI Hamroh (Tez kunda)' : '⚡ AI Partner (Soon)'}
+                </span>
               </button>
 
               <button
@@ -209,7 +216,7 @@ export default function StatsBanner({
                   cursor: 'pointer'
                 }}
               >
-                <span>Full Mock Exam</span>
+                <span>{t('stats.fullMockBtn')}</span>
                 <ArrowRight size={15} />
               </button>
             </div>
@@ -263,16 +270,22 @@ export default function StatsBanner({
                   letterSpacing: '0.04em',
                   textShadow: '0 1px 2px rgba(0, 0, 0, 0.6)'
                 }}>
-                  {daysLeft !== null ? 'Countdown' : 'Action Required'}
+                  {daysLeft !== null 
+                    ? (isUzbek ? 'Ortga hisob' : 'Countdown') 
+                    : (isUzbek ? 'Amal talab qilinadi' : 'Action Required')}
                 </span>
               </div>
 
               <div>
                 <div style={{ fontSize: '1.3rem', fontWeight: 900, color: '#ffffff', lineHeight: 1.15, fontFamily: "'Outfit', sans-serif", textShadow: '0 1px 3px rgba(0, 0, 0, 0.7)' }}>
-                  {daysLeft !== null ? `${daysLeft} Days Left` : 'Date Not Set'}
+                  {daysLeft !== null 
+                    ? (isUzbek ? `${daysLeft} kun qoldi` : `${daysLeft} Days Left`) 
+                    : (isUzbek ? 'Sana belgilanmagan' : 'Date Not Set')}
                 </div>
                 <div style={{ fontSize: '0.74rem', color: '#ffffff', opacity: 0.9, marginTop: '0.25rem', fontWeight: 600, textShadow: '0 1px 2px rgba(0, 0, 0, 0.5)' }}>
-                  {daysLeft !== null ? `Target: ${user?.examDate}` : 'Tap here to set target date'}
+                  {daysLeft !== null 
+                    ? (isUzbek ? `Maqsad: ${user?.examDate}` : `Target: ${user?.examDate}`) 
+                    : (isUzbek ? 'Sana belgilash uchun bosing' : 'Tap here to set target date')}
                 </div>
               </div>
             </div>
@@ -313,16 +326,16 @@ export default function StatsBanner({
                   letterSpacing: '0.04em',
                   textShadow: '0 1px 2px rgba(0, 0, 0, 0.6)'
                 }}>
-                  Drill Momentum
+                  {isUzbek ? 'Mashqlar sur‘ati' : 'Drill Momentum'}
                 </span>
               </div>
 
               <div>
                 <div style={{ fontSize: '1.3rem', fontWeight: 900, color: '#ffffff', lineHeight: 1.15, fontFamily: "'Outfit', sans-serif", textShadow: '0 1px 3px rgba(0, 0, 0, 0.7)' }}>
-                  {totalSessions} Drills Done
+                  {isUzbek ? `${totalSessions} ta mashq bajarildi` : `${totalSessions} Drills Done`}
                 </div>
                 <div style={{ fontSize: '0.74rem', color: '#ffffff', opacity: 0.9, marginTop: '0.25rem', fontWeight: 600, textShadow: '0 1px 2px rgba(0, 0, 0, 0.5)' }}>
-                  Topics Practiced & Recorded
+                  {isUzbek ? 'Yozib olingan mavzular' : 'Topics Practiced & Recorded'}
                 </div>
               </div>
             </div>
@@ -363,7 +376,7 @@ export default function StatsBanner({
                   letterSpacing: '0.04em',
                   textShadow: '0 1px 2px rgba(0, 0, 0, 0.6)'
                 }}>
-                  Current Level
+                  {isUzbek ? 'Amaldagi daraja' : 'Current Level'}
                 </span>
               </div>
 
@@ -372,7 +385,9 @@ export default function StatsBanner({
                   {hasBaseline ? `Band ${latestScore}` : 'Band —'}
                 </div>
                 <div style={{ fontSize: '0.74rem', color: '#ffffff', opacity: 0.9, marginTop: '0.25rem', fontWeight: 600, textShadow: '0 1px 2px rgba(0, 0, 0, 0.5)' }}>
-                  {hasBaseline ? 'Official 4-Criteria Standard' : 'Baseline Pending · Complete 1st Drill'}
+                  {hasBaseline 
+                    ? (isUzbek ? 'Rasmiy 4 mezon standarti' : 'Official 4-Criteria Standard') 
+                    : (isUzbek ? 'Boshlang‘ich daraja kutilmoqda · 1-mashqni bajaring' : 'Baseline Pending · Complete 1st Drill')}
                 </div>
               </div>
             </div>
@@ -413,7 +428,7 @@ export default function StatsBanner({
                   letterSpacing: '0.04em',
                   textShadow: '0 1px 2px rgba(0, 0, 0, 0.6)'
                 }}>
-                  Readiness
+                  {isUzbek ? 'Tayyorgarlik' : 'Readiness'}
                 </span>
               </div>
 
@@ -423,7 +438,9 @@ export default function StatsBanner({
                     {readinessPercent}%
                   </span>
                   <span style={{ fontSize: '0.74rem', color: '#ffffff', opacity: 0.95, fontWeight: 600, textShadow: '0 1px 2px rgba(0, 0, 0, 0.5)' }}>
-                    {hasBaseline ? `Band ${targetBand}+ Target` : 'Take Diagnostic to Calculate'}
+                    {hasBaseline 
+                      ? (isUzbek ? `Band ${targetBand}+ Maqsad` : `Band ${targetBand}+ Target`) 
+                      : (isUzbek ? 'Hisoblash uchun diagnostika qiling' : 'Take Diagnostic to Calculate')}
                   </span>
                 </div>
                 {/* Visual Progress Bar */}

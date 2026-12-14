@@ -1,0 +1,3 @@
+@echo off
+echo Opening Cishya IELTS Prep O'zbekcha Veb Taqdimot...
+start "" "%~dp0investor_presentation_uz.html"

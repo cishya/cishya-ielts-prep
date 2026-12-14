@@ -45,6 +45,26 @@ function normaliseMime(raw) {
   return MIME_NORMALISE[base] || 'audio/webm';
 }
 
+function parseBandValue(val) {
+  if (val == null || val === '' || val === '—' || typeof val === 'boolean') return null;
+  if (typeof val === 'number') {
+    if (!isFinite(val) || isNaN(val) || val < 1.0 || val > 9.0) return null;
+    const snapped = Math.round(val * 2) / 2;
+    return Math.min(9.0, Math.max(1.0, snapped));
+  }
+  if (typeof val !== 'string') return null;
+  const trimmed = val.trim();
+  if (!/^[1-9](?:[.,]\d+)?$/.test(trimmed)) {
+    return null;
+  }
+  const normalized = trimmed.replace(',', '.');
+  const num = Number(normalized);
+  if (!isFinite(num) || isNaN(num) || num < 1.0 || num > 9.0) return null;
+  const snapped = Math.round(num * 2) / 2;
+  return Math.min(9.0, Math.max(1.0, snapped));
+}
+
+
 // ─── Non-English / Uzbek Detection Safety Net ─────────────────────────────────
 
 // Unambiguous Uzbek vocabulary markers (excluding ambiguous English words like 'men')
@@ -125,24 +145,29 @@ CRITICAL PRINCIPLES:
    - Do NOT invent or hallucinate errors, hesitations, or mispronunciations.
    - If the candidate speaks error-free English, "confirmedCorrections" MUST be an empty array [].
 2. AUDIO-FIRST ASSESSMENT:
-   - Evaluate speech directly from the audio recording.
+   - Evaluate speech directly from the audio recording and the supplied transcript.
    - Browser transcripts are approximate ASR representations and must not override clear audio acoustics.
-3. LANGUAGE & QUALITY GATES:
+   - Noise or uncertain recognition affects evidence availability, not an automatic band deduction.
+3. BALANCED CRITERIA EVALUATION:
+   - Fluency & Coherence (FC): Evaluate actual delivery, continuity, and meaningful progression. Explain observed disruption without diagnosing its cause from WPM alone. Do NOT impose a universal target speaking speed or fixed filler penalty.
+   - Lexical Resource (LR): Consider precision, appropriateness, paraphrase, and flexibility in context. A common word used precisely is not an error; an unusual word used awkwardly is not automatically advanced. Do NOT grade by a vocabulary whitelist.
+   - Grammatical Range & Accuracy (GRA): Consider the control and flexibility of structures actually used. Do NOT require a fixed checklist of tenses, inversions, conditionals, or connectors. Distinguish a recurring error from a slip, a self-repair, ordinary spoken ellipsis, or uncertain recognition.
+   - Pronunciation (PR): Evaluate audible intelligibility, word/sentence stress, rhythm, and intonation from audio. Do NOT use transcript spelling or resemblance to a preferred national accent. Phoneme claims require supporting acoustic evidence.
+   - Do NOT add a Writing-style fifth "task response" criterion or mechanical relevance penalty.
+4. CALIBRATED RANGE (BANDS 1.0 TO 9.0):
+   - Bands 8.0–9.0 are fully available when evidence warrants them. Lower bands remain available when evidence warrants them.
+   - Uncertainty must NOT default to 5.5 or 6.0. Select the best-supported rubric level. If evidence is insufficient, withhold rather than inventing limitations.
+5. LANGUAGE & QUALITY GATES:
    - Differentiate:
      * Non-English speech: Candidate speaks in Uzbek, Russian, or another language. (audioQuality.status = "cannot_assess", audioQuality.isEnglish = false, all bands = null, no numerical score awarded).
      * Silence / inaudible noise: No intelligible speech detected. (audioQuality.status = "cannot_assess", all bands = null).
-     * Limited evidence: Very brief response (<15s in Part 1, <45s in Part 2). (audioQuality.status = "limited_evidence", confidence = "low").
+     * Insufficient sample / limited evidence: Very brief response (<15s in Part 1, <45s in Part 2). (audioQuality.status = "limited_evidence", confidence = "low").
      * Assessable English speech: Assess all 4 criteria. Occasional names, borrowed terms, or minor code-switching do not disqualify an English response.
-4. HONEST CRITERIA:
-   - Pronunciation (PR) must be based on acoustic features heard in audio (clarity, rhythm, word stress, intonation).
-   - Never penalize a non-native regional accent unless it directly hinders intelligibility.
-   - Relevance feedback should guide candidates on topic development without claiming memorisation can be definitively proven from a single response.
-5. NOISY ENVIRONMENTS & COMPETING SOUNDS:
+6. NOISY ENVIRONMENTS & COMPETING SOUNDS:
    - Candidates often record in real-world environments with fans, traffic, keyboard clicks, or distant voices.
    - Do NOT penalize acoustic background noise or reduce band scores solely for environmental sounds.
-   - Do NOT mistake muffled syllables or background masking for candidate grammar errors. If a word is unclear due to environmental noise, do NOT report it as a confirmed grammar mistake.
-   - If competing speech or another person speaks nearby, attribute only the candidate's speech and note competing speech in audioQuality.observations.
-   - Never fabricate corrections for words that were ambiguous in the recording.
+   - Do NOT mistake muffled syllables or background masking for candidate grammar errors. If a word is unclear due to environmental noise, classify as uncertain recognition and do NOT report it as a confirmed grammar mistake.
+   - If competing speech occurs nearby, attribute only the candidate's speech and note in audioQuality.observations.
 `;
 
 // ─── Response JSON Schema ─────────────────────────────────────────────────────
@@ -378,11 +403,11 @@ ${RESPONSE_SCHEMA_PROMPT}`;
     ? verbatimLang
     : checkNonEnglishSpeech(candidateTranscript || '');
 
-  // Differentiate rejection states
+  // Differentiate rejection states: no_speech, non_english, audio_unusable, insufficient_sample
   const isSilence = verbatimTokens.length === 0 && (aq.status === 'cannot_assess' || aq.observations?.some(o => /silence|inaudible|quiet|noise/i.test(o)));
   const isNonEnglish = detectedNonEnglish.isNonEnglish ||
-    (aq.isEnglish === false) ||
-    (aq.languageDetected && !['english', 'unclear', 'en'].includes(aq.languageDetected.toLowerCase()));
+    (verbatimTokens.length > 0 && aq.isEnglish === false) ||
+    (verbatimTokens.length > 0 && aq.languageDetected && !['english', 'unclear', 'en', 'unknown', 'none', 'inaudible'].includes(aq.languageDetected.toLowerCase()));
 
   const allBandsNull =
     assessment.criteria &&
@@ -447,56 +472,27 @@ ${RESPONSE_SCHEMA_PROMPT}`;
     }
     assessment.confirmedCorrections = [];
   } else {
-    // ── Topic Relevance Feedback ──────────────────────────────────────────
+    // ── Topic Relevance Observation ─────────────────────────────────────────
     const tr = assessment.topicRelevance || {};
-    const relStatus = (tr.status || '').toLowerCase();
-    const relScore = typeof tr.relevanceScore === 'number' ? tr.relevanceScore : null;
+    assessment.topicRelevance = {
+      status: tr.status || 'fully_on_topic',
+      relevanceScore: typeof tr.relevanceScore === 'number' ? tr.relevanceScore : 100,
+      questionAsked: tr.questionAsked || question,
+      candidateMainTopic: tr.candidateMainTopic || 'Response to prompt',
+      examinerVerdict: tr.examinerVerdict || 'Addressed the prompt coherently.',
+      penaltyApplied: null
+    };
 
-    const isOffTopic = relStatus === 'off_topic' || (relScore !== null && relScore < 40);
-    const isTangential = !isOffTopic && (relStatus === 'partially_on_topic' || (relScore !== null && relScore < 75));
-
-    if (isOffTopic) {
-      assessment.topicRelevance = {
-        status: 'off_topic',
-        relevanceScore: relScore ?? 35,
-        questionAsked: tr.questionAsked || question,
-        candidateMainTopic: tr.candidateMainTopic || 'Unrelated topic',
-        examinerVerdict: tr.examinerVerdict || 'The response diverged significantly from the prompt question.',
-        penaltyApplied: 'Topic relevance observation: Response did not address the prompt question, which limits coherence and topic-specific vocabulary.'
-      };
-    } else if (isTangential) {
-      assessment.topicRelevance = {
-        status: 'partially_on_topic',
-        relevanceScore: relScore ?? 65,
-        questionAsked: tr.questionAsked || question,
-        candidateMainTopic: tr.candidateMainTopic || 'Partially tangential topic',
-        examinerVerdict: tr.examinerVerdict || 'The response partially answers the question but diverges into tangents.',
-        penaltyApplied: 'Topic relevance observation: Tangential development weakens overall discourse coherence.'
-      };
-    } else {
-      assessment.topicRelevance = {
-        status: tr.status || 'fully_on_topic',
-        relevanceScore: relScore ?? 100,
-        questionAsked: tr.questionAsked || question,
-        candidateMainTopic: tr.candidateMainTopic || 'Direct response to prompt',
-        examinerVerdict: tr.examinerVerdict || 'Coherently and directly addressed the prompt.',
-        penaltyApplied: null
-      };
-    }
-
-    // Sanitize bands: ensure numbers within [1.0, 9.0] snapped to 0.5 increments
+    // Sanitize bands: strictly parse half-band increments [1.0 - 9.0]; reject out-of-range & malformed values (no clamping!)
     const validBands = [];
     if (assessment.criteria) {
       ['fc', 'lr', 'gra', 'pr'].forEach((k) => {
         const crit = assessment.criteria[k];
-        if (crit && crit.band != null) {
-          const num = parseFloat(crit.band);
-          if (!isNaN(num)) {
-            const snapped = Math.min(9.0, Math.max(1.0, Math.round(num * 2) / 2));
-            crit.band = snapped;
-            validBands.push(snapped);
-          } else {
-            crit.band = null;
+        if (crit) {
+          const parsed = parseBandValue(crit.band);
+          crit.band = parsed;
+          if (parsed != null) {
+            validBands.push(parsed);
           }
         }
       });

@@ -1,0 +1,86 @@
+{
+  "id": "writing_academic_seed_01",
+  "skill": "writing",
+  "testProfile": "academic",
+  "scope": "full_test",
+  "revision": "1.0.0",
+  "status": "published",
+  "title": "Academic Writing Practice Paper 1",
+  "timingPolicy": {
+    "mode": "timed_mock",
+    "durationMinutes": 60
+  },
+  "provenance": {
+    "author": "Cishya Academic Assessment Team",
+    "permittedUse": "Proprietary Educational Practice",
+    "reviewer": "Senior Examiner Lead",
+    "reviewedAt": "2026-10-13T00:00:00Z"
+  },
+  "supportedQuestionTypes": [
+    "writing_task1",
+    "writing_task2"
+  ],
+  "sections": [
+    {
+      "id": "wri_sec_1",
+      "title": "Task 1: Renewable Energy Consumption",
+      "questions": [
+        {
+          "id": "W_T1_01",
+          "skill": "writing",
+          "type": "writing_task1",
+          "instructions": "You should spend about 20 minutes on this task. Write at least 150 words.",
+          "sectionIndex": 0,
+          "order": 1,
+          "prompt": "The chart shows renewable energy consumption percentages across three European nations between 2010 and 2024. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+          "markSlots": 1,
+          "skillTags": [
+            "task_achievement",
+            "coherence_cohesion",
+            "lexical_resource",
+            "grammatical_range_accuracy"
+          ],
+          "privateGradingData": {
+            "rubricRules": {
+              "minWords": 150,
+              "weighting": 0.333
+            },
+            "keyFeatures": [
+              "Initial disparity in 2010",
+              "Steep upward trajectory in Nation B",
+              "Convergence by 2024"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "wri_sec_2",
+      "title": "Task 2: Automation and Employment",
+      "questions": [
+        {
+          "id": "W_T2_01",
+          "skill": "writing",
+          "type": "writing_task2",
+          "instructions": "You should spend about 40 minutes on this task. Write at least 250 words.",
+          "sectionIndex": 1,
+          "order": 2,
+          "prompt": "Some people argue that rapid advancements in artificial intelligence will eliminate most traditional jobs, while others believe new employment opportunities will emerge. Discuss both views and give your own opinion.",
+          "markSlots": 1,
+          "skillTags": [
+            "task_response",
+            "coherence_cohesion",
+            "lexical_resource",
+            "grammatical_range_accuracy"
+          ],
+          "privateGradingData": {
+            "rubricRules": {
+              "minWords": 250,
+              "weighting": 0.667
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

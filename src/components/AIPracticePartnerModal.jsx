@@ -34,31 +34,31 @@ import { fetchNeuralVoiceAudio } from '../utils/examinerVoiceEngine';
 import { getAuthIdToken } from '../firebase';
 
 const CASUAL_TOPIC_EN = {
-  id: 'ai_casual_talk_en',
-  title: 'Casual Conversation',
-  opening: "Hey there! Great to chat with you today. How's everything going with you, and what have you been up to lately?",
+  id: 'cishya_maya_talk_en',
+  title: 'Thought Partner & Casual Dialogue',
+  opening: "Hey there! I'm Cishya AI, your creative thought partner and speaking companion. Whether you want to bounce ideas around, practice for IELTS, or just chat about life, I'm all ears. What's on your mind today?",
   followUps: [
-    "That sounds interesting! How do you usually like to spend your free time or relax?",
-    "I hear you! Have you watched any good movies or picked up any fun hobbies recently?",
-    "By the way, do you prefer staying in and relaxing, or heading out to explore new places?",
-    "That's really neat! What's something exciting you're looking forward to this week?"
+    "Ooh, that's such a fascinating perspective! What led you to see it that way?",
+    "Totally! If you had to argue the exact opposite case just for fun, what would you say?",
+    "That's wild! How do you think that shapes the way people live their day-to-day lives?",
+    "I love that analogy! What's another real-world example of that in action?"
   ]
 };
 
 const CASUAL_TOPIC_UZ = {
-  id: 'ai_casual_talk_uz',
-  title: 'Erkin Suhbat',
-  opening: "Assalomu alaykum! Bugun siz bilan suhbatlashayotganimdan juda xursandman. Ishlar, kayfiyatlar qalay? Bugungi kuningiz qanday o‘tyapti?",
+  id: 'cishya_maya_talk_uz',
+  title: 'Erkin Muloqot va Ijodiy Suhbat',
+  opening: "Assalomu alaykum! Men Cishya AI — sizning ijodiy suhbatdoshingiz va IELTS bo'yicha hamkoringizman. Yangi g'oyalarni muhokama qilamizmi, nutq mashq qilamizmi yoki shunchaki dildan suhbatlashamizmi, men tayyorman! Bugun nimalar haqida o'ylayapsiz?",
   followUps: [
-    "Juda ajoyib! Bo‘sh vaqtingizda yoki dam olish kunlarida asosan nimalar bilan shug‘ullanishni yoqtirasiz?",
-    "Tushunarli! Yaqin orada biror qiziqarli film ko‘rdingizmi yoki yangi mashg‘ulot boshladingizmi?",
-    "Aytgancha, uyda tinchgina hordiq chiqarish ma'qulmi yoki yangi joylarga borib aylanishmi?",
-    "Haqiqatan ham qiziq! Shu kunlarda sizni ko‘proq nima quvontiryapti yoki qanday rejalaringiz bor?"
+    "Voy, judayam qiziq fikr bo'ldi! Aynan nima sababdan shunday deb o'ylaysiz?",
+    "Rostdan-a! Agar kimdir sizga butunlay teskari fikr bildirsa, qanday javob bergan bo'lardingiz?",
+    "Ajoyib yondashuv! Bu holat kundalik hayotimizda qanday o'zgarishlarga sabab bo'lmoqda deb hisoblaysiz?",
+    "Fikringiz juda to'g'ri. Bunga hayotiy biror yorqin misol keltira olasizmi?"
   ]
 };
 
 export default function AIPracticePartnerModal({ isOpen, onClose, onSaveNote, user, onSessionComplete }) {
-  const [partnerLanguage, setPartnerLanguage] = useState('en'); // 'en' | 'uz'
+  const [partnerLanguage, setPartnerLanguage] = useState('en');
   const [activeTopic, setActiveTopic] = useState(CASUAL_TOPIC_EN);
 
   const [messages, setMessages] = useState([]);
@@ -72,6 +72,8 @@ export default function AIPracticePartnerModal({ isOpen, onClose, onSaveNote, us
   const [userInputText, setUserInputText] = useState('');
   const [savedNotes, setSavedNotes] = useState({});
   const [isSessionStarted, setIsSessionStarted] = useState(false);
+  const [isSessionPaused, setIsSessionPaused] = useState(false);
+  const [voiceNotice, setVoiceNotice] = useState('');
 
   // ChatGPT-style voice orb animation states
   const [isAISpeaking, setIsAISpeaking] = useState(false);
@@ -94,11 +96,15 @@ export default function AIPracticePartnerModal({ isOpen, onClose, onSaveNote, us
   const analyserRef = useRef(null);
   const micAnimFrameRef = useRef(null);
   const currentAudioRef = useRef(null);
+  const persistentAudioRef = useRef(null);
+  const currentBufferSourceRef = useRef(null);
   const aiAnimFrameRef = useRef(null);
+  const speechGenRef = useRef(0);
 
   // Auto turn-taking and async event sync refs
   const viewModeRef = useRef(viewMode);
   const isSessionStartedRef = useRef(isSessionStarted);
+  const isSessionPausedRef = useRef(isSessionPaused);
   const isRecordingRef = useRef(isRecording);
   const partnerLanguageRef = useRef(partnerLanguage);
   const silenceTimeoutRef = useRef(null);
@@ -107,6 +113,7 @@ export default function AIPracticePartnerModal({ isOpen, onClose, onSaveNote, us
 
   useEffect(() => { viewModeRef.current = viewMode; }, [viewMode]);
   useEffect(() => { isSessionStartedRef.current = isSessionStarted; }, [isSessionStarted]);
+  useEffect(() => { isSessionPausedRef.current = isSessionPaused; }, [isSessionPaused]);
   useEffect(() => { isRecordingRef.current = isRecording; }, [isRecording]);
   useEffect(() => { partnerLanguageRef.current = partnerLanguage; }, [partnerLanguage]);
 
@@ -153,9 +160,9 @@ export default function AIPracticePartnerModal({ isOpen, onClose, onSaveNote, us
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, viewMode, isTyping]);
 
-  // Overall Session Timer (up to 30 mins) - only active after candidate starts conversation
+  // Overall Session Timer (up to 30 mins) - only active after candidate starts conversation and not paused
   useEffect(() => {
-    if (isOpen && !finalReport && isSessionStarted) {
+    if (isOpen && !finalReport && isSessionStarted && !isSessionPaused) {
       sessionTimerRef.current = setInterval(() => {
         setSessionSeconds(prev => {
           if (prev >= maxMinutes * 60) {
@@ -170,7 +177,7 @@ export default function AIPracticePartnerModal({ isOpen, onClose, onSaveNote, us
       clearInterval(sessionTimerRef.current);
     }
     return () => clearInterval(sessionTimerRef.current);
-  }, [isOpen, finalReport, isSessionStarted, maxMinutes]);
+  }, [isOpen, finalReport, isSessionStarted, isSessionPaused, maxMinutes]);
 
   // Candidate Live Speaking Counter
   useEffect(() => {
@@ -213,7 +220,7 @@ export default function AIPracticePartnerModal({ isOpen, onClose, onSaveNote, us
               if (isRecordingRef.current && viewModeRef.current === 'voice') {
                 stopRecordingAndSend();
               }
-            }, 1850);
+            }, 950);
           }
         };
 
@@ -226,6 +233,7 @@ export default function AIPracticePartnerModal({ isOpen, onClose, onSaveNote, us
 
   // Stop any playing audio (both HTMLAudioElement and speechSynthesis)
   const stopAudioPlayback = () => {
+    speechGenRef.current++;
     if (autoListenTimerRef.current) {
       clearTimeout(autoListenTimerRef.current);
       autoListenTimerRef.current = null;
@@ -241,6 +249,13 @@ export default function AIPracticePartnerModal({ isOpen, onClose, onSaveNote, us
       } catch (e) {}
       currentAudioRef.current = null;
     }
+    if (currentBufferSourceRef.current) {
+      try {
+        currentBufferSourceRef.current.stop();
+        currentBufferSourceRef.current.disconnect();
+      } catch (e) {}
+      currentBufferSourceRef.current = null;
+    }
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       window.speechSynthesis.cancel();
     }
@@ -255,6 +270,8 @@ export default function AIPracticePartnerModal({ isOpen, onClose, onSaveNote, us
       if (silenceTimeoutRef.current) clearTimeout(silenceTimeoutRef.current);
       if (autoListenTimerRef.current) clearTimeout(autoListenTimerRef.current);
       setIsSessionStarted(false);
+      setIsSessionPaused(false);
+      isSessionPausedRef.current = false;
       setIsAISpeaking(false);
       setIsThinking(false);
       setIsTyping(false);
@@ -264,12 +281,194 @@ export default function AIPracticePartnerModal({ isOpen, onClose, onSaveNote, us
     }
   }, [isOpen]);
 
+  // Pre-warm opening audio in background so "Start Conversation" plays instantly without latency
+  useEffect(() => {
+    if (!isOpen) return;
+    const prewarm = (text, lang) => {
+      if (!text) return;
+      const trimmed = text.trim();
+      const match = trimmed.match(/^([^.!?]+[.!?]+)\s+([\s\S]+)$/);
+      const firstChunk = match && match[1] && match[2] ? match[1].trim() : trimmed;
+      fetchNeuralVoiceAudio(firstChunk, lang, 'conversation', null).catch(() => {});
+    };
+    if (activeTopic?.opening) {
+      prewarm(activeTopic.opening, partnerLanguage);
+    }
+    if (partnerLanguage === 'en') {
+      prewarm(CASUAL_TOPIC_UZ.opening, 'uz');
+    } else {
+      prewarm(CASUAL_TOPIC_EN.opening, 'en');
+    }
+  }, [isOpen, activeTopic, partnerLanguage]);
+
+
+  // Canonical bilingual switch detection and lexical framing (v3 single-voice contract)
+  const CYR_MAP = {
+    'а':'a','б':'b','в':'v','г':'g','д':'d','е':'e','ё':'yo','ж':'j','з':'z','и':'i','й':'y','к':'k','л':'l','м':'m','н':'n',
+    'о':'o','п':'p','р':'r','с':'s','т':'t','у':'u','ф':'f','х':'x','ц':'ts','ч':'ch','ш':'sh','ъ':'\'','ь':'','э':'e','ю':'yu','я':'ya',
+    'ў':'o\'','ғ':'g\'','қ':'q','ҳ':'h'
+  };
+
+  const canonical = (text) => {
+    let t = (text || '').normalize('NFC').toLowerCase();
+    t = t.replace(/[’‘ʻʼ`ʹˈˊ]/g, "'");
+    return t.split('').map(c => CYR_MAP[c] || c).join('');
+  };
+
+  const unquoted = (text) => {
+    let t = (text || '').replace(/"[^"\n]*"|“[^”\n]*”|«[^»\n]*»/g, ' ');
+    return t.replace(/(?<!\w)'[^'\n]+'(?!\w)/g, ' ');
+  };
+
+  const tokens = (text) => {
+    const matches = canonical(unquoted(text)).match(/[a-z]+(?:'[a-z]+)*/g);
+    return matches || [];
+  };
+
+  const UZ_WORDS_SET = new Set(`
+salom assalomu alaykum men siz biz sen u bugun kecha ertaga hozir qanday qalay
+qandaysiz yaxshimisiz yaxshi yomon rahmat uchun bilan haqida qayerda qachon nega
+nima nimani menga sizga kerak mumkin lekin ammo chunki ham juda biroz ancha
+charchadim tayyorman tushunmadim bilmayman xohlayman iltimos savol savollarini
+javob bering gapiring gapir gaplashamiz gaplashaylik qilamiz qilamizmi qilaylik
+qilmoqchiman qilgim kelyapti mashq o'zbekcha o'zbek inglizcha tilida davom
+bo'ldi to'g'ri yo'q qandaydir yaxshi ekan ekanman ishlayman ishda o'qish
+o'rganmoqchiman vaqtim kayfiyatim bugungi tushuntiring ayting ayt ishlar
+`.trim().split(/\s+/));
+
+  const EN_WORDS_SET = new Set(`
+i you we they he she it am is are was were my your our the a an what where when
+why how would could should usually because about actually really enjoy think
+hometown weekend work study let's practice today tired please tell explain
+want like have has do does can need speak talk respond reply answer continue
+`.trim().split(/\s+/));
+
+  const NEUTRAL_SET = new Set(["ok", "okay", "yes", "yeah", "ha", "xo'p", "xop", "hmm", "aha", "normal", "no"]);
+
+  const UZ_TARGET = "(?:o'?zbek(?:cha|\\s+tilida|\\s+tiliga)?|uzbek(?:cha|\\s+tilida)?)";
+  const EN_TARGET = "(?:ingliz(?:cha|\\s+tilida|\\s+tiliga)?|english)";
+  const UZ_ACTION = "(?:gapir(?:ing|aylik)?|gaplash(?:ing|aylik|amiz)?|so'zlash(?:ing|aylik|amiz)?|javob\\s+ber(?:ing|gin|avering)?|davom\\s+et(?:ing|aylik|amiz)?|yoz(?:ing|avering)?|tushuntir(?:ing)?|ayt(?:ing)?|o't(?:ing|aylik)?|qayt(?:ing|aylik)?)\\b";
+
+  const NEG_UZ = /\b(?:gapirma(?:ng)?|gaplashma(?:ng)?|yozma(?:ng)?|aytma(?:ng)?|berma(?:ng)?|etma(?:ng)?|o'tma(?:ng)?)\b/i;
+  const NEG_EN = /\b(?:not|don't|dont|never|stop|avoid)\b/i;
+  const TRANSLATION = /\b(?:translate|translation|means?|how do (?:i|you) say|tarjima|so'zi|degani|degan)\b/i;
+
+  const detectExplicitLanguageSwitch = (text) => {
+    if (!text || typeof text !== 'string') return null;
+    const t = canonical(unquoted(text));
+    const fullUz = new RegExp(`^\\s*(?:(?:in|faqat)\\s+)?${UZ_TARGET}(?:\\s+(?:please|iltimos))?[.!?\\s]*$`, 'i');
+    const fullEn = new RegExp(`^\\s*(?:(?:in|faqat)\\s+)?${EN_TARGET}(?:\\s+(?:please|iltimos))?[.!?\\s]*$`, 'i');
+    if (fullUz.test(t)) return 'uz';
+    if (fullEn.test(t)) return 'en';
+
+    const clauses = t.split(/[.!?;,\n]+|\bbut\b|\blekin\b/i);
+    let found = null;
+    for (const clause of clauses) {
+      if (TRANSLATION.test(clause)) continue;
+      if (NEG_UZ.test(clause) || NEG_EN.test(clause)) continue;
+      const candidates = [];
+      const uzPatterns = [
+        new RegExp(`\\b${UZ_TARGET}\\s+${UZ_ACTION}`, 'i'),
+        new RegExp(`\\b(?:speak|talk|respond|reply|answer|continue|switch|write|explain)\\b(?:\\s+\\w+){0,4}?\\s+${UZ_TARGET}\\b`, 'i'),
+        new RegExp(`\\b(?:use)\\s+${UZ_TARGET}\\b`, 'i'),
+        new RegExp(`\\b${UZ_TARGET}\\s+(?:please|iltimos)\\b`, 'i'),
+        new RegExp(`\\b(?:nega|why)\\b.*?${UZ_TARGET}.*?(?:gapir|speak|respond|reply)`, 'i')
+      ];
+      const enPatterns = [
+        new RegExp(`\\b${EN_TARGET}\\s+${UZ_ACTION}`, 'i'),
+        new RegExp(`\\b(?:speak|talk|respond|reply|answer|continue|switch|write|explain)\\b(?:\\s+\\w+){0,4}?\\s+${EN_TARGET}\\b`, 'i'),
+        new RegExp(`\\b(?:use)\\s+${EN_TARGET}\\b`, 'i'),
+        new RegExp(`\\b${EN_TARGET}\\s+(?:please|iltimos)\\b`, 'i'),
+        new RegExp(`\\b(?:nega|why)\\b.*?${EN_TARGET}.*?(?:gapir|speak|respond|reply)`, 'i')
+      ];
+      for (const p of uzPatterns) {
+        const m = p.exec(clause);
+        if (m) candidates.push({ idx: m.index, lang: 'uz' });
+      }
+      for (const p of enPatterns) {
+        const m = p.exec(clause);
+        if (m) candidates.push({ idx: m.index, lang: 'en' });
+      }
+      if (candidates.length > 0) {
+        candidates.sort((a, b) => b.idx - a.idx);
+        found = candidates[0].lang;
+      }
+    }
+    return found;
+  };
+
+  const detectMessageLanguage = (text, currentLang = 'en') => {
+    if (!text || typeof text !== 'string') return currentLang;
+    const explicit = detectExplicitLanguageSwitch(text);
+    if (explicit) return explicit;
+
+    const ts = tokens(text);
+    if (!ts.length || (ts.length <= 2 && ts.every(t => NEUTRAL_SET.has(t)))) {
+      return currentLang;
+    }
+    let uz = 0;
+    let en = 0;
+    for (const t of ts) {
+      if (UZ_WORDS_SET.has(t)) uz++;
+      if (EN_WORDS_SET.has(t)) en++;
+    }
+    if (uz >= 2 && uz >= en) return 'uz';
+    if (uz === 1 && en === 0 && ['salom', 'charchadim', 'tushunmadim', 'qandaysiz'].includes(ts[0])) return 'uz';
+    if (en >= 2 && en > uz) return 'en';
+
+    // Phonetic ASR fallback
+    const lower = text.toLowerCase().trim();
+    const phoneticUzbek = (lower.match(/\b(make a feedback bear|mega feedback bear|not came each in|nut came each in|slam can dies|slam can die says|is back cha|rock mat|gap lash|mening|meaning|so lom|suh lom)\b/gi) || []).length;
+    if (phoneticUzbek > 0) return 'uz';
+
+    return currentLang;
+  };
+
+  // Toggle or switch conversation language between English and Uzbek (preserves topic content)
+  const handleLanguageChange = (lang) => {
+    if (isAISpeaking) {
+      stopAudioPlayback();
+    }
+    partnerLanguageRef.current = lang;
+    setPartnerLanguage(lang);
+    if (!isSessionStarted) {
+      const newTopic = lang === 'uz' ? CASUAL_TOPIC_UZ : CASUAL_TOPIC_EN;
+      setActiveTopic(newTopic);
+    }
+    if (recognitionRef.current) {
+      try {
+        recognitionRef.current.lang = lang === 'uz' ? 'uz-UZ' : 'en-US';
+      } catch (e) {}
+    }
+  };
 
   // Explicitly start conversation upon user pressing Start button or tapping orb
   const handleStartConversation = (topic = activeTopic) => {
     stopAudioPlayback();
+    setVoiceNotice('');
     setIsSessionStarted(true);
+    isSessionStartedRef.current = true;
+    viewModeRef.current = 'voice';
     setSessionSeconds(0);
+    // Unlock AudioContext and persistent HTMLAudioElement directly during user click interaction
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) {
+        audioContextRef.current ??= new AudioCtx();
+        if (audioContextRef.current.state === 'suspended') {
+          audioContextRef.current.resume().catch(() => {});
+        }
+      }
+      if (!persistentAudioRef.current && typeof Audio !== 'undefined') {
+        persistentAudioRef.current = new Audio();
+      }
+      if (persistentAudioRef.current) {
+        persistentAudioRef.current.src = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+        persistentAudioRef.current.play().then(() => {
+          persistentAudioRef.current.pause();
+        }).catch(() => {});
+      }
+    } catch (e) {}
     const openingMsg = {
       id: 'msg_0',
       sender: 'ai',
@@ -280,161 +479,266 @@ export default function AIPracticePartnerModal({ isOpen, onClose, onSaveNote, us
     speakAI(topic.opening);
   };
 
-  // Browser SpeechSynthesis fallback in case backend neural synthesis is offline
-  const fallbackSpeechSynthesis = (text) => {
-    if (audioMuted || typeof window === 'undefined' || !('speechSynthesis' in window)) {
-      setIsAISpeaking(false);
+  // Pause session: halts timer, audio, and mic while preserving active conversation state
+  const handlePauseSession = () => {
+    stopAudioPlayback();
+    if (isRecording) {
+      if (mediaRecorderRef.current) try { mediaRecorderRef.current.stop(); } catch (e) {}
+      if (recognitionRef.current) try { recognitionRef.current.stop(); } catch (e) {}
+      setIsRecording(false);
+    }
+    setIsSessionPaused(true);
+    isSessionPausedRef.current = true;
+  };
+
+  // Resume session: resumes active countdown and re-opens listening
+  const handleResumeSession = () => {
+    setIsSessionPaused(false);
+    isSessionPausedRef.current = false;
+    if (viewModeRef.current === 'voice') {
+      startRecording();
+    }
+  };
+
+  // Fallback speech synthesis to ensure zero dead silence if neural API is busy
+  const speakFallback = (textToSpeak, effectiveLang, onDone) => {
+    if (typeof window === 'undefined' || !window.speechSynthesis) {
+      if (onDone) onDone();
       return;
     }
     try {
       window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.rate = 0.96;
+      const utterance = new SpeechSynthesisUtterance(textToSpeak);
+      const isUz = effectiveLang === 'uz';
+      utterance.lang = isUz ? 'uz-UZ' : 'en-US';
       const voices = window.speechSynthesis.getVoices();
-      if (partnerLanguageRef.current === 'uz') {
-        const uzVoice = voices.find(v => v.lang.includes('uz') || v.lang.includes('tr'));
-        if (uzVoice) utterance.voice = uzVoice;
-      } else {
-        const englishVoice = voices.find(v => v.lang.includes('en-GB') || v.lang.includes('en-US'));
-        if (englishVoice) utterance.voice = englishVoice;
-      }
+      
+      // STRICT FILTER: NEVER choose a robotic male voice (David, Mark, George, Guy, etc.)
+      const femaleMatch = voices.find(v => {
+        const name = (v.name || '').toLowerCase();
+        const l = (v.lang || '').toLowerCase();
+        if (isUz) return (l.startsWith('uz') || l.startsWith('tr')) && (name.includes('female') || name.includes('madina') || name.includes('natural') || !name.includes('male'));
+        return l.startsWith('en') && (
+          name.includes('zira') || 
+          name.includes('jenny') || 
+          name.includes('aria') || 
+          name.includes('samantha') || 
+          name.includes('victoria') || 
+          name.includes('female') || 
+          name.includes('natural')
+        );
+      }) || voices.find(v => {
+        const name = (v.name || '').toLowerCase();
+        const l = (v.lang || '').toLowerCase();
+        return isUz 
+          ? (l.startsWith('uz') || l.startsWith('tr'))
+          : (l.startsWith('en') && !name.includes('david') && !name.includes('mark') && !name.includes('george') && !name.includes('guy') && !name.includes('male'));
+      });
 
+      if (femaleMatch) utterance.voice = femaleMatch;
+      utterance.rate = isUz ? 1.05 : 0.98;
+      utterance.pitch = 1.08; // Warm female assistant pitch, never deep robotic male
       utterance.onstart = () => {
         setIsAISpeaking(true);
         setIsThinking(false);
       };
       utterance.onend = () => {
         setIsAISpeaking(false);
-        setAiAudioLevel(0);
-
-        // Auto turn-taking in Voice mode: automatically open mic when AI finishes speaking
-        if (viewModeRef.current === 'voice' && isSessionStartedRef.current && !isRecordingRef.current) {
-          if (autoListenTimerRef.current) clearTimeout(autoListenTimerRef.current);
-          autoListenTimerRef.current = setTimeout(() => {
-            startRecording();
-          }, 380);
-        }
+        if (onDone) onDone();
       };
       utterance.onerror = () => {
         setIsAISpeaking(false);
-        setAiAudioLevel(0);
+        if (onDone) onDone();
       };
-      utterance.onboundary = () => {
-        setAiAudioLevel(prev => Math.min(prev + 0.35, 0.95));
-      };
-
       window.speechSynthesis.speak(utterance);
     } catch (e) {
-      setIsAISpeaking(false);
+      if (onDone) onDone();
     }
   };
 
-  // High-Definition Studio Voice Streaming (uz: Madina Neural 24kHz / en: Sonia Neural British IELTS 24kHz)
-  const speakAI = async (text) => {
+  const finishSpeakingTurn = () => {
+    setIsAISpeaking(false);
+    setIsThinking(false);
+    setAiAudioLevel(0);
+    if (aiAnimFrameRef.current) cancelAnimationFrame(aiAnimFrameRef.current);
+    if (viewModeRef.current === 'voice' && !isRecordingRef.current) {
+      if (autoListenTimerRef.current) clearTimeout(autoListenTimerRef.current);
+      autoListenTimerRef.current = setTimeout(() => {
+        startRecording();
+      }, 300);
+    }
+  };
+
+  // If voice synthesis is unavailable, show notice and speak via fallback so user never has silence
+  const handleVoiceUnavailable = (err = null, fallbackText = null) => {
+    setAiAudioLevel(0);
+    const isUz = partnerLanguageRef.current === 'uz';
+    const msg = err?.message || '';
+    if (msg.includes('quota') || msg.includes('429')) {
+      setVoiceNotice(
+        isUz
+          ? "Cishya AI ovoz xizmati band boʻldi. Zaxira ovoz orqali davom etilmoqda."
+          : "Cishya AI studio voice is busy. Continuing with backup speech."
+      );
+    }
+    if (fallbackText) {
+      speakFallback(fallbackText, partnerLanguageRef.current, finishSpeakingTurn);
+      return;
+    }
+    finishSpeakingTurn();
+  };
+
+  // High-Definition Studio Voice Streaming with Instant First-Sentence Pipelining (Cishya AI Voice)
+  const speakAI = async (text, langOverride = null) => {
     stopAudioPlayback();
     if (audioMuted || !text) {
       setIsAISpeaking(false);
+      setIsThinking(false);
       return;
     }
 
-    try {
-      // Allow dynamic flow engine to determine optimal rhythm, breathing, and tempo contour (gemini-3.8-flash-lite-tts + Sulafat)
-      const audioUrl = await fetchNeuralVoiceAudio(text, partnerLanguageRef.current, 'partner', null);
-      if (!audioUrl) {
-        fallbackSpeechSynthesis(text);
+    const effectiveLang = langOverride || partnerLanguageRef.current;
+    const currentGen = ++speechGenRef.current;
+    setIsThinking(true);
+
+    const trimmed = text.trim();
+    // Split into first sentence and remainder for instant response streaming
+    const match = trimmed.match(/^([^.!?]+[.!?]+)\s+([\s\S]+)$/);
+    const hasMultiple = Boolean(match && match[1] && match[2]);
+
+    const firstChunk = hasMultiple ? match[1].trim() : trimmed;
+    const secondChunk = hasMultiple ? match[2].trim() : null;
+
+    const playSegment = (audioUrl, onDone) => {
+      if (currentGen !== speechGenRef.current) {
+        URL.revokeObjectURL(audioUrl);
         return;
       }
 
-      const audio = new Audio(audioUrl);
+      const audio = persistentAudioRef.current || new Audio();
+      persistentAudioRef.current = audio;
       currentAudioRef.current = audio;
+      audio.src = audioUrl;
 
-      // Connect Web Audio API Analyser for real-time visualizer reactivity
-      try {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (AudioContextClass) {
-          const audioCtx = new AudioContextClass();
-          const analyser = audioCtx.createAnalyser();
-          analyser.fftSize = 64;
-          analyser.smoothingTimeConstant = 0.6;
-          const source = audioCtx.createMediaElementSource(audio);
-          source.connect(analyser);
-          analyser.connect(audioCtx.destination);
-
-          const bufferLength = analyser.frequencyBinCount;
-          const dataArray = new Uint8Array(bufferLength);
-
-          const updateAiLevel = () => {
-            if (!currentAudioRef.current || currentAudioRef.current.paused) return;
-            analyser.getByteFrequencyData(dataArray);
-            let sum = 0;
-            for (let i = 0; i < bufferLength; i++) sum += dataArray[i];
-            const avg = sum / bufferLength / 255;
-            setAiAudioLevel(Math.min(avg * 2.6 + 0.15, 0.98));
-            aiAnimFrameRef.current = requestAnimationFrame(updateAiLevel);
-          };
-
-          audio.onplay = () => {
-            if (audioCtx.state === 'suspended') audioCtx.resume();
-            setIsAISpeaking(true);
-            setIsThinking(false);
-            updateAiLevel();
-          };
-        } else {
-          audio.onplay = () => {
-            setIsAISpeaking(true);
-            setIsThinking(false);
-          };
-        }
-      } catch (audioCtxErr) {
-        audio.onplay = () => {
-          setIsAISpeaking(true);
-          setIsThinking(false);
-        };
-      }
+      audio.onplay = () => {
+        setIsAISpeaking(true);
+        setIsThinking(false);
+      };
 
       audio.onended = () => {
-        setIsAISpeaking(false);
-        setAiAudioLevel(0);
-        if (aiAnimFrameRef.current) cancelAnimationFrame(aiAnimFrameRef.current);
         URL.revokeObjectURL(audioUrl);
         if (currentAudioRef.current === audio) currentAudioRef.current = null;
-
-        // Auto turn-taking in Voice mode: automatically open mic when AI finishes speaking
-        if (viewModeRef.current === 'voice' && isSessionStartedRef.current && !isRecordingRef.current) {
-          if (autoListenTimerRef.current) clearTimeout(autoListenTimerRef.current);
-          autoListenTimerRef.current = setTimeout(() => {
-            startRecording();
-          }, 380);
+        if (currentGen === speechGenRef.current) {
+          onDone();
         }
       };
 
-      audio.onerror = () => {
+      const fallbackToWebAudio = () => {
+        try {
+          const actx = audioContextRef.current;
+          if (actx && actx.state !== 'closed') {
+            actx.resume().then(async () => {
+              const res = await fetch(audioUrl);
+              const ab = await res.arrayBuffer();
+              const decoded = await actx.decodeAudioData(ab);
+              if (currentGen !== speechGenRef.current) {
+                URL.revokeObjectURL(audioUrl);
+                return;
+              }
+              const src = actx.createBufferSource();
+              src.buffer = decoded;
+              src.connect(actx.destination);
+              if (analyserRef.current) {
+                try { src.connect(analyserRef.current); } catch (e) {}
+              }
+              currentBufferSourceRef.current = src;
+              src.onended = () => {
+                URL.revokeObjectURL(audioUrl);
+                if (currentBufferSourceRef.current === src) currentBufferSourceRef.current = null;
+                if (currentGen === speechGenRef.current) onDone();
+              };
+              src.start(0);
+              setIsAISpeaking(true);
+              setIsThinking(false);
+            }).catch((err) => {
+              console.warn('WebAudio playback error, falling back:', err);
+              URL.revokeObjectURL(audioUrl);
+              if (currentGen === speechGenRef.current) {
+                speakFallback(trimmed, effectiveLang, onDone);
+              }
+            });
+            return;
+          }
+        } catch (ctxErr) {}
+
         URL.revokeObjectURL(audioUrl);
-        if (currentAudioRef.current === audio) currentAudioRef.current = null;
-        fallbackSpeechSynthesis(text);
+        if (currentGen === speechGenRef.current) {
+          speakFallback(trimmed, effectiveLang, onDone);
+        }
       };
 
-      await audio.play();
+      audio.onerror = (e) => {
+        console.warn('Audio playback error, attempting WebAudio fallback:', e);
+        fallbackToWebAudio();
+      };
+
+      audio.play().catch((playErr) => {
+        console.warn('Audio play call note, attempting WebAudio fallback:', playErr);
+        fallbackToWebAudio();
+      });
+    };
+
+    try {
+      setVoiceNotice('');
+
+      if (hasMultiple && secondChunk && firstChunk.length <= 140) {
+        // Fast streaming: Synthesize and play first sentence immediately
+        const chunk1Url = await fetchNeuralVoiceAudio(firstChunk, effectiveLang, 'conversation', null);
+        if (!chunk1Url || currentGen !== speechGenRef.current) {
+          if (currentGen === speechGenRef.current) {
+            handleVoiceUnavailable(null, trimmed);
+          }
+          return;
+        }
+
+        // Prefetch second sentence in background while sentence 1 is playing
+        const chunk2Promise = fetchNeuralVoiceAudio(secondChunk, effectiveLang, 'conversation', null);
+
+        playSegment(chunk1Url, async () => {
+          if (currentGen !== speechGenRef.current) return;
+          try {
+            const chunk2Url = await chunk2Promise;
+            if (chunk2Url && currentGen === speechGenRef.current) {
+              playSegment(chunk2Url, finishSpeakingTurn);
+            } else {
+              finishSpeakingTurn();
+            }
+          } catch {
+            finishSpeakingTurn();
+          }
+        });
+      } else {
+        const audioUrl = await fetchNeuralVoiceAudio(trimmed, effectiveLang, 'conversation', null);
+        if (!audioUrl || currentGen !== speechGenRef.current) {
+          if (currentGen === speechGenRef.current) {
+            handleVoiceUnavailable(null, trimmed);
+          }
+          return;
+        }
+        playSegment(audioUrl, finishSpeakingTurn);
+      }
     } catch (err) {
-      fallbackSpeechSynthesis(text);
+      handleVoiceUnavailable(err, trimmed);
     }
   };
 
-  const handleLanguageChange = (newLang) => {
-    if (newLang === partnerLanguage) return;
-    stopAudioPlayback();
-    setPartnerLanguage(newLang);
-    partnerLanguageRef.current = newLang;
-    const nextTopic = newLang === 'uz' ? CASUAL_TOPIC_UZ : CASUAL_TOPIC_EN;
-    setActiveTopic(nextTopic);
-    if (recognitionRef.current) {
-      try {
-        recognitionRef.current.lang = newLang === 'uz' ? 'uz-UZ' : 'en-US';
-      } catch (e) {}
-    }
-    if (isSessionStarted) {
-      handleStartConversation(nextTopic);
-    }
+  // Single-Renderer Whole-Utterance Speech Plan Player (v3 Single-Voice Requirement)
+  // Sends the complete mixed reply through one locked renderer once, preventing
+  // per-word voice switching, separate speaker profiles, or inter-segment pauses.
+  const speakSpeechPlan = async (plan, effectiveLang = partnerLanguageRef.current) => {
+    const textToSpeak = (plan?.display_text || '').trim();
+    if (!textToSpeak) return;
+    return speakAI(textToSpeak, effectiveLang);
   };
 
   // Start Candidate Voice Recording with Real-Time Web Audio Analyzer and Silence Detection
@@ -537,6 +841,7 @@ export default function AIPracticePartnerModal({ isOpen, onClose, onSaveNote, us
         mediaRecorder.start(1000);
       }
       setIsRecording(true);
+      isRecordingRef.current = true;
 
       if (recognitionRef.current) {
         try {
@@ -546,6 +851,7 @@ export default function AIPracticePartnerModal({ isOpen, onClose, onSaveNote, us
     } catch (err) {
       console.warn('Microphone note:', err);
       setIsRecording(true);
+      isRecordingRef.current = true;
     }
   };
 
@@ -574,13 +880,14 @@ export default function AIPracticePartnerModal({ isOpen, onClose, onSaveNote, us
       try { recognitionRef.current.stop(); } catch (e) {}
     }
     setIsRecording(false);
+    isRecordingRef.current = false;
 
     const spokenText = transcriptAccRef.current.trim() || liveTranscript.trim();
     const textToSend = spokenText || userInputText.trim();
 
     if (!textToSend) {
       // If candidate did not utter speech yet, re-arm listening in voice mode
-      if (viewModeRef.current === 'voice' && isSessionStartedRef.current) {
+      if (viewModeRef.current === 'voice') {
         setTimeout(() => {
           if (!isRecordingRef.current && !isAISpeaking && viewModeRef.current === 'voice') {
             startRecording();
@@ -669,6 +976,14 @@ export default function AIPracticePartnerModal({ isOpen, onClose, onSaveNote, us
 
     let nextReply = '';
     let isGuided = false;
+    let receivedPlan = null;
+
+    const detectedLang = detectMessageLanguage(cleanText, partnerLanguageRef.current);
+    let targetLang = detectedLang || partnerLanguageRef.current;
+    if (detectedLang && detectedLang !== partnerLanguageRef.current) {
+      handleLanguageChange(detectedLang);
+      targetLang = detectedLang;
+    }
 
     // Call backend conversational chat endpoint
     try {
@@ -685,15 +1000,25 @@ export default function AIPracticePartnerModal({ isOpen, onClose, onSaveNote, us
           message: cleanText,
           history: newMsgs,
           topic: activeTopic,
-          lang: partnerLanguageRef.current,
+          lang: targetLang,
         }),
       });
 
       if (res.ok) {
         const data = await res.json();
+        const serverLang = data.effectiveLanguage || data.detectedLanguageChange;
+        if (serverLang && serverLang !== partnerLanguageRef.current) {
+          handleLanguageChange(serverLang);
+          targetLang = serverLang;
+        } else if (serverLang) {
+          targetLang = serverLang;
+        }
         if (data.reply) {
           nextReply = data.reply;
           isGuided = Boolean(data.isGuidedFallback);
+        }
+        if (data.speechPlan) {
+          receivedPlan = data.speechPlan;
         }
       }
     } catch (err) {
@@ -730,6 +1055,7 @@ export default function AIPracticePartnerModal({ isOpen, onClose, onSaveNote, us
       text: nextReply,
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       isGuided,
+      speechPlan: receivedPlan,
     };
 
     if (isChatMode) {
@@ -741,7 +1067,11 @@ export default function AIPracticePartnerModal({ isOpen, onClose, onSaveNote, us
     } else {
       setMessages(prev => [...prev, aiReplyMsg]);
       setIsThinking(false);
-      speakAI(nextReply);
+      if (receivedPlan && receivedPlan.segments?.length > 1) {
+        speakSpeechPlan(receivedPlan, targetLang);
+      } else {
+        speakAI(nextReply, targetLang);
+      }
     }
   };
 
@@ -946,26 +1276,22 @@ export default function AIPracticePartnerModal({ isOpen, onClose, onSaveNote, us
                   Live Dialogue (30 Mins)
                 </span>
                 <span className="glass-badge" style={{ 
-                  color: partnerLanguage === 'uz' ? '#34d399' : 'var(--accent-cyan)', 
-                  borderColor: partnerLanguage === 'uz' ? 'rgba(52, 211, 153, 0.35)' : 'rgba(56, 189, 248, 0.35)',
-                  background: partnerLanguage === 'uz' ? 'rgba(52, 211, 153, 0.1)' : 'rgba(56, 189, 248, 0.1)',
+                  color: 'var(--accent-cyan)', 
+                  borderColor: 'rgba(56, 189, 248, 0.35)',
+                  background: 'rgba(56, 189, 248, 0.1)',
                   fontSize: '0.7rem',
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '0.3rem'
                 }}>
                   <Sparkles size={11} />
-                  <span>
-                    {partnerLanguage === 'uz' 
-                      ? 'Madina Studio (24kHz HD)' 
-                      : 'Sulafat • Gemini AI Studio HD'}
-                  </span>
+                  <span>Cishya AI · Studio Voice</span>
                 </span>
               </div>
               <p style={{ margin: '0.15rem 0 0', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
                 {partnerLanguage === 'uz'
-                  ? 'IELTS bo‘yicha AI suhbatdosh bilan real vaqtda jonli muloqot va nutq mashg‘uloti.'
-                  : 'Practice open IELTS dialogue with your AI partner in real time with studio neural voice.'}
+                  ? "Cishya AI bilan jonli, erkin va ijodiy muloqot · O'zbek va ingliz tillarida ravon so'zlashuvchi hamkor."
+                  : 'Low-latency, emotionally expressive thought partner and IELTS speaking companion.'}
               </p>
             </div>
           </div>
@@ -1021,19 +1347,26 @@ export default function AIPracticePartnerModal({ isOpen, onClose, onSaveNote, us
             borderBottom: '1px solid rgba(255,255,255,0.06)',
             flexWrap: 'wrap'
           }}>
-            {/* Active Language Badge & Casual Mode */}
+            {/* Active AI Partner Identity Badge */}
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-              <span className="glass-badge" style={{
-                color: partnerLanguage === 'uz' ? '#34d399' : 'var(--accent-cyan)',
-                borderColor: partnerLanguage === 'uz' ? 'rgba(52, 211, 153, 0.4)' : 'rgba(56, 189, 248, 0.4)',
-                background: partnerLanguage === 'uz' ? 'rgba(52, 211, 153, 0.12)' : 'rgba(56, 189, 248, 0.12)',
-                fontSize: '0.75rem',
-                fontWeight: 700
-              }}>
-                {partnerLanguage === 'uz' ? '🇺🇿 O‘zbekcha (Madina)' : '🇬🇧 English (Sulafat)'}
-              </span>
+              <div
+                className="glass-badge"
+                style={{
+                  color: 'var(--accent-cyan)',
+                  borderColor: 'rgba(56, 189, 248, 0.4)',
+                  background: 'rgba(56, 189, 248, 0.12)',
+                  fontSize: '0.75rem',
+                  fontWeight: 700,
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.35rem'
+                }}
+              >
+                <Sparkles size={11} />
+                <span>Cishya AI</span>
+              </div>
               <span style={{ fontSize: '0.8rem', color: '#fff', fontWeight: 600 }}>
-                {partnerLanguage === 'uz' ? 'Erkin Suhbat' : 'Casual Conversation'}
+                {partnerLanguage === 'uz' ? 'Ijodiy Hamkor' : 'Witty Thought Partner'}
               </span>
             </div>
 
@@ -1122,77 +1455,22 @@ export default function AIPracticePartnerModal({ isOpen, onClose, onSaveNote, us
                 {/* Header intro */}
                 <div style={{ textAlign: 'center' }}>
                   <h3 style={{ fontSize: '1.5rem', fontWeight: 800, color: '#ffffff', margin: '0 0 0.4rem' }}>
-                    {partnerLanguage === 'uz' ? 'AI Do‘st bilan Erkin Muloqot' : 'Casual Conversation with AI Partner'}
+                    {partnerLanguage === 'uz' ? 'Cishya AI bilan Jonli Muloqot' : 'Casual Conversation with Cishya AI'}
                   </h3>
                   <p style={{ fontSize: '0.88rem', color: 'var(--text-sub)', margin: 0, lineHeight: 1.5, maxWidth: '520px' }}>
                     {partnerLanguage === 'uz'
-                      ? 'Mavzu tanlash shart emas. Shunchaki tilni tanlang va "Suhbatni Boshlash" tugmasini bosing — AI do‘stingiz erkin suhbat boshlaydi!'
-                      : 'No formal topics needed. Just choose your language and press Start Conversation to chat casually about everyday life, hobbies, and ideas!'}
+                      ? "Erkin ijodiy fikr almashinuvi, IELTS mashqi va do'stona suhbat. Oʻzingizga qulay tilda bemalol gapiring!"
+                      : 'Warm, attentive thought partner and IELTS speaking companion. Brainstorm ideas, explore IELTS topics, or chat about life!'}
                   </p>
                 </div>
 
-                {/* 1. LANGUAGE SELECTOR (English vs Uzbek) */}
-                <div style={{ width: '100%', maxWidth: '500px' }}>
-                  <div style={{ fontSize: '0.72rem', fontWeight: 800, color: 'var(--accent-cyan)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '0.45rem', textAlign: 'center' }}>
-                    {partnerLanguage === 'uz' ? 'Muloqot Tilini Tanlang' : 'Select Language'}
-                  </div>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.85rem' }}>
-                    {/* English Option */}
-                    <button
-                      onClick={() => handleLanguageChange('en')}
-                      style={{
-                        padding: '1rem',
-                        borderRadius: '1.15rem',
-                        border: partnerLanguage === 'en' ? '2px solid var(--accent-cyan)' : '1px solid rgba(255, 255, 255, 0.1)',
-                        background: partnerLanguage === 'en' ? 'linear-gradient(135deg, rgba(2, 132, 199, 0.28), rgba(99, 102, 241, 0.28))' : 'rgba(15, 23, 42, 0.6)',
-                        boxShadow: partnerLanguage === 'en' ? '0 0 25px rgba(56, 189, 248, 0.35)' : 'none',
-                        cursor: 'pointer',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        alignItems: 'center',
-                        gap: '0.3rem',
-                        transition: 'all 0.2s cubic-bezier(0.16, 1, 0.3, 1)'
-                      }}
-                    >
-                      <div style={{ fontSize: '1.4rem' }}>🇬🇧</div>
-                      <div style={{ fontSize: '1rem', fontWeight: 800, color: '#ffffff' }}>English</div>
-                      <div style={{ fontSize: '0.72rem', color: partnerLanguage === 'en' ? 'var(--accent-cyan)' : 'var(--text-muted)' }}>
-                        Sulafat • Gemini AI Studio HD
-                      </div>
-                    </button>
-
-                    {/* Uzbek Option */}
-                    <button
-                      onClick={() => handleLanguageChange('uz')}
-                      style={{
-                        padding: '1rem',
-                        borderRadius: '1.15rem',
-                        border: partnerLanguage === 'uz' ? '2px solid #34d399' : '1px solid rgba(255, 255, 255, 0.1)',
-                        background: partnerLanguage === 'uz' ? 'linear-gradient(135deg, rgba(13, 148, 136, 0.32), rgba(5, 150, 105, 0.28))' : 'rgba(15, 23, 42, 0.6)',
-                        boxShadow: partnerLanguage === 'uz' ? '0 0 25px rgba(52, 211, 153, 0.35)' : 'none',
-                        cursor: 'pointer',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        alignItems: 'center',
-                        gap: '0.3rem',
-                        transition: 'all 0.2s cubic-bezier(0.16, 1, 0.3, 1)'
-                      }}
-                    >
-                      <div style={{ fontSize: '1.4rem' }}>🇺🇿</div>
-                      <div style={{ fontSize: '1rem', fontWeight: 800, color: '#ffffff' }}>O‘zbekcha</div>
-                      <div style={{ fontSize: '0.72rem', color: partnerLanguage === 'uz' ? '#34d399' : 'var(--text-muted)' }}>
-                        Madina Studio 24kHz
-                      </div>
-                    </button>
-                  </div>
-                </div>
 
                 {/* Central Idle Voice Orb */}
-                <div style={{ margin: '0.2rem 0' }}>
+                <div style={{ margin: '0.3rem 0' }}>
                   <ChatGptVoiceOrb
                     state="idle"
                     audioLevel={0}
-                    size={190}
+                    size={200}
                     onClick={() => handleStartConversation(activeTopic)}
                   />
                 </div>
@@ -1203,7 +1481,7 @@ export default function AIPracticePartnerModal({ isOpen, onClose, onSaveNote, us
                     onClick={() => handleStartConversation(activeTopic)}
                     className="glass-button"
                     style={{
-                      padding: '1.1rem 3.4rem',
+                      padding: '1.1rem 3.6rem',
                       borderRadius: '9999px',
                       background: partnerLanguage === 'uz' ? 'linear-gradient(135deg, #0d9488 0%, #059669 100%)' : 'linear-gradient(135deg, #0284c7 0%, #6366f1 100%)',
                       color: '#ffffff',
@@ -1222,9 +1500,7 @@ export default function AIPracticePartnerModal({ isOpen, onClose, onSaveNote, us
                     <span>{partnerLanguage === 'uz' ? 'Suhbatni Boshlash' : 'Start Conversation'}</span>
                   </button>
                   <span style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>
-                    {partnerLanguage === 'uz'
-                      ? 'Erkin ovozli suhbat · Boshlaganingizda 30 daqiqalik sessiya ishga tushadi'
-                      : 'Casual hands-free voice dialogue · 30-min timer begins when you start'}
+                    {partnerLanguage === 'uz' ? 'Uzluksiz jonli ovozli muloqot · 30 daqiqalik taymer' : 'Continuous hands-free voice dialogue · 30-min timer begins on start'}
                   </span>
                 </div>
 
@@ -1247,20 +1523,20 @@ export default function AIPracticePartnerModal({ isOpen, onClose, onSaveNote, us
               <div style={{ marginBottom: '0.5rem' }}>
                 {isAISpeaking ? (
                   <div className="glass-badge" style={{
-                    color: partnerLanguage === 'uz' ? '#34d399' : 'var(--accent-cyan)',
-                    borderColor: partnerLanguage === 'uz' ? '#34d399' : 'var(--accent-cyan)',
-                    background: partnerLanguage === 'uz' ? 'rgba(52, 211, 153, 0.18)' : 'rgba(56, 189, 248, 0.18)',
+                    color: 'var(--accent-cyan)',
+                    borderColor: 'var(--accent-cyan)',
+                    background: 'rgba(56, 189, 248, 0.18)',
                     padding: '0.5rem 1.35rem',
                     borderRadius: '9999px',
                     fontSize: '0.85rem',
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: '0.55rem',
-                    boxShadow: partnerLanguage === 'uz' ? '0 0 25px rgba(52, 211, 153, 0.35)' : '0 0 25px rgba(56, 189, 248, 0.35)'
+                    boxShadow: '0 0 25px rgba(56, 189, 248, 0.35)'
                   }}>
-                    <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: partnerLanguage === 'uz' ? '#34d399' : 'var(--accent-cyan)', animation: 'pulse 0.75s infinite' }} />
+                    <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: 'var(--accent-cyan)', animation: 'pulse 0.75s infinite' }} />
                     <span style={{ fontWeight: 800 }}>
-                      {partnerLanguage === 'uz' ? 'AI Imtihonchi Gapirmoqda...' : 'Examiner Speaking...'}
+                      Cishya AI is Speaking...
                     </span>
                   </div>
                 ) : isRecording ? (
@@ -1278,7 +1554,7 @@ export default function AIPracticePartnerModal({ isOpen, onClose, onSaveNote, us
                   }}>
                     <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: 'var(--accent-rose)', animation: 'pulse 0.6s infinite' }} />
                     <span style={{ fontWeight: 800 }}>
-                      {partnerLanguage === 'uz' ? `Nutqingiz eshitilmoqda... (${formatTimer(speechSeconds)})` : `Listening to You... (${formatTimer(speechSeconds)})`}
+                      Listening to You... ({formatTimer(speechSeconds)})
                     </span>
                   </div>
                 ) : isThinking ? (
@@ -1296,7 +1572,7 @@ export default function AIPracticePartnerModal({ isOpen, onClose, onSaveNote, us
                   }}>
                     <Loader2 size={15} style={{ animation: 'spin 1.2s linear infinite' }} />
                     <span style={{ fontWeight: 800 }}>
-                      {partnerLanguage === 'uz' ? 'IELTS Savolini Tayyorlamoqda...' : 'Formulating IELTS Question...'}
+                      Cishya AI is thinking...
                     </span>
                   </div>
                 ) : (
@@ -1313,34 +1589,54 @@ export default function AIPracticePartnerModal({ isOpen, onClose, onSaveNote, us
                   }}>
                     <Sparkles size={14} color="var(--accent-cyan)" />
                     <span style={{ fontWeight: 700 }}>
-                      {partnerLanguage === 'uz' ? 'Avtomatik Eshitishga Tayyor · Erkin Gapiring' : 'Listening Automatically · Speak Freely'}
+                      Listening Automatically · Speak Freely
                     </span>
                   </div>
                 )}
               </div>
 
+              {voiceNotice && (
+                <div className="glass-badge" style={{
+                  color: 'var(--accent-amber)',
+                  borderColor: 'rgba(245, 158, 11, 0.4)',
+                  background: 'rgba(245, 158, 11, 0.12)',
+                  padding: '0.45rem 1.25rem',
+                  borderRadius: '9999px',
+                  fontSize: '0.8rem',
+                  fontWeight: 600,
+                  maxWidth: '520px',
+                  textAlign: 'center',
+                  lineHeight: 1.4,
+                  marginTop: '0.4rem'
+                }}>
+                  {voiceNotice}
+                </div>
+              )}
+
               {/* Central Voice Orb (ChatGPT Voice style, Reactive to audio levels) */}
               <div style={{ margin: 'auto 0', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
                 <ChatGptVoiceOrb
-                  state={isRecording ? 'listening' : isAISpeaking ? 'speaking' : isThinking ? 'thinking' : 'idle'}
+                  state={isSessionPaused ? 'idle' : isRecording ? 'listening' : isAISpeaking ? 'speaking' : isThinking ? 'thinking' : 'idle'}
                   audioLevel={isRecording ? micAudioLevel : isAISpeaking ? aiAudioLevel : 0}
                   size={270}
-                  onClick={isAISpeaking ? stopAudioPlayback : isRecording ? stopRecordingAndSend : startRecording}
+                  onClick={isSessionPaused ? handleResumeSession : isAISpeaking ? stopAudioPlayback : isRecording ? stopRecordingAndSend : startRecording}
                 />
                 <span style={{
                   fontSize: '0.78rem',
-                  color: isRecording ? 'var(--accent-rose)' : isAISpeaking ? 'var(--accent-cyan)' : 'var(--text-muted)',
+                  color: isSessionPaused ? 'var(--accent-amber)' : isRecording ? 'var(--accent-rose)' : isAISpeaking ? 'var(--accent-cyan)' : 'var(--text-muted)',
                   marginTop: '0.65rem',
                   letterSpacing: '0.04em',
                   fontWeight: 600
                 }}>
-                  {isAISpeaking
-                    ? (partnerLanguage === 'uz' ? 'AI GAPIRMOQDA · TO‘XTATISH UCHUN SHARNI BOSING' : 'AI IS SPEAKING · TAP ORB TO INTERRUPT')
-                    : isRecording
-                      ? (partnerLanguage === 'uz' ? 'NUTQINGIZ ESHITILMOQDA · TUGATISH UCHUN SHARNI BOSING' : 'LISTENING TO YOU · TAP ORB TO FINISH TURN')
-                      : isThinking
-                        ? (partnerLanguage === 'uz' ? 'JAVOB TAYYORLANMOQDA...' : 'FORMULATING RESPONSE...')
-                        : (partnerLanguage === 'uz' ? 'ERKIN GAPIRING · AI AVTOMATIK ESHITADI' : 'SPEAK NATURALLY · AI HEARS YOU AUTOMATICALLY')}
+                  {isSessionPaused
+                    ? (partnerLanguage === 'uz' ? 'SUHBAT PAUZADA · BOSING VA DAVOM ETTIRING' : 'SESSION PAUSED · TAP TO RESUME')
+                    : isAISpeaking
+                      ? (partnerLanguage === 'uz' ? 'CISHYA AI GAPIRMOQDA · TO‘XTATISH UCHUN BOSING' : 'CISHYA AI IS SPEAKING · TAP ORB TO INTERRUPT')
+                      : isRecording
+                        ? (partnerLanguage === 'uz' ? 'SIZNI TINGLAMOQDA · YAKUNLASH UCHUN BOSING' : 'LISTENING TO YOU · TAP ORB TO FINISH TURN')
+                        : isThinking
+                          ? (partnerLanguage === 'uz' ? 'CISHYA AI O‘YLANMOQDA...' : 'CISHYA AI IS THINKING...')
+                          : (partnerLanguage === 'uz' ? 'BEMALOL GAPIRING · CISHYA AI AVTOMATIK TINGLAYDI' : 'SPEAK NATURALLY · CISHYA AI HEARS YOU AUTOMATICALLY')}
                 </span>
               </div>
 
@@ -1427,7 +1723,31 @@ export default function AIPracticePartnerModal({ isOpen, onClose, onSaveNote, us
                   </button>
                 )}
 
-                {/* 3. STOP CONVERSATION BUTTON */}
+                {/* 3. PAUSE / RESUME BUTTON */}
+                <button
+                  onClick={isSessionPaused ? handleResumeSession : handlePauseSession}
+                  className="glass-button"
+                  style={{
+                    padding: '0.9rem 1.4rem',
+                    borderRadius: '9999px',
+                    borderColor: isSessionPaused ? 'rgba(56, 189, 248, 0.5)' : 'rgba(251, 191, 36, 0.5)',
+                    background: isSessionPaused ? 'rgba(56, 189, 248, 0.15)' : 'rgba(251, 191, 36, 0.15)',
+                    color: '#ffffff',
+                    fontWeight: 800,
+                    fontSize: '0.92rem',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '0.55rem',
+                    cursor: 'pointer',
+                    transition: 'all 0.2s cubic-bezier(0.16, 1, 0.3, 1)'
+                  }}
+                  title={isSessionPaused ? "Resume conversation" : "Pause conversation"}
+                >
+                  {isSessionPaused ? <Play size={16} fill="currentColor" color="var(--accent-cyan)" /> : <Pause size={16} fill="currentColor" color="var(--accent-amber)" />}
+                  <span>{isSessionPaused ? (partnerLanguage === 'uz' ? 'Davom ettirish' : 'Resume') : (partnerLanguage === 'uz' ? 'Pauza' : 'Pause')}</span>
+                </button>
+
+                {/* 4. STOP CONVERSATION BUTTON */}
                 <button
                   onClick={finishSessionAndEvaluate}
                   className="glass-button"
@@ -1487,29 +1807,48 @@ export default function AIPracticePartnerModal({ isOpen, onClose, onSaveNote, us
                   <span>{partnerLanguage === 'uz' ? '🎙️ Ovozli Rejimga Qaytish' : '🎙️ Return to Voice Mode'}</span>
                 </button>
 
-                <div style={{ fontSize: '0.78rem', color: 'var(--text-sub)' }}>
-                  {partnerLanguage === 'uz' ? 'Yozma muloqot rejimi' : 'Interactive text chatting mode'}
-                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+                  <button
+                    onClick={isSessionPaused ? handleResumeSession : handlePauseSession}
+                    className="glass-button"
+                    style={{
+                      padding: '0.45rem 0.95rem',
+                      borderRadius: '9999px',
+                      fontSize: '0.78rem',
+                      color: isSessionPaused ? 'var(--accent-cyan)' : 'var(--accent-amber)',
+                      borderColor: isSessionPaused ? 'rgba(56, 189, 248, 0.5)' : 'rgba(251, 191, 36, 0.5)',
+                      background: isSessionPaused ? 'rgba(56, 189, 248, 0.12)' : 'rgba(251, 191, 36, 0.12)',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '0.35rem',
+                      fontWeight: 700
+                    }}
+                    title={isSessionPaused ? "Resume conversation" : "Pause conversation"}
+                  >
+                    {isSessionPaused ? <Play size={13} fill="currentColor" /> : <Pause size={13} fill="currentColor" />}
+                    <span>{isSessionPaused ? (partnerLanguage === 'uz' ? 'Davom ettirish' : 'Resume') : (partnerLanguage === 'uz' ? 'Pauza' : 'Pause')}</span>
+                  </button>
 
-                <button
-                  onClick={finishSessionAndEvaluate}
-                  className="glass-button"
-                  style={{
-                    padding: '0.45rem 1rem',
-                    borderRadius: '9999px',
-                    borderColor: 'rgba(244, 63, 94, 0.5)',
-                    background: 'rgba(244, 63, 94, 0.15)',
-                    color: 'var(--accent-rose)',
-                    fontWeight: 700,
-                    fontSize: '0.78rem',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '0.4rem'
-                  }}
-                >
-                  <Square size={13} fill="currentColor" />
-                  <span>{partnerLanguage === 'uz' ? 'Suhbatni To‘xtatish' : 'Stop Conversation'}</span>
-                </button>
+                  <button
+                    onClick={finishSessionAndEvaluate}
+                    className="glass-button"
+                    style={{
+                      padding: '0.45rem 1rem',
+                      borderRadius: '9999px',
+                      borderColor: 'rgba(244, 63, 94, 0.5)',
+                      background: 'rgba(244, 63, 94, 0.15)',
+                      color: 'var(--accent-rose)',
+                      fontWeight: 700,
+                      fontSize: '0.78rem',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '0.4rem'
+                    }}
+                  >
+                    <Square size={13} fill="currentColor" />
+                    <span>{partnerLanguage === 'uz' ? 'Suhbatni To‘xtatish' : 'Stop Conversation'}</span>
+                  </button>
+                </div>
               </div>
 
               {/* Chat Messages Scroll Container */}
@@ -1567,18 +1906,54 @@ export default function AIPracticePartnerModal({ isOpen, onClose, onSaveNote, us
                           color: isAI ? 'var(--accent-cyan)' : 'var(--accent-purple)',
                           fontWeight: 700
                         }}>
-                          <span>{isAI ? (partnerLanguage === 'uz' ? 'IELTS AI Suhbatdosh' : 'IELTS AI Examiner') : (user?.nickname || (partnerLanguage === 'uz' ? 'Siz' : 'You'))}</span>
+                          <span>{isAI ? 'Cishya AI (Partner)' : (user?.nickname || 'You')}</span>
                           <span style={{ color: 'var(--text-muted)' }}>{m.timestamp}</span>
                         </div>
 
                         <div style={{ fontSize: '0.92rem', lineHeight: 1.55, color: '#f1f5f9' }}>
-                          {m.text}
+                          {m.speechPlan?.segments && m.speechPlan.segments.length > 1 ? (
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+                              {m.speechPlan.segments.map((seg, sIdx) => {
+                                if (seg.kind === 'practice_question') {
+                                  return (
+                                    <div
+                                      key={sIdx}
+                                      style={{
+                                        padding: '0.65rem 0.85rem',
+                                        background: 'rgba(56, 189, 248, 0.12)',
+                                        borderLeft: '3px solid var(--accent-cyan)',
+                                        borderRadius: '0.5rem',
+                                        color: '#38bdf8',
+                                        fontWeight: 600
+                                      }}
+                                    >
+                                      <div style={{ fontSize: '0.68rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'rgba(56, 189, 248, 0.8)', marginBottom: '0.2rem' }}>
+                                        🎯 IELTS Practice Prompt ({seg.lang.toUpperCase()})
+                                      </div>
+                                      <div>{seg.text}</div>
+                                    </div>
+                                  );
+                                }
+                                return (
+                                  <div key={sIdx}>{seg.text}</div>
+                                );
+                              })}
+                            </div>
+                          ) : (
+                            m.text
+                          )}
                         </div>
 
                         {isAI && (
                           <div style={{ marginTop: '0.5rem', display: 'flex', justifyContent: 'flex-end' }}>
                             <button
-                              onClick={() => speakAI(m.text)}
+                              onClick={() => {
+                                if (m.speechPlan && m.speechPlan.segments?.length > 1) {
+                                  speakSpeechPlan(m.speechPlan, partnerLanguage);
+                                } else {
+                                  speakAI(m.text, partnerLanguage);
+                                }
+                              }}
                               style={{
                                 background: 'transparent',
                                 border: 'none',

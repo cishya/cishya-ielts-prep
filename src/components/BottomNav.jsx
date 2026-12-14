@@ -66,6 +66,7 @@ export default function BottomNav({
           return (
             <button
               key={tab.id}
+              data-bottom-nav-id={tab.id}
               onClick={() => {
                 if (tab.id === 'practice') {
                   // If not already in one of the practice tabs, go to master-stories (Part 2)

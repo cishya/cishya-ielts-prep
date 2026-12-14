@@ -1,31 +1,63 @@
 import React, { useState, useEffect, useRef } from 'react';
 
 /**
- * AiPartnerTrackingIcon
- * A compact, animated robot icon that fits neatly inside the "AI Partner" button.
- * - Cute robot head matching the platform's blue robot icon
- * - Eyes with pupils that smoothly track mouse coordinates anywhere on the screen
- * - Periodic natural blinking and subtle antenna pulse
- * - Perfectly sized to fit inside buttons without breaking layout
+ * AiPartnerTrackingIcon (Cishya AI Futuristic Cybernetic Companion)
+ * A cutting-edge, luxury AI Sentinel with holographic optics:
+ * - 3D Ceramic & Titanium chassis with beveled specular highlights
+ * - Curved glossy obsidian visor with liquid reflections
+ * - Cybernetic neon-cyan optical cores that track cursor coordinates across the screen
+ * - Periodic digital blinks and holographic quantum beacon
+ * - On Click: Triggers a high-tech energy pulse and morphs into sleek neon smiling visor arcs (^ ^)!
  */
 export default function AiPartnerTrackingIcon({
-  size = 22,
-  color = '#0284c7',
-  glowColor = 'rgba(56, 189, 248, 0.75)',
+  size = 24,
+  glowColor = 'rgba(6, 182, 212, 0.85)',
   className = '',
-  style = {}
+  style = {},
+  isSmiling: controlledSmiling
 }) {
   const containerRef = useRef(null);
+  const smileTimeoutRef = useRef(null);
   const [pupilOffset, setPupilOffset] = useState({ x: 0, y: 0 });
   const [isBlinking, setIsBlinking] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
+  const [internalSmiling, setInternalSmiling] = useState(false);
 
-  // Mouse tracking across the entire window
+  const isSmiling = controlledSmiling !== undefined ? controlledSmiling : internalSmiling;
+
+  // Trigger smile & energy pulse on click
+  const triggerSmile = () => {
+    setInternalSmiling(true);
+    if (smileTimeoutRef.current) clearTimeout(smileTimeoutRef.current);
+    smileTimeoutRef.current = setTimeout(() => {
+      setInternalSmiling(false);
+    }, 2400);
+  };
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    const parentBtn = container.closest('button');
+    const target = parentBtn || container;
+
+    const handleClick = () => {
+      triggerSmile();
+    };
+
+    target.addEventListener('click', handleClick);
+    return () => {
+      target.removeEventListener('click', handleClick);
+      if (smileTimeoutRef.current) clearTimeout(smileTimeoutRef.current);
+    };
+  }, []);
+
+  // Smooth pointer pupil tracking across the window
   useEffect(() => {
     let animationFrameId;
 
-    const handleMouseMove = (e) => {
-      if (!containerRef.current) return;
+    const handlePointerMove = (e) => {
+      if (!containerRef.current || isSmiling) return;
 
       cancelAnimationFrame(animationFrameId);
       animationFrameId = requestAnimationFrame(() => {
@@ -38,10 +70,9 @@ export default function AiPartnerTrackingIcon({
         const deltaY = e.clientY - iconCenterY;
         const distance = Math.hypot(deltaX, deltaY);
 
-        // Maximum pupil displacement in SVG viewBox units (staying strictly within eye sockets)
-        const maxOffset = 1.65;
-        // Dampen distance so gentle moves look natural
-        const distanceFactor = Math.min(distance / 140, 1);
+        // Maximum pupil displacement within the cyber-visor
+        const maxOffset = 1.5;
+        const distanceFactor = Math.min(distance / 120, 1);
         const angle = Math.atan2(deltaY, deltaX);
 
         setPupilOffset({
@@ -51,26 +82,26 @@ export default function AiPartnerTrackingIcon({
       });
     };
 
-    window.addEventListener('mousemove', handleMouseMove, { passive: true });
+    window.addEventListener('pointermove', handlePointerMove, { passive: true });
     return () => {
-      window.removeEventListener('mousemove', handleMouseMove);
+      window.removeEventListener('pointermove', handlePointerMove);
       cancelAnimationFrame(animationFrameId);
     };
-  }, []);
+  }, [isSmiling]);
 
-  // Periodic natural blinking
+  // Periodic high-tech digital blink
   useEffect(() => {
     let blinkTimer;
     let unblinkTimer;
 
     const scheduleNextBlink = () => {
-      const delay = 2600 + Math.random() * 3000; // blink every 2.6 - 5.6s
+      const delay = 2800 + Math.random() * 3200; // blink every 2.8 - 6.0s
       blinkTimer = setTimeout(() => {
         setIsBlinking(true);
         unblinkTimer = setTimeout(() => {
           setIsBlinking(false);
           scheduleNextBlink();
-        }, 150);
+        }, 130);
       }, delay);
     };
 
@@ -85,9 +116,10 @@ export default function AiPartnerTrackingIcon({
   return (
     <span
       ref={containerRef}
-      className={`ai-partner-tracking-icon-wrap ${className}`}
+      className={`cishya-cyber-ai-wrap ${isSmiling ? 'active-smile' : ''} ${className}`}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
+      onClick={triggerSmile}
       style={{
         display: 'inline-flex',
         alignItems: 'center',
@@ -97,169 +129,307 @@ export default function AiPartnerTrackingIcon({
         position: 'relative',
         flexShrink: 0,
         userSelect: 'none',
+        cursor: 'pointer',
         ...style
       }}
       aria-hidden="true"
     >
       <svg
         width={size}
-        height={Math.round(size * 0.92)}
-        viewBox="0.5 1.5 23 20"
+        height={size}
+        viewBox="0 0 36 36"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         style={{
           overflow: 'visible',
-          filter: isHovered
-            ? `drop-shadow(0 0 6px ${glowColor}) drop-shadow(0 0 10px rgba(56, 189, 248, 0.45))`
-            : `drop-shadow(0 0 4px ${glowColor})`,
-          transition: 'filter 0.25s ease'
+          filter: isSmiling
+            ? `drop-shadow(0 0 8px #06b6d4) drop-shadow(0 0 16px rgba(56, 189, 248, 0.7))`
+            : isHovered
+            ? `drop-shadow(0 0 6px ${glowColor}) drop-shadow(0 2px 5px rgba(0, 0, 0, 0.2))`
+            : `drop-shadow(0 2px 4px rgba(0, 0, 0, 0.15))`,
+          transition: 'filter 0.22s ease',
+          animation: isSmiling ? 'cyberSmileEnergyPulse 0.6s ease' : 'none'
         }}
       >
-        {/* Antenna horizontal bar */}
-        <path
-          d="M9 3H15"
-          stroke={color}
-          strokeWidth="2"
-          strokeLinecap="round"
-        />
+        <defs>
+          {/* Titanium Ceramic Chassis 3D Gradient */}
+          <radialGradient id="cyberChassisGrad" cx="35%" cy="28%" r="72%">
+            <stop offset="0%" stopColor="#ffffff" />
+            <stop offset="55%" stopColor="#f8fafc" />
+            <stop offset="85%" stopColor="#e2e8f0" />
+            <stop offset="100%" stopColor="#cbd5e1" />
+          </radialGradient>
 
-        {/* Antenna vertical stem */}
-        <path
-          d="M12 3V7"
-          stroke={color}
-          strokeWidth="2"
-          strokeLinecap="round"
-        />
+          {/* Glossy Dark Visor Gradient */}
+          <linearGradient id="cyberVisorGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="#0f172a" />
+            <stop offset="50%" stopColor="#020617" />
+            <stop offset="100%" stopColor="#082f49" />
+          </linearGradient>
 
-        {/* Glowing antenna signal indicator */}
-        <circle
-          cx="12"
-          cy="3"
-          r="1.2"
-          fill="#38bdf8"
-          style={{
-            transformOrigin: '12px 3px',
-            animation: 'aiIconAntennaPulse 2.4s ease-in-out infinite'
-          }}
-        />
+          {/* Neon Glow Filter */}
+          <filter id="cyberGlowFilter" x="-40%" y="-40%" width="180%" height="180%">
+            <feGaussianBlur stdDeviation="0.8" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
 
-        {/* Side ears / tabs */}
-        <path
-          d="M2 14H4"
-          stroke={color}
-          strokeWidth="2"
-          strokeLinecap="round"
-        />
-        <path
-          d="M20 14H22"
-          stroke={color}
-          strokeWidth="2"
-          strokeLinecap="round"
-        />
+          {/* Radial Pulse Wave when Smiling */}
+          <radialGradient id="cyberShockwaveGrad" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#22d3ee" stopOpacity="0.8" />
+            <stop offset="60%" stopColor="#06b6d4" stopOpacity="0.3" />
+            <stop offset="100%" stopColor="#0891b2" stopOpacity="0" />
+          </radialGradient>
+        </defs>
 
-        {/* Main Robot Head Squircle */}
-        <rect
-          x="4"
-          y="7"
-          width="16"
-          height="13"
-          rx="3.5"
-          stroke={color}
-          strokeWidth="2"
-          fill={isHovered ? 'rgba(56, 189, 248, 0.16)' : 'rgba(56, 189, 248, 0.08)'}
-          style={{ transition: 'fill 0.25s ease' }}
-        />
-
-        {/* Left Eye Socket Background (pill cutout) */}
-        <rect
-          x="7"
-          y="11.5"
-          width="3.5"
-          height="4.5"
-          rx="1.75"
-          fill="rgba(14, 165, 233, 0.18)"
-        />
-
-        {/* Right Eye Socket Background (pill cutout) */}
-        <rect
-          x="13.5"
-          y="11.5"
-          width="3.5"
-          height="4.5"
-          rx="1.75"
-          fill="rgba(14, 165, 233, 0.18)"
-        />
-
-        {/* Left Eye & Pupil with Mouse Tracking & Blink */}
-        <g
-          style={{
-            transformOrigin: '8.75px 13.75px',
-            transform: isBlinking ? 'scaleY(0.12)' : 'scaleY(1)',
-            transition: isBlinking ? 'transform 0.08s ease-in' : 'transform 0.12s ease-out'
-          }}
-        >
-          {/* Pupil */}
+        {/* Shockwave Energy Ripple on Click */}
+        {isSmiling && (
           <circle
-            cx={8.75 + pupilOffset.x}
-            cy={13.75 + pupilOffset.y}
-            r="1.45"
-            fill={color}
-          />
-          {/* Specular White Catchlight */}
-          <circle
-            cx={8.75 + pupilOffset.x - 0.45}
-            cy={13.75 + pupilOffset.y - 0.45}
-            r="0.5"
-            fill="#ffffff"
-          />
-        </g>
-
-        {/* Right Eye & Pupil with Mouse Tracking & Blink */}
-        <g
-          style={{
-            transformOrigin: '15.25px 13.75px',
-            transform: isBlinking ? 'scaleY(0.12)' : 'scaleY(1)',
-            transition: isBlinking ? 'transform 0.08s ease-in' : 'transform 0.12s ease-out'
-          }}
-        >
-          {/* Pupil */}
-          <circle
-            cx={15.25 + pupilOffset.x}
-            cy={13.75 + pupilOffset.y}
-            r="1.45"
-            fill={color}
-          />
-          {/* Specular White Catchlight */}
-          <circle
-            cx={15.25 + pupilOffset.x - 0.45}
-            cy={13.75 + pupilOffset.y - 0.45}
-            r="0.5"
-            fill="#ffffff"
-          />
-        </g>
-
-        {/* Subtle cute mouth curve on hover */}
-        {isHovered && (
-          <path
-            d="M10.2 17.5 Q12 18.7 13.8 17.5"
-            stroke={color}
-            strokeWidth="1.2"
-            strokeLinecap="round"
-            fill="none"
+            cx="18"
+            cy="18"
+            r="16"
+            fill="url(#cyberShockwaveGrad)"
+            style={{ animation: 'cyberShockwaveExpand 0.6s ease-out' }}
           />
         )}
+
+        {/* 1. Top Quantum Fin / Antenna Signal Beacon */}
+        <path
+          d="M 16 3 L 20 3 L 19 6 L 17 6 Z"
+          fill="#0284c7"
+          stroke="#38bdf8"
+          strokeWidth="0.6"
+        />
+        <circle
+          cx="18"
+          cy="3"
+          r="1.4"
+          fill="#38bdf8"
+          style={{ animation: 'cyberBeaconFlash 1.8s ease-in-out infinite' }}
+        />
+
+        {/* 2. Side Audio / Neural Ear Pods */}
+        <rect
+          x="3.2"
+          y="14"
+          width="2.6"
+          height="8"
+          rx="1.3"
+          fill="#0284c7"
+          stroke="#38bdf8"
+          strokeWidth="0.8"
+        />
+        <rect
+          x="30.2"
+          y="14"
+          width="2.6"
+          height="8"
+          rx="1.3"
+          fill="#0284c7"
+          stroke="#38bdf8"
+          strokeWidth="0.8"
+        />
+
+        {/* 3. Main Futuristic Chassis (Smooth Ceramic Squircle Capsule) */}
+        <path
+          d="M 18, 5 C 26.5, 5 30, 9 30, 18 C 30, 27 26.5, 31 18, 31 C 9.5, 31 6, 27 6, 18 C 6, 9 9.5, 5 18, 5 Z"
+          fill="url(#cyberChassisGrad)"
+          stroke="#ffffff"
+          strokeWidth="1.4"
+        />
+
+        {/* Chassis Top Specular Arc */}
+        <path
+          d="M 12 7.5 Q 18 5.8 24 7.5"
+          stroke="rgba(255, 255, 255, 0.95)"
+          strokeWidth="1.2"
+          strokeLinecap="round"
+          fill="none"
+        />
+
+        {/* 4. Curved Glossy OLED Visor Screen */}
+        <path
+          d="M 18, 9.5 C 24.5, 9.5 26.5, 12 26.5, 18 C 26.5, 24 24.5, 26.5 18, 26.5 C 11.5, 26.5 9.5, 24 9.5, 18 C 9.5, 12 11.5, 9.5 18, 9.5 Z"
+          fill="url(#cyberVisorGrad)"
+          stroke="#0284c7"
+          strokeWidth="0.9"
+        />
+
+        {/* Visor Specular Glass Curved Sheen */}
+        <path
+          d="M 11.5 12 Q 18 10.5 24.5 12 Q 18 13.8 11.5 12 Z"
+          fill="rgba(255, 255, 255, 0.28)"
+        />
+
+        {/* 5. Holographic Optics (Eyes) */}
+        {!isSmiling ? (
+          /* Normal State: Dual Cyber-Optics with Real-Time Parallax Tracking */
+          <g
+            style={{
+              transformOrigin: '18px 17.5px',
+              transform: isBlinking ? 'scaleY(0.08)' : 'scaleY(1)',
+              transition: isBlinking ? 'transform 0.06s ease-in' : 'transform 0.12s ease-out'
+            }}
+          >
+            {/* Left Optical Reticle Socket */}
+            <circle
+              cx="14"
+              cy="17.5"
+              r="3.2"
+              fill="rgba(6, 182, 212, 0.12)"
+              stroke="rgba(6, 182, 212, 0.35)"
+              strokeWidth="0.6"
+            />
+            {/* Left Eye Pupil with Cursor Coordinate Displacement */}
+            <g transform={`translate(${pupilOffset.x}, ${pupilOffset.y})`}>
+              <circle
+                cx="14"
+                cy="17.5"
+                r="2.1"
+                fill="#22d3ee"
+                filter="url(#cyberGlowFilter)"
+              />
+              <circle
+                cx="13.4"
+                cy="16.8"
+                r="0.8"
+                fill="#ffffff"
+              />
+            </g>
+
+            {/* Right Optical Reticle Socket */}
+            <circle
+              cx="22"
+              cy="17.5"
+              r="3.2"
+              fill="rgba(6, 182, 212, 0.12)"
+              stroke="rgba(6, 182, 212, 0.35)"
+              strokeWidth="0.6"
+            />
+            {/* Right Eye Pupil with Cursor Coordinate Displacement */}
+            <g transform={`translate(${pupilOffset.x}, ${pupilOffset.y})`}>
+              <circle
+                cx="22"
+                cy="17.5"
+                r="2.1"
+                fill="#22d3ee"
+                filter="url(#cyberGlowFilter)"
+              />
+              <circle
+                cx="21.4"
+                cy="16.8"
+                r="0.8"
+                fill="#ffffff"
+              />
+            </g>
+          </g>
+        ) : (
+          /* Smiling State: Luminous Neon Curved Visor Smile (^ ^) */
+          <g style={{ animation: 'cyberSmileFlares 0.25s ease' }}>
+            {/* Left Neon Smile Arc */}
+            <path
+              d="M 11.2 19 C 11.8 14.5 16.2 14.5 16.8 19"
+              stroke="#22d3ee"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              filter="url(#cyberGlowFilter)"
+              fill="none"
+            />
+            <path
+              d="M 11.8 18.8 C 12.2 15.2 15.8 15.2 16.2 18.8"
+              stroke="#ffffff"
+              strokeWidth="0.9"
+              strokeLinecap="round"
+              fill="none"
+            />
+
+            {/* Right Neon Smile Arc */}
+            <path
+              d="M 19.2 19 C 19.8 14.5 24.2 14.5 24.8 19"
+              stroke="#22d3ee"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              filter="url(#cyberGlowFilter)"
+              fill="none"
+            />
+            <path
+              d="M 19.8 18.8 C 20.2 15.2 23.8 15.2 24.2 18.8"
+              stroke="#ffffff"
+              strokeWidth="0.9"
+              strokeLinecap="round"
+              fill="none"
+            />
+
+            {/* Cute Neon Lower Smile Arc on Visor */}
+            <path
+              d="M 15.5 22.8 Q 18 25.2 20.5 22.8"
+              stroke="#38bdf8"
+              strokeWidth="1.4"
+              strokeLinecap="round"
+              filter="url(#cyberGlowFilter)"
+              fill="none"
+            />
+          </g>
+        )}
+
+        {/* 6. Subtle Lower Chin Accent Line */}
+        <path
+          d="M 15 28.5 H 21"
+          stroke="rgba(255, 255, 255, 0.7)"
+          strokeWidth="0.8"
+          strokeLinecap="round"
+        />
       </svg>
 
       <style>{`
-        @keyframes aiIconAntennaPulse {
+        @keyframes cyberBeaconFlash {
           0%, 100% {
-            opacity: 0.4;
+            opacity: 0.5;
             transform: scale(0.9);
           }
           50% {
             opacity: 1;
             transform: scale(1.3);
-            filter: drop-shadow(0 0 3px #38bdf8);
+            filter: drop-shadow(0 0 4px #38bdf8);
+          }
+        }
+
+        @keyframes cyberSmileEnergyPulse {
+          0% {
+            transform: scale(1);
+          }
+          30% {
+            transform: scale(1.18);
+          }
+          60% {
+            transform: scale(0.95);
+          }
+          100% {
+            transform: scale(1);
+          }
+        }
+
+        @keyframes cyberShockwaveExpand {
+          0% {
+            transform: scale(0.2);
+            opacity: 0.9;
+          }
+          100% {
+            transform: scale(1.4);
+            opacity: 0;
+          }
+        }
+
+        @keyframes cyberSmileFlares {
+          0% {
+            opacity: 0.2;
+            transform: scaleY(0.4);
+          }
+          100% {
+            opacity: 1;
+            transform: scaleY(1);
           }
         }
       `}</style>

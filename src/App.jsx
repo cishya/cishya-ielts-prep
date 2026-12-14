@@ -7,9 +7,16 @@ import AnalyticsView from './components/AnalyticsView';
 import Part1View from './components/Part1View';
 import MasterStoryView from './components/MasterStoryView';
 import Part3View from './components/Part3View';
+import SpeakingPartsView from './components/SpeakingPartsView';
 import SpeakingStudio from './components/SpeakingStudio';
 import ShadowingLab from './components/ShadowingLab';
+import SpeakingView from './components/speaking/SpeakingView';
+import ArcadeView from './components/arcade/ArcadeView';
+import OtherHubView from './components/other/OtherHubView';
 import NotesView from './components/NotesView';
+import ReadingView from './components/reading/ReadingView';
+import ListeningView from './components/listening/ListeningView';
+import WritingView from './components/writing/WritingView';
 import AuthModal from './components/AuthModal';
 import ProfileModal from './components/ProfileModal';
 import InstallAndroidModal from './components/InstallAndroidModal';
@@ -25,8 +32,10 @@ import GrammarCoachModal from './components/GrammarCoachModal';
 import LandingPage from './components/LandingPage';
 import PlanSelectionModal from './components/PlanSelectionModal';
 import FeatureLockModal from './components/FeatureLockModal';
+import SplashScreen from './components/SplashScreen';
 import { LOCKED_FEATURE_DETAILS, FEATURE_AVAILABILITY } from './utils/planConfig';
 import BottomNav from './components/BottomNav';
+import { CishyaCompanionHost, CompanionWelcomeTour, focusLockManager } from './features/companion';
 import { useDiagnostics } from './hooks/useDiagnostics';
 import { useTranslation } from './context/LanguageContext';
 import { useStreak } from './hooks/useStreak';
@@ -99,6 +108,7 @@ export default function App() {
   const [connectedSpeechModalOpen, setConnectedSpeechModalOpen] = useState(false);
   const [onboardingOpen, setOnboardingOpen] = useState(false);
   const [grammarCoachOpen, setGrammarCoachOpen] = useState(false);
+  const [showSplash, setShowSplash] = useState(false);
   const [activePersona, setActivePersona] = useState(() => {
     try {
       const saved = localStorage.getItem('cishya_active_persona');
@@ -146,6 +156,7 @@ export default function App() {
   };
 
   const handleOpenAIPartner = () => {
+    setActiveTab('ai-partner');
     setAiPartnerModalOpen(true);
   };
 
@@ -296,22 +307,38 @@ export default function App() {
   // Tab Navigation with directional swap animations
   const PLATFORM_TABS = [
     'home',
+    'reading',
+    'listening',
+    'speaking',
+    'writing',
     'mock-exam',
     'analytics',
+    'parts',
     'part1',
     'master-stories',
     'part3',
     'speaking-studio',
     'shadowing',
-    'notes'
+    'notes',
+    'arcade',
+    'other',
+    'games',
+    'movies',
+    'podcasts',
+    'ai-partner'
   ];
 
   const [activeTab, setActiveTabState] = useState('home');
+  const [activeSpeakingPart, setActiveSpeakingPart] = useState('part1');
   const [tabDirection, setTabDirection] = useState('right'); // 'right' | 'left'
   const [tabTransitionKey, setTabTransitionKey] = useState(0);
 
   const setActiveTab = (nextTab) => {
     if (nextTab === activeTab) return;
+    if (nextTab === 'part1') setActiveSpeakingPart('part1');
+    else if (nextTab === 'master-stories') setActiveSpeakingPart('part2');
+    else if (nextTab === 'part3') setActiveSpeakingPart('part3');
+
     const currIdx = PLATFORM_TABS.indexOf(activeTab);
     const nextIdx = PLATFORM_TABS.indexOf(nextTab);
     const direction = (nextIdx !== -1 && currIdx !== -1 && nextIdx < currIdx) ? 'left' : 'right';
@@ -319,6 +346,25 @@ export default function App() {
     setActiveTabState(nextTab);
     setTabTransitionKey(k => k + 1);
   };
+
+  // Coordinate focus locks with companion for exam and practice drill isolation
+  useEffect(() => {
+    let release = null;
+    if (activeTab === 'mock-exam') {
+      release = focusLockManager.acquire('mock_exam', 'strictMock');
+    } else if (activeTab === 'speaking-studio') {
+      release = focusLockManager.acquire('speaking_studio', 'focusedPractice');
+    } else if (survivalModalOpen) {
+      release = focusLockManager.acquire('fluency_survival', 'focusedPractice');
+    } else if (connectedSpeechModalOpen) {
+      release = focusLockManager.acquire('connected_speech', 'focusedPractice');
+    } else if (grammarCoachOpen) {
+      release = focusLockManager.acquire('grammar_coach', 'focusedPractice');
+    }
+    return () => {
+      if (release) release();
+    };
+  }, [activeTab, survivalModalOpen, connectedSpeechModalOpen, grammarCoachOpen]);
 
   // Speaking Studio Prompt State (null by default so user starts at Random Topic selector)
   const [currentPrompt, setCurrentPrompt] = useState(null);
@@ -368,6 +414,11 @@ export default function App() {
     setUser(authenticatedUser);
     setAuthModalOpen(false);
 
+    // If logging in as guest, trigger video splash screen!
+    if (authenticatedUser?.isGuest) {
+      setShowSplash(true);
+    }
+
     // If user has saved progress in Cloud Firestore, retrieve and merge it
     if (authenticatedUser?.uid) {
       fetchEntitlements(authenticatedUser.uid);
@@ -404,6 +455,13 @@ export default function App() {
       // Fully onboarded — take directly to platform
       setViewMode('app');
       localStorage.setItem('cishya_view_mode', 'app');
+      // If first time logging into platform with created account, drop down the welcome screen!
+      const tourKey = `cishya_welcome_tour_completed_${authenticatedUser.uid}`;
+      if (localStorage.getItem(tourKey) !== 'true') {
+        setTimeout(() => {
+          window.dispatchEvent(new CustomEvent('cishya-restart-welcome-tour'));
+        }, 250);
+      }
     }
   };
 
@@ -485,6 +543,12 @@ export default function App() {
       setActiveTab('home');
     }
     setTimeout(() => regeneratePlan(), 100);
+    const tourKey = `cishya_welcome_tour_completed_${updatedUser?.uid || 'guest'}`;
+    if (localStorage.getItem(tourKey) !== 'true') {
+      setTimeout(() => {
+        window.dispatchEvent(new CustomEvent('cishya-restart-welcome-tour'));
+      }, 250);
+    }
     showToast('Your personalized daily plan is ready!');
   };
 
@@ -603,6 +667,17 @@ export default function App() {
 
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', margin: 0, padding: 0 }}>
+      {/* One-time Cinematic Video Splash Screen */}
+      <SplashScreen 
+        isOpen={showSplash} 
+        onComplete={() => {
+          setShowSplash(false);
+          // For guests, after the intro video completes, drop down the welcome screen!
+          setTimeout(() => {
+            window.dispatchEvent(new CustomEvent('cishya-restart-welcome-tour'));
+          }, 150);
+        }} 
+      />
       
       {/* Top Platform Navbar (Only rendered when inside the practice platform) */}
       {viewMode === 'app' && (
@@ -707,7 +782,7 @@ export default function App() {
       ) : (
         <>
           {/* Main View Router with Kinetic Left/Right Swapping Animation */}
-          <main style={{ flex: 1, overflowX: 'hidden' }}>
+          <main style={{ flex: 1, overflowX: 'clip' }}>
             <div
               key={`${activeTab}_${tabTransitionKey}`}
               className={tabDirection === 'left' ? 'layout-swap-from-left' : 'layout-swap-from-right'}
@@ -734,6 +809,30 @@ export default function App() {
                 totalCount={totalCount}
                 progressPct={progressPct}
                 onMarkTaskDone={markTaskDone}
+                onOpenFeatureLock={handleOpenFeatureLock}
+              />
+            )}
+
+            {activeTab === 'reading' && (
+              <ReadingView 
+                user={user}
+                onOpenPlans={handleOpenPlans}
+                onOpenFeatureLock={handleOpenFeatureLock}
+              />
+            )}
+
+            {activeTab === 'listening' && (
+              <ListeningView 
+                user={user}
+                onOpenPlans={handleOpenPlans}
+                onOpenFeatureLock={handleOpenFeatureLock}
+              />
+            )}
+
+            {activeTab === 'writing' && (
+              <WritingView 
+                user={user}
+                onOpenPlans={handleOpenPlans}
                 onOpenFeatureLock={handleOpenFeatureLock}
               />
             )}
@@ -770,75 +869,35 @@ export default function App() {
                   onOpenCertificate={() => handleOpenCertificate()}
                   onOpenPlans={handleOpenPlans}
                   onOpenFeatureLock={handleOpenFeatureLock}
+                  onNavigateSkill={(tab) => setActiveTab(tab)}
                 />
               </div>
             )}
 
-            {activeTab === 'part1' && (
-              <Part1View 
-                onSaveNote={handleSaveNote}
-                onLaunchSpeakingStudio={handleLaunchSpeakingStudio}
-                practiceStats={practiceStats}
-                onIncrementTopicPractice={handleIncrementTopicPractice}
-                user={user}
-                onOpenPlans={handleOpenPlans}
-                onOpenFeatureLock={handleOpenFeatureLock}
-              />
-            )}
-
-            {activeTab === 'master-stories' && (
-              <MasterStoryView 
-                onSaveNote={handleSaveNote}
-                onLaunchSpeakingStudio={handleLaunchSpeakingStudio}
-                practiceStats={practiceStats}
-                onIncrementTopicPractice={handleIncrementTopicPractice}
-                onOpenScratchpad={handleOpenScratchpad}
-                user={user}
-                entitlements={entitlements}
-                onRefreshEntitlements={() => fetchEntitlements(user?.uid)}
-                onOpenPlans={handleOpenPlans}
-                onOpenFeatureLock={handleOpenFeatureLock}
-              />
-            )}
-
-            {activeTab === 'part3' && (
-              <Part3View 
-                onSaveNote={handleSaveNote}
-                onLaunchSpeakingStudio={handleLaunchSpeakingStudio}
-                practiceStats={practiceStats}
-                onIncrementTopicPractice={handleIncrementTopicPractice}
-                user={user}
-                onOpenPlans={handleOpenPlans}
-                onOpenFeatureLock={handleOpenFeatureLock}
-              />
-            )}
-
-            {activeTab === 'speaking-studio' && (
-              <SpeakingStudio 
-                currentPrompt={currentPrompt}
+            {['speaking', 'parts', 'part1', 'master-stories', 'part3', 'speaking-studio', 'shadowing'].includes(activeTab) && (
+              <SpeakingView 
+                initialSubTab={activeTab === 'speaking-studio' ? 'studio' : activeTab === 'shadowing' ? 'shadow' : 'parts'}
+                activeSpeakingPart={activeSpeakingPart}
+                onSelectPart={(p) => {
+                  setActiveSpeakingPart(p);
+                }}
                 onSaveNote={handleSaveNote}
                 onSessionComplete={handleSessionComplete}
                 user={user}
-                onOpenVocabTransformer={handleOpenVocabTransformer}
+                practiceStats={practiceStats}
+                onIncrementTopicPractice={handleIncrementTopicPractice}
                 onOpenScratchpad={handleOpenScratchpad}
+                onOpenVocabTransformer={handleOpenVocabTransformer}
                 onOpenSurvival={() => handleOpenSurvival()}
                 onOpenConnectedSpeech={() => handleOpenConnectedSpeech()}
                 onOpenPersona={() => handleOpenPersona()}
                 activePersona={activePersona}
-                onOpenPlans={handleOpenPlans}
-                onOpenFeatureLock={handleOpenFeatureLock}
                 entitlements={entitlements}
                 onRefreshEntitlements={() => fetchEntitlements(user?.uid)}
-              />
-            )}
-
-            {activeTab === 'shadowing' && (
-              <ShadowingLab 
-                onSaveNote={handleSaveNote}
-                onIncrementShadowing={() => handleIncrementTopicPractice('shadowing')}
-                user={user}
                 onOpenPlans={handleOpenPlans}
                 onOpenFeatureLock={handleOpenFeatureLock}
+                currentPrompt={currentPrompt}
+                onLaunchSpeakingStudio={handleLaunchSpeakingStudio}
               />
             )}
 
@@ -849,6 +908,17 @@ export default function App() {
                 onDeleteNote={handleDeleteNote}
                 onOpenSurvival={handleOpenSurvival}
               />
+            )}
+
+            {(activeTab === 'other' || activeTab === 'arcade' || activeTab === 'games' || activeTab === 'movies' || activeTab === 'podcasts') && (
+              <OtherHubView 
+                initialCategory={activeTab === 'arcade' || activeTab === 'games' ? 'games' : activeTab === 'movies' ? 'movies' : activeTab === 'podcasts' ? 'podcasts' : null}
+                onNavigateTab={setActiveTab}
+              />
+            )}
+
+            {activeTab === 'ai-partner' && (
+              <ArcadeView />
             )}
             </div>
           </main>
@@ -940,7 +1010,12 @@ export default function App() {
       {/* IELTS AI Practice Partner Modal (Up to 30 mins Live Dialogue) */}
       <AIPracticePartnerModal
         isOpen={aiPartnerModalOpen}
-        onClose={() => setAiPartnerModalOpen(false)}
+        onClose={() => {
+          setAiPartnerModalOpen(false);
+          if (activeTab === 'ai-partner') {
+            setActiveTab('home');
+          }
+        }}
         onSaveNote={handleSaveNote}
         user={user}
         onSessionComplete={handleSessionComplete}
@@ -1019,6 +1094,20 @@ export default function App() {
         onShowToast={showToast}
         diagnostics={diagnostics}
       />
+
+      {/* Companion First Welcome Introduction & Navigation Tour */}
+      {viewMode === 'app' && (
+        <CompanionWelcomeTour 
+          onNavigateTab={(tab) => setActiveTab(tab)} 
+          user={user}
+          isSplashActive={showSplash}
+        />
+      )}
+
+      {/* Cishya Companion Mascot & Assistant */}
+      {viewMode === 'app' && (
+        <CishyaCompanionHost onNavigateTab={(tab) => setActiveTab(tab)} />
+      )}
 
       {/* Native Mobile Bottom Navigation Bar (Telegram / Android Style) */}
       {viewMode === 'app' && (

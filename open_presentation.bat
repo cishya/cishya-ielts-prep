@@ -1,0 +1,3 @@
+@echo off
+echo Opening Cishya IELTS Prep Master Investor Presentation...
+start "" "%~dp0Cishya_IELTS_Prep_Investor_Master_Deck.pptx"

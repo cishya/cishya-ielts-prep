@@ -1,0 +1,117 @@
+{
+  "id": "reading_academic_seed_01",
+  "skill": "reading",
+  "testProfile": "academic",
+  "scope": "drill",
+  "revision": "1.0.0",
+  "status": "published",
+  "title": "The Architecture of Ancient Cities",
+  "timingPolicy": {
+    "mode": "practice",
+    "durationMinutes": 20
+  },
+  "provenance": {
+    "author": "Cishya Academic Assessment Team",
+    "permittedUse": "Proprietary Educational Practice",
+    "reviewer": "Senior Examiner Lead",
+    "reviewedAt": "2026-10-13T00:00:00Z",
+    "notes": "Original text crafted for Academic IELTS reading benchmarks."
+  },
+  "supportedQuestionTypes": [
+    "single_choice",
+    "true_false_not_given",
+    "sentence_completion"
+  ],
+  "sections": [
+    {
+      "id": "sec_1",
+      "title": "Urban Engineering in the Fertile Crescent",
+      "passage": "Archaeological excavations in Mesopotamia have revealed that early urban planners possessed an extraordinary command of hydrology and brick masonry. Unlike modern cities that expand outward along transportation corridors, ancient settlements such as Uruk and Ur were shaped primarily by the necessity of water distribution. Canals served not merely as conduits for irrigation but as the central arteries of municipal commerce.\n\nFurthermore, defensive architecture dictated wall thickness and gate placement. Sun-baked mud bricks, while vulnerable to seasonal flooding, were reinforced with woven reed mats, creating composite walls capable of withstanding siege warfare. However, the eventual salinization of surrounding agricultural land led to gradual economic decline, rather than sudden military destruction.",
+      "questions": [
+        {
+          "id": "R_A01_Q1",
+          "skill": "reading",
+          "type": "single_choice",
+          "instructions": "Choose the correct letter, A, B, C, or D.",
+          "sectionIndex": 0,
+          "order": 1,
+          "prompt": "What was the primary determinant of ancient Mesopotamian city layouts?",
+          "options": [
+            "A) Military fortifications and outward road networks",
+            "B) The critical necessity of water distribution and canal networks",
+            "C) The availability of kiln-fired stone materials",
+            "D) Centralized religious temple plazas"
+          ],
+          "markSlots": 1,
+          "skillTags": [
+            "main_idea",
+            "detail_finding"
+          ],
+          "privateGradingData": {
+            "acceptedAnswers": [
+              "B"
+            ],
+            "evidenceSpan": {
+              "quote": "ancient settlements such as Uruk and Ur were shaped primarily by the necessity of water distribution."
+            },
+            "explanation": "Paragraph 1 explicitly states that settlements were shaped primarily by the necessity of water distribution."
+          }
+        },
+        {
+          "id": "R_A01_Q2",
+          "skill": "reading",
+          "type": "true_false_not_given",
+          "instructions": "Do the following statements agree with the information given in the text? Choose TRUE, FALSE, or NOT GIVEN.",
+          "sectionIndex": 0,
+          "order": 2,
+          "prompt": "Woven reed mats were utilized to strengthen mud-brick defensive walls.",
+          "options": [
+            "TRUE",
+            "FALSE",
+            "NOT GIVEN"
+          ],
+          "markSlots": 1,
+          "skillTags": [
+            "identifying_information"
+          ],
+          "privateGradingData": {
+            "acceptedAnswers": [
+              "TRUE"
+            ],
+            "evidenceSpan": {
+              "quote": "Sun-baked mud bricks, while vulnerable to seasonal flooding, were reinforced with woven reed mats"
+            },
+            "explanation": "The passage explicitly notes bricks were reinforced with woven reed mats."
+          }
+        },
+        {
+          "id": "R_A01_Q3",
+          "skill": "reading",
+          "type": "true_false_not_given",
+          "instructions": "Do the following statements agree with the information given in the text? Choose TRUE, FALSE, or NOT GIVEN.",
+          "sectionIndex": 0,
+          "order": 3,
+          "prompt": "The Mesopotamian civilization collapsed primarily as a result of catastrophic foreign invasion.",
+          "options": [
+            "TRUE",
+            "FALSE",
+            "NOT GIVEN"
+          ],
+          "markSlots": 1,
+          "skillTags": [
+            "identifying_information"
+          ],
+          "privateGradingData": {
+            "acceptedAnswers": [
+              "FALSE"
+            ],
+            "evidenceSpan": {
+              "quote": "the eventual salinization of surrounding agricultural land led to gradual economic decline, rather than sudden military destruction."
+            },
+            "explanation": "The passage explicitly refutes military destruction, citing agricultural salinization and economic decline instead."
+          }
+        }
+      ]
+    }
+  ]
+}

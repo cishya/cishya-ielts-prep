@@ -25,12 +25,14 @@ const ALL_VISEMES = [
 
 // Asset contract is documented in ASSET_SPEC.md. No synthetic human geometry.
 export class ExaminerAvatar {
-  constructor(host, { persona, onStatus = () => {}, reducedMotion = false } = {}) {
+  constructor(host, { persona, onStatus = () => {}, reducedMotion = false, enableAnxietySimulator = true, onAnxietyCue = null } = {}) {
     this.host = host;
     this.persona = persona;
-    this.presence = new PresenceMotion(persona);
+    this.presence = new PresenceMotion(persona, Math.random, { enableAnxietySimulator });
     this.onStatus = onStatus;
     this.reducedMotion = reducedMotion;
+    this.onAnxietyCue = onAnxietyCue;
+    this.lastAnxietyCue = { type: 'receptive', label: 'Attentively listening...', icon: '👂' };
     this.state = 'idle';
     this.meshes = [];
     this.cues = [];
@@ -324,7 +326,16 @@ export class ExaminerAvatar {
 
   setPersona(persona) {
     this.persona = persona;
-    this.presence = new PresenceMotion(persona);
+    const wasAnxiety = this.presence?.anxietySimulatorEnabled;
+    this.presence = new PresenceMotion(persona, Math.random, { enableAnxietySimulator: wasAnxiety });
+  }
+
+  setAnxietySimulator(enabled) {
+    this.presence?.setAnxietySimulator(enabled);
+  }
+
+  getAnxietyCue() {
+    return this.lastAnxietyCue || { type: 'receptive', label: 'Attentively listening...', icon: '👂' };
   }
 
   // Pass exact playback audio, not wall-clock time. Viseme data must correspond to this audio.
@@ -370,6 +381,13 @@ export class ExaminerAvatar {
     const f = this.presence.step(dt, this.state, this.reducedMotion);
     this.mixer?.update(dt);
 
+    if (f.anxietyCue) {
+      this.lastAnxietyCue = f.anxietyCue;
+      if (this.onAnxietyCue) {
+        this.onAnxietyCue(f.anxietyCue);
+      }
+    }
+
     if (this.appearanceMode === 'enhanced') {
       const rest = appearanceConfig.restingEyelids;
       f.eyeBlinkLeft = rest + (1 - rest) * f.eyeBlinkLeft;
@@ -379,6 +397,9 @@ export class ExaminerAvatar {
     // Eyes and gentle facial baseline
     for (const k of ['eyeBlinkLeft', 'eyeBlinkRight', 'mouthSmileLeft', 'mouthSmileRight']) {
       this.applyMorph(k, f[k], dt);
+    }
+    if (f.browInnerUp !== undefined) {
+      this.applyMorph('browInnerUp', f.browInnerUp, dt);
     }
 
     // Attentive eye tracking with micro-saccades

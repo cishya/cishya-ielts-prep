@@ -1,0 +1,54 @@
+<!doctype html>
+<html>
+<body style="background:#888;margin:0;padding:20px;">
+<canvas id="c" width="512" height="512" style="background:#eee;"></canvas>
+<script>
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d');
+  const cx = 256, cy = 256, rx = 200, ry = 240;
+
+  // 1. Black oval pupil
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+  ctx.fillStyle = '#0a0a12';
+  ctx.fill();
+
+  // 2. Soft violet/magenta glow at upper rim
+  const rimGrad = ctx.createLinearGradient(cx, cy - ry, cx, cy);
+  rimGrad.addColorStop(0, 'rgba(192, 132, 252, 0.70)');
+  rimGrad.addColorStop(0.4, 'rgba(236, 72, 153, 0.35)');
+  rimGrad.addColorStop(0.75, 'rgba(10, 10, 18, 0)');
+  ctx.fillStyle = rimGrad;
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, rx, ry, 0, Math.PI, Math.PI * 2);
+  ctx.fill();
+
+  // 3. Plump, Brilliant White 4-Pointed Anime Diamond Star
+  ctx.save();
+  ctx.translate(cx, cy - 8);
+  ctx.fillStyle = '#ffffff';
+
+  const H = 165; // Height of star
+  const W = 150; // Width of star
+  // Control point for plump star waist (not pinched to zero!):
+  const cpX = W * 0.38;
+  const cpY = H * 0.38;
+
+  ctx.beginPath();
+  ctx.moveTo(0, -H);
+  ctx.quadraticCurveTo(cpX, -cpY, W, 0);   // Top to Right
+  ctx.quadraticCurveTo(cpX, cpY, 0, H);    // Right to Bottom
+  ctx.quadraticCurveTo(-cpX, cpY, -W, 0);  // Bottom to Left
+  ctx.quadraticCurveTo(-cpX, -cpY, 0, -H); // Left to Top
+  ctx.closePath();
+  ctx.fill();
+
+  // 4. Secondary round twinkle dot at lower left
+  ctx.beginPath();
+  ctx.arc(-82, 115, 22, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.restore();
+</script>
+</body>
+</html>

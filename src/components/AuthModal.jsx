@@ -644,7 +644,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
                 className="glass-button glass-button-primary"
                 style={{ width: '100%', padding: '0.95rem', fontSize: '0.95rem', marginTop: '0.5rem' }}
               >
-                <span>Save Profile & Enter App</span>
+                <span>{language === 'uz' ? "Profilni saqlash va platformaga kirish" : "Save Profile & Log into Platform"}</span>
                 <ArrowRight size={16} />
               </button>
             </form>

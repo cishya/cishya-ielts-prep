@@ -1,0 +1,3 @@
+@echo off
+echo Opening Cishya IELTS Prep Web Deck Companion...
+start "" "%~dp0investor_presentation.html"

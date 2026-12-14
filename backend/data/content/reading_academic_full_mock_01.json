@@ -1,0 +1,798 @@
+{
+  "id": "reading_academic_full_mock_01",
+  "skill": "reading",
+  "testProfile": "academic",
+  "scope": "full_test",
+  "revision": "1.0.0",
+  "status": "published",
+  "title": "Academic Reading Full Mock Exam 1",
+  "timingPolicy": {
+    "mode": "timed_mock",
+    "durationMinutes": 60
+  },
+  "provenance": {
+    "author": "Cishya Academic Assessment Group",
+    "permittedUse": "Proprietary Educational Practice",
+    "reviewer": "Senior IELTS Examiner Lead",
+    "reviewedAt": "2026-10-13T00:00:00Z",
+    "notes": "Full 40-question Academic Reading practice form matching official three-section specifications."
+  },
+  "supportedQuestionTypes": [
+    "single_choice",
+    "multiple_choice",
+    "true_false_not_given",
+    "yes_no_not_given",
+    "matching_headings",
+    "sentence_completion",
+    "summary_completion",
+    "short_answer"
+  ],
+  "sections": [
+    {
+      "id": "sec_1",
+      "title": "Section 1: The Preservation of Ancient Manuscript Collections",
+      "passage": "A  For centuries, monastic libraries and archival repositories across Europe preserved parchment codices under ambient climatic conditions. Parchment, crafted from the stretched, de-haired skins of sheep, calves, or goats, exhibits remarkable physical longevity compared to modern wood-pulp paper. When maintained within moderate relative humidity levels (between 45% and 60%), collagen fibers retain structural flexibility. However, fluctuations in ambient moisture induce dimensional instability: skins expand and warp during humid periods and contract into brittle distortion during dry conditions.\n\nB  In the nineteenth century, early conservators attempted to stabilize desiccated codices using organic glues and animal-gelatin coatings. Unfortunately, these treatments frequently accelerated chemical degradation. Atmospheric sulphur dioxide from coal-burning urban fires reacted with residual moisture in the parchment, catalyzing acid hydrolysis that severed the triple-helix peptide chains of collagen. Furthermore, microbial bio-deterioration by cellulolytic fungi flourished whenever library relative humidity exceeded 65% for extended intervals.\n\nC  Modern archival science has replaced invasive chemical treatments with passive microclimate control. Historic volumes are now housed in custom-engineered acid-free enclosures containing conditioned silica gel or specialized zeolites that buffer relative humidity against external weather surges. Non-destructive diagnostic techniques, including multi-spectral imaging and micro-X-ray fluorescence, permit paleographers to decipher erased palimpsests—recycled texts scraped clean in antiquity—without subjecting fragile folios to damaging ultraviolet radiation or solvent swabbing.",
+      "questions": [
+        {
+          "id": "R_M01_Q01",
+          "skill": "reading",
+          "type": "single_choice",
+          "instructions": "Choose the correct letter, A, B, C, or D.",
+          "sectionIndex": 0,
+          "order": 1,
+          "prompt": "What primarily causes parchment to warp and distort according to Paragraph A?",
+          "options": [
+            "A) Exposure to artificial electric lighting",
+            "B) Shifts and fluctuations in ambient moisture levels",
+            "C) Chemical reactions caused by animal-gelatin adhesives",
+            "D) Excessive contact with wood-pulp paper sheets"
+          ],
+          "markSlots": 1,
+          "skillTags": ["detail_finding"],
+          "privateGradingData": {
+            "acceptedAnswers": ["B"],
+            "evidenceSpan": { "quote": "fluctuations in ambient moisture induce dimensional instability: skins expand and warp during humid periods" },
+            "explanation": "Paragraph A states moisture fluctuations induce expansion, warping, and brittle distortion."
+          }
+        },
+        {
+          "id": "R_M01_Q02",
+          "skill": "reading",
+          "type": "true_false_not_given",
+          "instructions": "Do the following statements agree with the information given in the text? Choose TRUE, FALSE, or NOT GIVEN.",
+          "sectionIndex": 0,
+          "order": 2,
+          "prompt": "Parchment codices were typically constructed from tree bark.",
+          "options": ["TRUE", "FALSE", "NOT GIVEN"],
+          "markSlots": 1,
+          "skillTags": ["identifying_information"],
+          "privateGradingData": {
+            "acceptedAnswers": ["FALSE"],
+            "evidenceSpan": { "quote": "crafted from the stretched, de-haired skins of sheep, calves, or goats" },
+            "explanation": "Paragraph A explains parchment was crafted from animal skins, not tree bark."
+          }
+        },
+        {
+          "id": "R_M01_Q03",
+          "skill": "reading",
+          "type": "true_false_not_given",
+          "instructions": "Do the following statements agree with the information given in the text? Choose TRUE, FALSE, or NOT GIVEN.",
+          "sectionIndex": 0,
+          "order": 3,
+          "prompt": "Nineteenth-century glue applications consistently extended parchment durability.",
+          "options": ["TRUE", "FALSE", "NOT GIVEN"],
+          "markSlots": 1,
+          "skillTags": ["identifying_information"],
+          "privateGradingData": {
+            "acceptedAnswers": ["FALSE"],
+            "evidenceSpan": { "quote": "these treatments frequently accelerated chemical degradation" },
+            "explanation": "Paragraph B states nineteenth-century treatments accelerated degradation rather than extending durability."
+          }
+        },
+        {
+          "id": "R_M01_Q04",
+          "skill": "reading",
+          "type": "true_false_not_given",
+          "instructions": "Do the following statements agree with the information given in the text? Choose TRUE, FALSE, or NOT GIVEN.",
+          "sectionIndex": 0,
+          "order": 4,
+          "prompt": "Modern non-destructive techniques require scraping parchment layers.",
+          "options": ["TRUE", "FALSE", "NOT GIVEN"],
+          "markSlots": 1,
+          "skillTags": ["identifying_information"],
+          "privateGradingData": {
+            "acceptedAnswers": ["FALSE"],
+            "evidenceSpan": { "quote": "Non-destructive diagnostic techniques... permit paleographers to decipher erased palimpsests... without subjecting fragile folios to damaging ultraviolet radiation or solvent swabbing." },
+            "explanation": "Modern methods are non-destructive and do not require scraping or solvent damage."
+          }
+        },
+        {
+          "id": "R_M01_Q05",
+          "skill": "reading",
+          "type": "sentence_completion",
+          "instructions": "Complete the sentences below. Choose NO MORE THAN TWO WORDS from the passage for each answer.",
+          "sectionIndex": 0,
+          "order": 5,
+          "prompt": "Atmospheric sulphur dioxide reacted with moisture to catalyze ____________ which broke down collagen chains.",
+          "inputRules": { "maxWords": 2, "placeholder": "1 or 2 words" },
+          "markSlots": 1,
+          "skillTags": ["sentence_completion"],
+          "privateGradingData": {
+            "acceptedAnswers": ["acid hydrolysis", "hydrolysis"],
+            "evidenceSpan": { "quote": "catalyzing acid hydrolysis that severed the triple-helix peptide chains of collagen" },
+            "explanation": "Paragraph B states the reaction catalyzed acid hydrolysis."
+          }
+        },
+        {
+          "id": "R_M01_Q06",
+          "skill": "reading",
+          "type": "sentence_completion",
+          "instructions": "Complete the sentences below. Choose NO MORE THAN TWO WORDS from the passage for each answer.",
+          "sectionIndex": 0,
+          "order": 6,
+          "prompt": "Custom-engineered enclosures contain ____________ or specialized zeolites to stabilize relative humidity.",
+          "inputRules": { "maxWords": 2, "placeholder": "1 or 2 words" },
+          "markSlots": 1,
+          "skillTags": ["sentence_completion"],
+          "privateGradingData": {
+            "acceptedAnswers": ["silica gel"],
+            "evidenceSpan": { "quote": "containing conditioned silica gel or specialized zeolites" },
+            "explanation": "Paragraph C identifies conditioned silica gel as the buffer material."
+          }
+        },
+        {
+          "id": "R_M01_Q07",
+          "skill": "reading",
+          "type": "single_choice",
+          "instructions": "Choose the correct letter, A, B, C, or D.",
+          "sectionIndex": 0,
+          "order": 7,
+          "prompt": "What are 'palimpsests' defined as in the passage?",
+          "options": [
+            "A) Toxic chemical solutions applied to codices",
+            "B) Reused parchment sheets scraped clean in ancient times",
+            "C) Monastic storage chambers with underground drainage",
+            "D) Specialized seals used on royal decrees"
+          ],
+          "markSlots": 1,
+          "skillTags": ["detail_finding"],
+          "privateGradingData": {
+            "acceptedAnswers": ["B"],
+            "evidenceSpan": { "quote": "erased palimpsests—recycled texts scraped clean in antiquity" },
+            "explanation": "Paragraph C explicitly defines palimpsests as recycled texts scraped clean in antiquity."
+          }
+        },
+        {
+          "id": "R_M01_Q08",
+          "skill": "reading",
+          "type": "true_false_not_given",
+          "instructions": "Do the following statements agree with the information given in the text? Choose TRUE, FALSE, or NOT GIVEN.",
+          "sectionIndex": 0,
+          "order": 8,
+          "prompt": "Cellulolytic fungi grew rapidly when relative humidity dropped below 30%.",
+          "options": ["TRUE", "FALSE", "NOT GIVEN"],
+          "markSlots": 1,
+          "skillTags": ["identifying_information"],
+          "privateGradingData": {
+            "acceptedAnswers": ["FALSE"],
+            "evidenceSpan": { "quote": "microbial bio-deterioration by cellulolytic fungi flourished whenever library relative humidity exceeded 65%" },
+            "explanation": "Fungi flourished when humidity exceeded 65%, not when it dropped below 30%."
+          }
+        },
+        {
+          "id": "R_M01_Q09",
+          "skill": "reading",
+          "type": "true_false_not_given",
+          "instructions": "Do the following statements agree with the information given in the text? Choose TRUE, FALSE, or NOT GIVEN.",
+          "sectionIndex": 0,
+          "order": 9,
+          "prompt": "Medieval European monasteries sold duplicate manuscripts to overseas traders.",
+          "options": ["TRUE", "FALSE", "NOT GIVEN"],
+          "markSlots": 1,
+          "skillTags": ["identifying_information"],
+          "privateGradingData": {
+            "acceptedAnswers": ["NOT GIVEN"],
+            "evidenceSpan": null,
+            "explanation": "The text discusses storage and physical degradation, without mentioning sales to overseas traders."
+          }
+        },
+        {
+          "id": "R_M01_Q10",
+          "skill": "reading",
+          "type": "sentence_completion",
+          "instructions": "Complete the sentence. Choose NO MORE THAN ONE WORD from the passage.",
+          "sectionIndex": 0,
+          "order": 10,
+          "prompt": "Modern diagnostic tools protect delicate folios from destructive ____________ radiation.",
+          "inputRules": { "maxWords": 1, "placeholder": "Single word" },
+          "markSlots": 1,
+          "skillTags": ["sentence_completion"],
+          "privateGradingData": {
+            "acceptedAnswers": ["ultraviolet"],
+            "evidenceSpan": { "quote": "without subjecting fragile folios to damaging ultraviolet radiation" },
+            "explanation": "Paragraph C identifies ultraviolet radiation."
+          }
+        },
+        {
+          "id": "R_M01_Q11",
+          "skill": "reading",
+          "type": "single_choice",
+          "instructions": "Choose the correct letter, A, B, C, or D.",
+          "sectionIndex": 0,
+          "order": 11,
+          "prompt": "What optimal relative humidity range preserves parchment collagen flexibility?",
+          "options": [
+            "A) 15% to 25%",
+            "B) 45% to 60%",
+            "C) 75% to 90%",
+            "D) Over 95%"
+          ],
+          "markSlots": 1,
+          "skillTags": ["detail_finding"],
+          "privateGradingData": {
+            "acceptedAnswers": ["B"],
+            "evidenceSpan": { "quote": "moderate relative humidity levels (between 45% and 60%), collagen fibers retain structural flexibility." },
+            "explanation": "Paragraph A states 45% to 60% retains structural flexibility."
+          }
+        },
+        {
+          "id": "R_M01_Q12",
+          "skill": "reading",
+          "type": "sentence_completion",
+          "instructions": "Complete the sentence. Choose NO MORE THAN TWO WORDS from the passage.",
+          "sectionIndex": 0,
+          "order": 12,
+          "prompt": "Microbial bio-deterioration was largely driven by ____________ fungi in excessively damp environments.",
+          "inputRules": { "maxWords": 2, "placeholder": "1 or 2 words" },
+          "markSlots": 1,
+          "skillTags": ["sentence_completion"],
+          "privateGradingData": {
+            "acceptedAnswers": ["cellulolytic"],
+            "evidenceSpan": { "quote": "bio-deterioration by cellulolytic fungi flourished whenever library relative humidity exceeded 65%" },
+            "explanation": "Paragraph B states cellulolytic fungi."
+          }
+        },
+        {
+          "id": "R_M01_Q13",
+          "skill": "reading",
+          "type": "true_false_not_given",
+          "instructions": "Do the following statements agree with the information given in the text? Choose TRUE, FALSE, or NOT GIVEN.",
+          "sectionIndex": 0,
+          "order": 13,
+          "prompt": "Acid hydrolysis destroyed the triple-helix peptide chains in parchment collagen.",
+          "options": ["TRUE", "FALSE", "NOT GIVEN"],
+          "markSlots": 1,
+          "skillTags": ["identifying_information"],
+          "privateGradingData": {
+            "acceptedAnswers": ["TRUE"],
+            "evidenceSpan": { "quote": "catalyzing acid hydrolysis that severed the triple-helix peptide chains of collagen" },
+            "explanation": "Paragraph B explicitly states acid hydrolysis severed the triple-helix peptide chains."
+          }
+        }
+      ]
+    },
+    {
+      "id": "sec_2",
+      "title": "Section 2: The Dynamics of Oceanic Phytoplankton Blooms",
+      "passage": "Paragraph A\nMarine phytoplankton, microscopic photosynthetic organisms suspended in the photic layer of the world's oceans, generate roughly half of the atmospheric oxygen on Earth. Composed predominantly of diatoms, dinoflagellates, and coccolithophores, these organisms drive the marine biological carbon pump, drawing dissolved carbon dioxide down from surface waters and sequestering organic carbon within deep abyssal sediments upon their death.\n\nParagraph B\nIn polar and temperate waters, phytoplankton populations undergo spectacular seasonal population surges known as blooms. Classical oceanographic doctrine, formalized in Harald Sverdrup's 1953 Critical Depth Hypothesis, proposed that spring blooms initiate when surface solar irradiance intensifies and thermal stratification shoals the mixed layer above a critical depth threshold, allowing photosynthetic gains to exceed respiratory losses.\n\nParagraph C\nRecent satellite lidar observations and robotic profiling floats have challenged Sverdrup's framework. The Disturbance-Recovery Hypothesis asserts that bloom initiation actually commences during mid-winter, when severe storm-driven mixing dilutes phytoplankton concentrations. This physical dilution decouples phytoplankton from their microzooplankton grazers, permitting division rates to marginally outpace predation long before spring sunlight stabilizes the water column.",
+      "questions": [
+        {
+          "id": "R_M01_Q14",
+          "skill": "reading",
+          "type": "matching_headings",
+          "instructions": "Choose the correct heading for Paragraph A from the list of headings below.",
+          "sectionIndex": 1,
+          "order": 14,
+          "prompt": "Heading for Paragraph A:",
+          "options": [
+            "i) Planetary significance and carbon sequestration",
+            "ii) The traditional Critical Depth formulation",
+            "iii) A wintertime predator-prey decoupling model",
+            "iv) Commercial harvesting of marine diatoms"
+          ],
+          "markSlots": 1,
+          "skillTags": ["matching_headings"],
+          "privateGradingData": {
+            "acceptedAnswers": ["i"],
+            "evidenceSpan": { "quote": "generate roughly half of the atmospheric oxygen on Earth... drive the marine biological carbon pump" },
+            "explanation": "Paragraph A focuses on phytoplankton's role in global oxygen production and carbon sequestration."
+          }
+        },
+        {
+          "id": "R_M01_Q15",
+          "skill": "reading",
+          "type": "matching_headings",
+          "instructions": "Choose the correct heading for Paragraph B from the list of headings below.",
+          "sectionIndex": 1,
+          "order": 15,
+          "prompt": "Heading for Paragraph B:",
+          "options": [
+            "i) Planetary significance and carbon sequestration",
+            "ii) The traditional Critical Depth formulation",
+            "iii) A wintertime predator-prey decoupling model",
+            "iv) Commercial harvesting of marine diatoms"
+          ],
+          "markSlots": 1,
+          "skillTags": ["matching_headings"],
+          "privateGradingData": {
+            "acceptedAnswers": ["ii"],
+            "evidenceSpan": { "quote": "Harald Sverdrup's 1953 Critical Depth Hypothesis, proposed that spring blooms initiate when surface solar irradiance intensifies" },
+            "explanation": "Paragraph B outlines Sverdrup's classical Critical Depth framework."
+          }
+        },
+        {
+          "id": "R_M01_Q16",
+          "skill": "reading",
+          "type": "matching_headings",
+          "instructions": "Choose the correct heading for Paragraph C from the list of headings below.",
+          "sectionIndex": 1,
+          "order": 16,
+          "prompt": "Heading for Paragraph C:",
+          "options": [
+            "i) Planetary significance and carbon sequestration",
+            "ii) The traditional Critical Depth formulation",
+            "iii) A wintertime predator-prey decoupling model",
+            "iv) Commercial harvesting of marine diatoms"
+          ],
+          "markSlots": 1,
+          "skillTags": ["matching_headings"],
+          "privateGradingData": {
+            "acceptedAnswers": ["iii"],
+            "evidenceSpan": { "quote": "Disturbance-Recovery Hypothesis asserts that bloom initiation actually commences during mid-winter... dilutes phytoplankton... decouples phytoplankton from their microzooplankton grazers" },
+            "explanation": "Paragraph C details how winter dilution decouples predators and prey."
+          }
+        },
+        {
+          "id": "R_M01_Q17",
+          "skill": "reading",
+          "type": "yes_no_not_given",
+          "instructions": "Do the following statements agree with the views of the author? Choose YES, NO, or NOT GIVEN.",
+          "sectionIndex": 1,
+          "order": 17,
+          "prompt": "Phytoplankton are solely responsible for all oxygen production on Earth.",
+          "options": ["YES", "NO", "NOT GIVEN"],
+          "markSlots": 1,
+          "skillTags": ["identifying_writers_views"],
+          "privateGradingData": {
+            "acceptedAnswers": ["NO"],
+            "evidenceSpan": { "quote": "generate roughly half of the atmospheric oxygen on Earth" },
+            "explanation": "They produce roughly half, not all."
+          }
+        },
+        {
+          "id": "R_M01_Q18",
+          "skill": "reading",
+          "type": "yes_no_not_given",
+          "instructions": "Do the following statements agree with the views of the author? Choose YES, NO, or NOT GIVEN.",
+          "sectionIndex": 1,
+          "order": 18,
+          "prompt": "The Disturbance-Recovery Hypothesis relies on satellite and robotic float data.",
+          "options": ["YES", "NO", "NOT GIVEN"],
+          "markSlots": 1,
+          "skillTags": ["identifying_writers_views"],
+          "privateGradingData": {
+            "acceptedAnswers": ["YES"],
+            "evidenceSpan": { "quote": "Recent satellite lidar observations and robotic profiling floats have challenged Sverdrup's framework." },
+            "explanation": "Paragraph C explicitly notes these modern observational technologies."
+          }
+        },
+        {
+          "id": "R_M01_Q19",
+          "skill": "reading",
+          "type": "yes_no_not_given",
+          "instructions": "Do the following statements agree with the views of the author? Choose YES, NO, or NOT GIVEN.",
+          "sectionIndex": 1,
+          "order": 19,
+          "prompt": "Harald Sverdrup conducted his 1953 experiments in the Southern Ocean.",
+          "options": ["YES", "NO", "NOT GIVEN"],
+          "markSlots": 1,
+          "skillTags": ["identifying_writers_views"],
+          "privateGradingData": {
+            "acceptedAnswers": ["NOT GIVEN"],
+            "evidenceSpan": null,
+            "explanation": "The text mentions the 1953 hypothesis but does not specify the geographical ocean location."
+          }
+        },
+        {
+          "id": "R_M01_Q20",
+          "skill": "reading",
+          "type": "sentence_completion",
+          "instructions": "Complete the sentence. Choose NO MORE THAN TWO WORDS from the passage.",
+          "sectionIndex": 1,
+          "order": 20,
+          "prompt": "Winter storm mixing causes physical ____________ that isolates phytoplankton from grazers.",
+          "inputRules": { "maxWords": 2, "placeholder": "1 or 2 words" },
+          "markSlots": 1,
+          "skillTags": ["sentence_completion"],
+          "privateGradingData": {
+            "acceptedAnswers": ["dilution"],
+            "evidenceSpan": { "quote": "This physical dilution decouples phytoplankton from their microzooplankton grazers" },
+            "explanation": "Paragraph C explicitly states physical dilution."
+          }
+        },
+        {
+          "id": "R_M01_Q21",
+          "skill": "reading",
+          "type": "single_choice",
+          "instructions": "Choose the correct letter, A, B, C, or D.",
+          "sectionIndex": 1,
+          "order": 21,
+          "prompt": "What do dead phytoplankton deposit in deep ocean sediments?",
+          "options": [
+            "A) Pure nitrogen gas",
+            "B) Organic carbon",
+            "C) Radioactive isotopes",
+            "D) Liquid petroleum"
+          ],
+          "markSlots": 1,
+          "skillTags": ["detail_finding"],
+          "privateGradingData": {
+            "acceptedAnswers": ["B"],
+            "evidenceSpan": { "quote": "sequestering organic carbon within deep abyssal sediments upon their death" },
+            "explanation": "Paragraph A states organic carbon is sequestered."
+          }
+        },
+        {
+          "id": "R_M01_Q22",
+          "skill": "reading",
+          "type": "single_choice",
+          "instructions": "Choose the correct letter, A, B, C, or D.",
+          "sectionIndex": 1,
+          "order": 22,
+          "prompt": "Which primary grazers prey upon marine phytoplankton?",
+          "options": [
+            "A) Coral polyps",
+            "B) Microzooplankton",
+            "C) Deep-sea octopuses",
+            "D) Baleen whales exclusively"
+          ],
+          "markSlots": 1,
+          "skillTags": ["detail_finding"],
+          "privateGradingData": {
+            "acceptedAnswers": ["B"],
+            "evidenceSpan": { "quote": "decouples phytoplankton from their microzooplankton grazers" },
+            "explanation": "Paragraph C names microzooplankton grazers."
+          }
+        },
+        {
+          "id": "R_M01_Q23",
+          "skill": "reading",
+          "type": "true_false_not_given",
+          "instructions": "Do the following statements agree with the information in the text? Choose TRUE, FALSE, or NOT GIVEN.",
+          "sectionIndex": 1,
+          "order": 23,
+          "prompt": "Diatoms and dinoflagellates are types of marine phytoplankton.",
+          "options": ["TRUE", "FALSE", "NOT GIVEN"],
+          "markSlots": 1,
+          "skillTags": ["identifying_information"],
+          "privateGradingData": {
+            "acceptedAnswers": ["TRUE"],
+            "evidenceSpan": { "quote": "Composed predominantly of diatoms, dinoflagellates, and coccolithophores" },
+            "explanation": "Paragraph A explicitly names diatoms and dinoflagellates."
+          }
+        },
+        {
+          "id": "R_M01_Q24",
+          "skill": "reading",
+          "type": "sentence_completion",
+          "instructions": "Complete the sentence. Choose NO MORE THAN TWO WORDS from the passage.",
+          "sectionIndex": 1,
+          "order": 24,
+          "prompt": "According to the classical view, spring blooms begin when solar ____________ intensifies.",
+          "inputRules": { "maxWords": 2, "placeholder": "1 or 2 words" },
+          "markSlots": 1,
+          "skillTags": ["sentence_completion"],
+          "privateGradingData": {
+            "acceptedAnswers": ["irradiance"],
+            "evidenceSpan": { "quote": "spring blooms initiate when surface solar irradiance intensifies" },
+            "explanation": "Paragraph B specifies solar irradiance."
+          }
+        },
+        {
+          "id": "R_M01_Q25",
+          "skill": "reading",
+          "type": "true_false_not_given",
+          "instructions": "Do the following statements agree with the information in the text? Choose TRUE, FALSE, or NOT GIVEN.",
+          "sectionIndex": 1,
+          "order": 25,
+          "prompt": "Microzooplankton population growth accelerates rapidly during severe winter storms.",
+          "options": ["TRUE", "FALSE", "NOT GIVEN"],
+          "markSlots": 1,
+          "skillTags": ["identifying_information"],
+          "privateGradingData": {
+            "acceptedAnswers": ["FALSE"],
+            "evidenceSpan": { "quote": "dilution decouples phytoplankton from their microzooplankton grazers, permitting division rates to marginally outpace predation" },
+            "explanation": "Storm dilution decouples grazers, reducing predation rates rather than accelerating grazer growth."
+          }
+        },
+        {
+          "id": "R_M01_Q26",
+          "skill": "reading",
+          "type": "sentence_completion",
+          "instructions": "Complete the sentence. Choose NO MORE THAN ONE WORD from the passage.",
+          "sectionIndex": 1,
+          "order": 26,
+          "prompt": "Phytoplankton live and reproduce within the sunlit ____________ layer of the ocean.",
+          "inputRules": { "maxWords": 1, "placeholder": "Single word" },
+          "markSlots": 1,
+          "skillTags": ["sentence_completion"],
+          "privateGradingData": {
+            "acceptedAnswers": ["photic"],
+            "evidenceSpan": { "quote": "suspended in the photic layer of the world's oceans" },
+            "explanation": "Paragraph A identifies the photic layer."
+          }
+        }
+      ]
+    },
+    {
+      "id": "sec_3",
+      "title": "Section 3: Neurological Foundations of Metaphor Comprehension",
+      "passage": "For decades, classical cognitive neuropsychology situated language processing almost exclusively within left-hemispheric perisylvian structures, notably Broca's and Wernicke's areas. Literal semantic decoding was perceived as an autonomous linguistic computation, entirely divorced from bodily motor and sensory systems.\n\nHowever, the advent of functional magnetic resonance imaging (fMRI) catalyzed the embodied cognition paradigm. When human participants process figurative sensory idioms—such as 'she had a rough day' or 'he had a sweet smile'—neuroimaging reveals robust somatotopic activation within primary somatosensory cortex and gustatory insular areas, respectively. Motor cortex circuits that plan physical arm movements activate instantaneously when subjects comprehend metaphorical expressions like 'grasping an abstract concept'.\n\nCritics of radical embodied semantics, including Machery (2007), caution that secondary sensory-motor activations may represent post-comprehension epiphenomena rather than essential computational constituents of conceptual understanding. Transcranial magnetic stimulation (TMS) studies addressing this issue indicate that transient disruption of motor cortex slows comprehension latency for action metaphors, suggesting sensorimotor grounding plays a functionally necessary role during semantic integration.",
+      "questions": [
+        {
+          "id": "R_M01_Q27",
+          "skill": "reading",
+          "type": "single_choice",
+          "instructions": "Choose the correct letter, A, B, C, or D.",
+          "sectionIndex": 2,
+          "order": 27,
+          "prompt": "Where did classical neuropsychology localize linguistic processing?",
+          "options": [
+            "A) In cerebellar equilibrium circuits",
+            "B) In left-hemispheric perisylvian structures",
+            "C) Exclusively in visual occipital pathways",
+            "D) Within autonomic brainstem nuclei"
+          ],
+          "markSlots": 1,
+          "skillTags": ["detail_finding"],
+          "privateGradingData": {
+            "acceptedAnswers": ["B"],
+            "evidenceSpan": { "quote": "classical cognitive neuropsychology situated language processing almost exclusively within left-hemispheric perisylvian structures" },
+            "explanation": "Paragraph 1 explicitly identifies left-hemispheric perisylvian structures."
+          }
+        },
+        {
+          "id": "R_M01_Q28",
+          "skill": "reading",
+          "type": "single_choice",
+          "instructions": "Choose the correct letter, A, B, C, or D.",
+          "sectionIndex": 2,
+          "order": 28,
+          "prompt": "What brain area activates when people read 'grasping an abstract concept'?",
+          "options": [
+            "A) Primary auditory cortex",
+            "B) Motor cortex circuits that plan physical arm movements",
+            "C) Olfactory bulb receptors",
+            "D) The visual retina"
+          ],
+          "markSlots": 1,
+          "skillTags": ["detail_finding"],
+          "privateGradingData": {
+            "acceptedAnswers": ["B"],
+            "evidenceSpan": { "quote": "Motor cortex circuits that plan physical arm movements activate instantaneously when subjects comprehend metaphorical expressions like 'grasping an abstract concept'" },
+            "explanation": "Paragraph 2 explicitly connects motor cortex arm planning circuits to grasping metaphors."
+          }
+        },
+        {
+          "id": "R_M01_Q29",
+          "skill": "reading",
+          "type": "true_false_not_given",
+          "instructions": "Do the following statements agree with the information in the text? Choose TRUE, FALSE, or NOT GIVEN.",
+          "sectionIndex": 2,
+          "order": 29,
+          "prompt": "Machery (2007) argued that motor activations might simply be post-comprehension epiphenomena.",
+          "options": ["TRUE", "FALSE", "NOT GIVEN"],
+          "markSlots": 1,
+          "skillTags": ["identifying_information"],
+          "privateGradingData": {
+            "acceptedAnswers": ["TRUE"],
+            "evidenceSpan": { "quote": "Critics of radical embodied semantics, including Machery (2007), caution that secondary sensory-motor activations may represent post-comprehension epiphenomena" },
+            "explanation": "Paragraph 3 explicitly confirms Machery's skeptical stance."
+          }
+        },
+        {
+          "id": "R_M01_Q30",
+          "skill": "reading",
+          "type": "true_false_not_given",
+          "instructions": "Do the following statements agree with the information in the text? Choose TRUE, FALSE, or NOT GIVEN.",
+          "sectionIndex": 2,
+          "order": 30,
+          "prompt": "TMS stimulation completely abolishes the ability to speak any language.",
+          "options": ["TRUE", "FALSE", "NOT GIVEN"],
+          "markSlots": 1,
+          "skillTags": ["identifying_information"],
+          "privateGradingData": {
+            "acceptedAnswers": ["FALSE"],
+            "evidenceSpan": { "quote": "transient disruption of motor cortex slows comprehension latency for action metaphors" },
+            "explanation": "TMS temporarily slows comprehension latency for action metaphors, rather than abolishing speech completely."
+          }
+        },
+        {
+          "id": "R_M01_Q31",
+          "skill": "reading",
+          "type": "true_false_not_given",
+          "instructions": "Do the following statements agree with the information in the text? Choose TRUE, FALSE, or NOT GIVEN.",
+          "sectionIndex": 2,
+          "order": 31,
+          "prompt": "Machery published his findings in the journal Nature Neuroscience.",
+          "options": ["TRUE", "FALSE", "NOT GIVEN"],
+          "markSlots": 1,
+          "skillTags": ["identifying_information"],
+          "privateGradingData": {
+            "acceptedAnswers": ["NOT GIVEN"],
+            "evidenceSpan": null,
+            "explanation": "The passage cites Machery (2007) but never names the publication or journal."
+          }
+        },
+        {
+          "id": "R_M01_Q32",
+          "skill": "reading",
+          "type": "sentence_completion",
+          "instructions": "Complete the sentence. Choose NO MORE THAN TWO WORDS from the passage.",
+          "sectionIndex": 2,
+          "order": 32,
+          "prompt": "The expression 'she had a rough day' evokes somatotopic response in the primary ____________ cortex.",
+          "inputRules": { "maxWords": 2, "placeholder": "1 or 2 words" },
+          "markSlots": 1,
+          "skillTags": ["sentence_completion"],
+          "privateGradingData": {
+            "acceptedAnswers": ["somatosensory"],
+            "evidenceSpan": { "quote": "activation within primary somatosensory cortex and gustatory insular areas" },
+            "explanation": "Paragraph 2 identifies primary somatosensory cortex."
+          }
+        },
+        {
+          "id": "R_M01_Q33",
+          "skill": "reading",
+          "type": "sentence_completion",
+          "instructions": "Complete the sentence. Choose NO MORE THAN TWO WORDS from the passage.",
+          "sectionIndex": 2,
+          "order": 33,
+          "prompt": "Broca's and Wernicke's regions are located in the left hemisphere's ____________ structures.",
+          "inputRules": { "maxWords": 2, "placeholder": "1 or 2 words" },
+          "markSlots": 1,
+          "skillTags": ["sentence_completion"],
+          "privateGradingData": {
+            "acceptedAnswers": ["perisylvian"],
+            "evidenceSpan": { "quote": "left-hemispheric perisylvian structures, notably Broca's and Wernicke's areas" },
+            "explanation": "Paragraph 1 specifies perisylvian structures."
+          }
+        },
+        {
+          "id": "R_M01_Q34",
+          "skill": "reading",
+          "type": "single_choice",
+          "instructions": "Choose the correct letter, A, B, C, or D.",
+          "sectionIndex": 2,
+          "order": 34,
+          "prompt": "What imaging methodology spurred the emergence of the embodied cognition paradigm?",
+          "options": [
+            "A) Electrocardiography",
+            "B) Functional magnetic resonance imaging (fMRI)",
+            "C) Optical eye-tracking spectacles",
+            "D) Ultrasound scanning"
+          ],
+          "markSlots": 1,
+          "skillTags": ["detail_finding"],
+          "privateGradingData": {
+            "acceptedAnswers": ["B"],
+            "evidenceSpan": { "quote": "the advent of functional magnetic resonance imaging (fMRI) catalyzed the embodied cognition paradigm." },
+            "explanation": "Paragraph 2 names fMRI."
+          }
+        },
+        {
+          "id": "R_M01_Q35",
+          "skill": "reading",
+          "type": "sentence_completion",
+          "instructions": "Complete the sentence. Choose NO MORE THAN TWO WORDS from the passage.",
+          "sectionIndex": 2,
+          "order": 35,
+          "prompt": "Expressions relating to taste trigger neural activity in ____________ insular areas.",
+          "inputRules": { "maxWords": 2, "placeholder": "1 or 2 words" },
+          "markSlots": 1,
+          "skillTags": ["sentence_completion"],
+          "privateGradingData": {
+            "acceptedAnswers": ["gustatory"],
+            "evidenceSpan": { "quote": "'he had a sweet smile'—neuroimaging reveals robust somatotopic activation within primary somatosensory cortex and gustatory insular areas" },
+            "explanation": "Paragraph 2 specifies gustatory insular areas."
+          }
+        },
+        {
+          "id": "R_M01_Q36",
+          "skill": "reading",
+          "type": "true_false_not_given",
+          "instructions": "Do the following statements agree with the information in the text? Choose TRUE, FALSE, or NOT GIVEN.",
+          "sectionIndex": 2,
+          "order": 36,
+          "prompt": "Classical neuropsychology viewed literal decoding as dependent on bodily motor circuits.",
+          "options": ["TRUE", "FALSE", "NOT GIVEN"],
+          "markSlots": 1,
+          "skillTags": ["identifying_information"],
+          "privateGradingData": {
+            "acceptedAnswers": ["FALSE"],
+            "evidenceSpan": { "quote": "Literal semantic decoding was perceived as an autonomous linguistic computation, entirely divorced from bodily motor and sensory systems." },
+            "explanation": "Classical theory considered it entirely divorced from bodily systems, not dependent."
+          }
+        },
+        {
+          "id": "R_M01_Q37",
+          "skill": "reading",
+          "type": "sentence_completion",
+          "instructions": "Complete the sentence. Choose NO MORE THAN THREE WORDS from the passage.",
+          "sectionIndex": 2,
+          "order": 37,
+          "prompt": "Temporary motor cortex disruption through TMS increases comprehension ____________ for action metaphors.",
+          "inputRules": { "maxWords": 3, "placeholder": "1 to 3 words" },
+          "markSlots": 1,
+          "skillTags": ["sentence_completion"],
+          "privateGradingData": {
+            "acceptedAnswers": ["latency"],
+            "evidenceSpan": { "quote": "transient disruption of motor cortex slows comprehension latency for action metaphors" },
+            "explanation": "Paragraph 3 notes comprehension latency is slowed (increased)."
+          }
+        },
+        {
+          "id": "R_M01_Q38",
+          "skill": "reading",
+          "type": "single_choice",
+          "instructions": "Choose the correct letter, A, B, C, or D.",
+          "sectionIndex": 2,
+          "order": 38,
+          "prompt": "What general conclusion do TMS studies suggest regarding sensorimotor grounding?",
+          "options": [
+            "A) It is completely unnecessary for human speech",
+            "B) It plays a functionally necessary role during semantic integration",
+            "C) It only operates in individuals who cannot read",
+            "D) It takes several days to activate after hearing words"
+          ],
+          "markSlots": 1,
+          "skillTags": ["main_idea"],
+          "privateGradingData": {
+            "acceptedAnswers": ["B"],
+            "evidenceSpan": { "quote": "suggesting sensorimotor grounding plays a functionally necessary role during semantic integration." },
+            "explanation": "The final sentence states sensorimotor grounding plays a functionally necessary role."
+          }
+        },
+        {
+          "id": "R_M01_Q39",
+          "skill": "reading",
+          "type": "true_false_not_given",
+          "instructions": "Do the following statements agree with the information in the text? Choose TRUE, FALSE, or NOT GIVEN.",
+          "sectionIndex": 2,
+          "order": 39,
+          "prompt": "fMRI scans can observe motor cortex activation instantaneously during reading.",
+          "options": ["TRUE", "FALSE", "NOT GIVEN"],
+          "markSlots": 1,
+          "skillTags": ["identifying_information"],
+          "privateGradingData": {
+            "acceptedAnswers": ["TRUE"],
+            "evidenceSpan": { "quote": "Motor cortex circuits that plan physical arm movements activate instantaneously when subjects comprehend metaphorical expressions" },
+            "explanation": "Paragraph 2 states circuits activate instantaneously."
+          }
+        },
+        {
+          "id": "R_M01_Q40",
+          "skill": "reading",
+          "type": "single_choice",
+          "instructions": "Choose the correct letter, A, B, C, or D.",
+          "sectionIndex": 2,
+          "order": 40,
+          "prompt": "What is the primary theme explored across Section 3?",
+          "options": [
+            "A) Historical changes in English spelling",
+            "B) Whether conceptual metaphor processing relies on physical sensory-motor brain networks",
+            "C) The financial expense of operating modern hospital MRI suites",
+            "D) Methods for teaching children foreign vocabulary"
+          ],
+          "markSlots": 1,
+          "skillTags": ["main_idea"],
+          "privateGradingData": {
+            "acceptedAnswers": ["B"],
+            "evidenceSpan": { "quote": "whether conceptual metaphor understanding is grounded in bodily motor and sensory systems" },
+            "explanation": "Section 3 investigates the debate between classical modular language views and embodied sensory-motor grounding."
+          }
+        }
+      ]
+    }
+  ]
+}

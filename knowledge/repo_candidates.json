@@ -1,0 +1,2646 @@
+{
+  "schema_version": 2,
+  "generated_at": "2026-10-18T08:21:37.514637+00:00",
+  "scope": "static_source_inventory_only",
+  "files_seen": 151,
+  "records": [
+    {
+      "id": "candidate-80dfdbcc8386ec41",
+      "topic": "speaking",
+      "claim": "Source contains a speaking reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/App.jsx",
+      "source_line": 13,
+      "source_sha256": "43f92089e7831aa465ddbe20e9fd183c0c1aac4720408046b4b7d0bd98476bbe"
+    },
+    {
+      "id": "candidate-242b08b1c2d35d45",
+      "topic": "reading",
+      "claim": "Source contains a reading reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/App.jsx",
+      "source_line": 16,
+      "source_sha256": "43f92089e7831aa465ddbe20e9fd183c0c1aac4720408046b4b7d0bd98476bbe"
+    },
+    {
+      "id": "candidate-fc2d1c7f22b84546",
+      "topic": "listening",
+      "claim": "Source contains a listening reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/App.jsx",
+      "source_line": 17,
+      "source_sha256": "43f92089e7831aa465ddbe20e9fd183c0c1aac4720408046b4b7d0bd98476bbe"
+    },
+    {
+      "id": "candidate-5872c86fe2e35b4f",
+      "topic": "writing",
+      "claim": "Source contains a writing reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/App.jsx",
+      "source_line": 18,
+      "source_sha256": "43f92089e7831aa465ddbe20e9fd183c0c1aac4720408046b4b7d0bd98476bbe"
+    },
+    {
+      "id": "candidate-9ed7f1f3ccbece37",
+      "topic": "tiers",
+      "claim": "Source contains a tiers reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/App.jsx",
+      "source_line": 35,
+      "source_sha256": "43f92089e7831aa465ddbe20e9fd183c0c1aac4720408046b4b7d0bd98476bbe"
+    },
+    {
+      "id": "candidate-16db9632726a3597",
+      "topic": "companion",
+      "claim": "Source contains a companion reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/App.jsx",
+      "source_line": 37,
+      "source_sha256": "43f92089e7831aa465ddbe20e9fd183c0c1aac4720408046b4b7d0bd98476bbe"
+    },
+    {
+      "id": "candidate-1da55ae34151971c",
+      "topic": "localization",
+      "claim": "Source contains a localization reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/App.jsx",
+      "source_line": 39,
+      "source_sha256": "43f92089e7831aa465ddbe20e9fd183c0c1aac4720408046b4b7d0bd98476bbe"
+    },
+    {
+      "id": "candidate-d687609ad04fc9bd",
+      "topic": "tiers",
+      "claim": "Source contains a tiers reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/firebase.js",
+      "source_line": 306,
+      "source_sha256": "0dad91cd8117ed5b0a58aad2ca6929896580bcb0a200c06dacfb200138fee1cb"
+    },
+    {
+      "id": "candidate-8e30accd9cc7f01c",
+      "topic": "localization",
+      "claim": "Source contains a localization reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/main.jsx",
+      "source_line": 15,
+      "source_sha256": "aae7062b688d353c3c1fd1314ad9eb31b5cb17dd2354eb170de09940a4dc7e17"
+    },
+    {
+      "id": "candidate-7a0595e238c4107a",
+      "topic": "casual_voice",
+      "claim": "Source contains a casual_voice reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/AIPracticePartnerModal.jsx",
+      "source_line": 38,
+      "source_sha256": "54652872700fd0ade576419c8c414561e6ac011264b0a17c586e5a3a4425a1a1"
+    },
+    {
+      "id": "candidate-9654392606df8f43",
+      "topic": "speaking",
+      "claim": "Source contains a speaking reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/AIPracticePartnerModal.jsx",
+      "source_line": 39,
+      "source_sha256": "54652872700fd0ade576419c8c414561e6ac011264b0a17c586e5a3a4425a1a1"
+    },
+    {
+      "id": "candidate-3af659eae22bea7b",
+      "topic": "companion",
+      "claim": "Source contains a companion reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/AIPracticePartnerModal.jsx",
+      "source_line": 39,
+      "source_sha256": "54652872700fd0ade576419c8c414561e6ac011264b0a17c586e5a3a4425a1a1"
+    },
+    {
+      "id": "candidate-fdd15e1979f8636a",
+      "topic": "feedback",
+      "claim": "Source contains a feedback reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/AIPracticePartnerModal.jsx",
+      "source_line": 328,
+      "source_sha256": "54652872700fd0ade576419c8c414561e6ac011264b0a17c586e5a3a4425a1a1"
+    },
+    {
+      "id": "candidate-f2caca9751f0bc70",
+      "topic": "reading",
+      "claim": "Source contains a reading reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/AIPracticePartnerModal.jsx",
+      "source_line": 332,
+      "source_sha256": "54652872700fd0ade576419c8c414561e6ac011264b0a17c586e5a3a4425a1a1"
+    },
+    {
+      "id": "candidate-73c03ae86006a910",
+      "topic": "listening",
+      "claim": "Source contains a listening reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/AIPracticePartnerModal.jsx",
+      "source_line": 332,
+      "source_sha256": "54652872700fd0ade576419c8c414561e6ac011264b0a17c586e5a3a4425a1a1"
+    },
+    {
+      "id": "candidate-29dca041ac3db1e9",
+      "topic": "writing",
+      "claim": "Source contains a writing reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/AIPracticePartnerModal.jsx",
+      "source_line": 332,
+      "source_sha256": "54652872700fd0ade576419c8c414561e6ac011264b0a17c586e5a3a4425a1a1"
+    },
+    {
+      "id": "candidate-3984aa96330e95e7",
+      "topic": "recording",
+      "claim": "Source contains a recording reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/AIPracticePartnerModal.jsx",
+      "source_line": 758,
+      "source_sha256": "54652872700fd0ade576419c8c414561e6ac011264b0a17c586e5a3a4425a1a1"
+    },
+    {
+      "id": "candidate-73502ad0a96f8de9",
+      "topic": "companion",
+      "claim": "Source contains a companion reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/AiPartnerTrackingIcon.jsx",
+      "source_line": 4,
+      "source_sha256": "ad957e3a18989db7e4955144c3c7817e4a320c2c1d1d496eadb5df7c0f6f30c8"
+    },
+    {
+      "id": "candidate-a478ff7d6d356550",
+      "topic": "speaking",
+      "claim": "Source contains a speaking reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/AnalyticsView.jsx",
+      "source_line": 66,
+      "source_sha256": "a408e260ef8a94556237d99bc6349beb4f801522a16e99c2cb63fc3928ea4b07"
+    },
+    {
+      "id": "candidate-74aedf057e4164a6",
+      "topic": "feedback",
+      "claim": "Source contains a feedback reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/AudioAssessmentPanel.jsx",
+      "source_line": 12,
+      "source_sha256": "8f0adcd5630c5b0011642999f43903ddfeeb0dae4ef0c9d2fe51648c96971236"
+    },
+    {
+      "id": "candidate-97d7b062596c9a91",
+      "topic": "localization",
+      "claim": "Source contains a localization reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/AuthModal.jsx",
+      "source_line": 11,
+      "source_sha256": "13300397d87db0ee2afc9af76cd2ccd4b952db607d9cc618aa02317af04509e5"
+    },
+    {
+      "id": "candidate-8a5b91da5e6fd007",
+      "topic": "speaking",
+      "claim": "Source contains a speaking reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/AuthModal.jsx",
+      "source_line": 580,
+      "source_sha256": "13300397d87db0ee2afc9af76cd2ccd4b952db607d9cc618aa02317af04509e5"
+    },
+    {
+      "id": "candidate-1edfe9596a1bb068",
+      "topic": "localization",
+      "claim": "Source contains a localization reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/BottomNav.jsx",
+      "source_line": 11,
+      "source_sha256": "53d3b79f6cc23752c2d3ca1e670dff32fb60a843b775e8ba2ac501d8fa1b9fcd"
+    },
+    {
+      "id": "candidate-2472fd1035547795",
+      "topic": "speaking",
+      "claim": "Source contains a speaking reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/BottomNav.jsx",
+      "source_line": 41,
+      "source_sha256": "53d3b79f6cc23752c2d3ca1e670dff32fb60a843b775e8ba2ac501d8fa1b9fcd"
+    },
+    {
+      "id": "candidate-29590df7b97fe744",
+      "topic": "speaking",
+      "claim": "Source contains a speaking reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/ChatGptVoiceOrb.jsx",
+      "source_line": 14,
+      "source_sha256": "37bc7d9774066e672bb9325da55fc8b65656e1b47b96c2113f5a33c4c5b6f9d5"
+    },
+    {
+      "id": "candidate-769fe021df816f21",
+      "topic": "listening",
+      "claim": "Source contains a listening reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/ChatGptVoiceOrb.jsx",
+      "source_line": 15,
+      "source_sha256": "37bc7d9774066e672bb9325da55fc8b65656e1b47b96c2113f5a33c4c5b6f9d5"
+    },
+    {
+      "id": "candidate-5586ae6799143260",
+      "topic": "localization",
+      "claim": "Source contains a localization reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/CrossSkillPlanCard.jsx",
+      "source_line": 28,
+      "source_sha256": "80303870a4d3288c8e969aab81e5205d724a0f1d183be2defa80ca17ae938fa3"
+    },
+    {
+      "id": "candidate-3b5eecd4d48cfaa5",
+      "topic": "reading",
+      "claim": "Source contains a reading reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/CrossSkillPlanCard.jsx",
+      "source_line": 39,
+      "source_sha256": "80303870a4d3288c8e969aab81e5205d724a0f1d183be2defa80ca17ae938fa3"
+    },
+    {
+      "id": "candidate-3cdf1f0b1fefe5ea",
+      "topic": "listening",
+      "claim": "Source contains a listening reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/CrossSkillPlanCard.jsx",
+      "source_line": 40,
+      "source_sha256": "80303870a4d3288c8e969aab81e5205d724a0f1d183be2defa80ca17ae938fa3"
+    },
+    {
+      "id": "candidate-2b8341677a4da1d1",
+      "topic": "writing",
+      "claim": "Source contains a writing reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/CrossSkillPlanCard.jsx",
+      "source_line": 41,
+      "source_sha256": "80303870a4d3288c8e969aab81e5205d724a0f1d183be2defa80ca17ae938fa3"
+    },
+    {
+      "id": "candidate-2e2d4f7519a5c722",
+      "topic": "speaking",
+      "claim": "Source contains a speaking reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/CrossSkillPlanCard.jsx",
+      "source_line": 42,
+      "source_sha256": "80303870a4d3288c8e969aab81e5205d724a0f1d183be2defa80ca17ae938fa3"
+    },
+    {
+      "id": "candidate-9853662b53281b8c",
+      "topic": "localization",
+      "claim": "Source contains a localization reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/DailyPlanWidget.jsx",
+      "source_line": 3,
+      "source_sha256": "481d276b2837d3928bedc0db5669efd8148f553de39d680cfc93cc8998ba6ebd"
+    },
+    {
+      "id": "candidate-03247ff531756f37",
+      "topic": "speaking",
+      "claim": "Source contains a speaking reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/DiagnosticCertificateModal.jsx",
+      "source_line": 66,
+      "source_sha256": "770de41f04c2b99f3de8757e0a827e29812ced6330fd99f4371e4d6fb954a1ea"
+    },
+    {
+      "id": "candidate-8d61f9efd7bdbfa5",
+      "topic": "speaking",
+      "claim": "Source contains a speaking reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/ExaminerAvatarScene.jsx",
+      "source_line": 19,
+      "source_sha256": "cd242c42b7779eb336348df2faa597c5be0d0967bc1f1ed933625893f0054d7d"
+    },
+    {
+      "id": "candidate-bc82373232407133",
+      "topic": "listening",
+      "claim": "Source contains a listening reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/ExaminerAvatarScene.jsx",
+      "source_line": 19,
+      "source_sha256": "cd242c42b7779eb336348df2faa597c5be0d0967bc1f1ed933625893f0054d7d"
+    },
+    {
+      "id": "candidate-f3ea8b424a0ba286",
+      "topic": "tiers",
+      "claim": "Source contains a tiers reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/ExaminerPersonaModal.jsx",
+      "source_line": 18,
+      "source_sha256": "3490e34c1fdb48c518b6b9886bcd6b18898f71096a7548e0b0b5c42a06b3c5dc"
+    },
+    {
+      "id": "candidate-dea68378cf9ead14",
+      "topic": "listening",
+      "claim": "Source contains a listening reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/ExaminerPersonaModal.jsx",
+      "source_line": 32,
+      "source_sha256": "3490e34c1fdb48c518b6b9886bcd6b18898f71096a7548e0b0b5c42a06b3c5dc"
+    },
+    {
+      "id": "candidate-6b521c41ea72865d",
+      "topic": "writing",
+      "claim": "Source contains a writing reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/ExaminerPersonaModal.jsx",
+      "source_line": 46,
+      "source_sha256": "3490e34c1fdb48c518b6b9886bcd6b18898f71096a7548e0b0b5c42a06b3c5dc"
+    },
+    {
+      "id": "candidate-ae7cb45857df399a",
+      "topic": "casual_voice",
+      "claim": "Source contains a casual_voice reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/ExaminerPersonaModal.jsx",
+      "source_line": 61,
+      "source_sha256": "3490e34c1fdb48c518b6b9886bcd6b18898f71096a7548e0b0b5c42a06b3c5dc"
+    },
+    {
+      "id": "candidate-def278380273829a",
+      "topic": "speaking",
+      "claim": "Source contains a speaking reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/ExaminerPreviewView.jsx",
+      "source_line": 47,
+      "source_sha256": "8264b3da37b455961b4d15eb96bc468784188b42e283de93fadae11642d7733c"
+    },
+    {
+      "id": "candidate-0cbd0b635d9192b8",
+      "topic": "listening",
+      "claim": "Source contains a listening reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/ExaminerPreviewView.jsx",
+      "source_line": 47,
+      "source_sha256": "8264b3da37b455961b4d15eb96bc468784188b42e283de93fadae11642d7733c"
+    },
+    {
+      "id": "candidate-34e810d2da6a8116",
+      "topic": "feedback",
+      "claim": "Source contains a feedback reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/ExaminerVoiceSummaryCard.jsx",
+      "source_line": 11,
+      "source_sha256": "06ee625634510f8b35bf5e4b19e5866142118a2ba2fbf01e0ab315ae8452349e"
+    },
+    {
+      "id": "candidate-ad9579f1ce7608ef",
+      "topic": "localization",
+      "claim": "Source contains a localization reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/ExaminerVoiceSummaryCard.jsx",
+      "source_line": 32,
+      "source_sha256": "06ee625634510f8b35bf5e4b19e5866142118a2ba2fbf01e0ab315ae8452349e"
+    },
+    {
+      "id": "candidate-4aa196ce3bc66250",
+      "topic": "speaking",
+      "claim": "Source contains a speaking reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/ExaminerVoiceSummaryCard.jsx",
+      "source_line": 300,
+      "source_sha256": "06ee625634510f8b35bf5e4b19e5866142118a2ba2fbf01e0ab315ae8452349e"
+    },
+    {
+      "id": "candidate-2d8bcceff0715ef2",
+      "topic": "tiers",
+      "claim": "Source contains a tiers reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/FeatureLockModal.jsx",
+      "source_line": 14,
+      "source_sha256": "b6555ce9614fa99c4d1ed47e82019d521afa05ef78eba4accf4a4b0743469f68"
+    },
+    {
+      "id": "candidate-f460eb41c03cb92a",
+      "topic": "localization",
+      "claim": "Source contains a localization reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/FeatureLockModal.jsx",
+      "source_line": 15,
+      "source_sha256": "b6555ce9614fa99c4d1ed47e82019d521afa05ef78eba4accf4a4b0743469f68"
+    },
+    {
+      "id": "candidate-a21f7a8e76a5cb58",
+      "topic": "speaking",
+      "claim": "Source contains a speaking reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/FeedbackReport.jsx",
+      "source_line": 3,
+      "source_sha256": "d5b5c4d0301974a0d9615bae99313b7f85afc7a29470b1d27b28500f49096360"
+    },
+    {
+      "id": "candidate-7bb47e6fa89685d0",
+      "topic": "feedback",
+      "claim": "Source contains a feedback reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/FeedbackReport.jsx",
+      "source_line": 3,
+      "source_sha256": "d5b5c4d0301974a0d9615bae99313b7f85afc7a29470b1d27b28500f49096360"
+    },
+    {
+      "id": "candidate-7a21e96fbd0c9929",
+      "topic": "localization",
+      "claim": "Source contains a localization reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/FeedbackReport.jsx",
+      "source_line": 34,
+      "source_sha256": "d5b5c4d0301974a0d9615bae99313b7f85afc7a29470b1d27b28500f49096360"
+    },
+    {
+      "id": "candidate-d87d7320c5e0bf7c",
+      "topic": "speaking",
+      "claim": "Source contains a speaking reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/FluencySurvivalModal.jsx",
+      "source_line": 389,
+      "source_sha256": "33b3018354ac3d7fab30978192971c10af6e867bc84bea5b9c913043789dd0e4"
+    },
+    {
+      "id": "candidate-c324e821d25ed94e",
+      "topic": "listening",
+      "claim": "Source contains a listening reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/FluencySurvivalModal.jsx",
+      "source_line": 442,
+      "source_sha256": "33b3018354ac3d7fab30978192971c10af6e867bc84bea5b9c913043789dd0e4"
+    },
+    {
+      "id": "candidate-9b95d995e0f2daad",
+      "topic": "localization",
+      "claim": "Source contains a localization reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/HomeView.jsx",
+      "source_line": 30,
+      "source_sha256": "a111ed3dc14e9da9aada40ca8241bbb67c4f5e48d176a41a49aa83f948a7562e"
+    },
+    {
+      "id": "candidate-a0472b7feb8e987c",
+      "topic": "speaking",
+      "claim": "Source contains a speaking reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/HomeView.jsx",
+      "source_line": 77,
+      "source_sha256": "a111ed3dc14e9da9aada40ca8241bbb67c4f5e48d176a41a49aa83f948a7562e"
+    },
+    {
+      "id": "candidate-acd0a889e93c7349",
+      "topic": "reading",
+      "claim": "Source contains a reading reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/HomeView.jsx",
+      "source_line": 93,
+      "source_sha256": "a111ed3dc14e9da9aada40ca8241bbb67c4f5e48d176a41a49aa83f948a7562e"
+    },
+    {
+      "id": "candidate-240480b005fe3827",
+      "topic": "listening",
+      "claim": "Source contains a listening reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/HomeView.jsx",
+      "source_line": 105,
+      "source_sha256": "a111ed3dc14e9da9aada40ca8241bbb67c4f5e48d176a41a49aa83f948a7562e"
+    },
+    {
+      "id": "candidate-b3ca02fe68b444d1",
+      "topic": "writing",
+      "claim": "Source contains a writing reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/HomeView.jsx",
+      "source_line": 117,
+      "source_sha256": "a111ed3dc14e9da9aada40ca8241bbb67c4f5e48d176a41a49aa83f948a7562e"
+    },
+    {
+      "id": "candidate-a81eb315082fdd72",
+      "topic": "speaking",
+      "claim": "Source contains a speaking reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/InstallAndroidModal.jsx",
+      "source_line": 70,
+      "source_sha256": "184e0e4fe709c2ad73834f40d5a9432c8b4a1f7c16c5dfc1223630bc43bce157"
+    },
+    {
+      "id": "candidate-745b9b5da46ca5cf",
+      "topic": "route",
+      "claim": "Source references route /cishya-ielts-prep.apk",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/InstallAndroidModal.jsx",
+      "source_line": 93,
+      "source_sha256": "184e0e4fe709c2ad73834f40d5a9432c8b4a1f7c16c5dfc1223630bc43bce157"
+    },
+    {
+      "id": "candidate-c1c249cd03c8ec8f",
+      "topic": "localization",
+      "claim": "Source contains a localization reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/LandingPage.jsx",
+      "source_line": 53,
+      "source_sha256": "7525494b424e886a1ecd21b52f2f2fbed5f3efd414009739f2b2155772de8487"
+    },
+    {
+      "id": "candidate-6bb140cb194bb89f",
+      "topic": "speaking",
+      "claim": "Source contains a speaking reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/LandingPage.jsx",
+      "source_line": 112,
+      "source_sha256": "7525494b424e886a1ecd21b52f2f2fbed5f3efd414009739f2b2155772de8487"
+    },
+    {
+      "id": "candidate-2f47c9b601e9a9a1",
+      "topic": "speaking",
+      "claim": "Source contains a speaking reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/Logo.jsx",
+      "source_line": 9,
+      "source_sha256": "45bfc6dffcab4d8e69b53a86b891184e2b2b533e7c9478064ab8727358975a77"
+    },
+    {
+      "id": "candidate-b74f689ae9768335",
+      "topic": "tiers",
+      "claim": "Source contains a tiers reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/MasterStoryView.jsx",
+      "source_line": 26,
+      "source_sha256": "c51f42088cb8db72ff47f07f322c43e9c2bfdf5c7585e50f07243648063ba00c"
+    },
+    {
+      "id": "candidate-9bf26315a4bb02c5",
+      "topic": "tiers",
+      "claim": "Source contains a tiers reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/MockExamView.jsx",
+      "source_line": 39,
+      "source_sha256": "d539d5a3a8bb523a59e8e8798c10b631b3595581ae4bdd2ce4bb20e9616117c4"
+    },
+    {
+      "id": "candidate-a49870c2e8eef485",
+      "topic": "localization",
+      "claim": "Source contains a localization reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/MockExamView.jsx",
+      "source_line": 40,
+      "source_sha256": "d539d5a3a8bb523a59e8e8798c10b631b3595581ae4bdd2ce4bb20e9616117c4"
+    },
+    {
+      "id": "candidate-e5f10d522b0e643b",
+      "topic": "speaking",
+      "claim": "Source contains a speaking reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/MockExamView.jsx",
+      "source_line": 153,
+      "source_sha256": "d539d5a3a8bb523a59e8e8798c10b631b3595581ae4bdd2ce4bb20e9616117c4"
+    },
+    {
+      "id": "candidate-1d667e428183a3c2",
+      "topic": "listening",
+      "claim": "Source contains a listening reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/MockExamView.jsx",
+      "source_line": 155,
+      "source_sha256": "d539d5a3a8bb523a59e8e8798c10b631b3595581ae4bdd2ce4bb20e9616117c4"
+    },
+    {
+      "id": "candidate-03b1d005c2225307",
+      "topic": "reading",
+      "claim": "Source contains a reading reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/MockExamView.jsx",
+      "source_line": 349,
+      "source_sha256": "d539d5a3a8bb523a59e8e8798c10b631b3595581ae4bdd2ce4bb20e9616117c4"
+    },
+    {
+      "id": "candidate-1f5a7ca79005f337",
+      "topic": "feedback",
+      "claim": "Source contains a feedback reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/MockExamView.jsx",
+      "source_line": 779,
+      "source_sha256": "d539d5a3a8bb523a59e8e8798c10b631b3595581ae4bdd2ce4bb20e9616117c4"
+    },
+    {
+      "id": "candidate-575cbeaca1a9c12b",
+      "topic": "recording",
+      "claim": "Source contains a recording reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/MockExamView.jsx",
+      "source_line": 853,
+      "source_sha256": "d539d5a3a8bb523a59e8e8798c10b631b3595581ae4bdd2ce4bb20e9616117c4"
+    },
+    {
+      "id": "candidate-bf5baec40c394541",
+      "topic": "localization",
+      "claim": "Source contains a localization reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/Navbar.jsx",
+      "source_line": 26,
+      "source_sha256": "256b13090750da25e566be2c90ea8a0c2798e93752a1b2bd030903469cbcc28d"
+    },
+    {
+      "id": "candidate-b43099c1b4d174c8",
+      "topic": "reading",
+      "claim": "Source contains a reading reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/Navbar.jsx",
+      "source_line": 47,
+      "source_sha256": "256b13090750da25e566be2c90ea8a0c2798e93752a1b2bd030903469cbcc28d"
+    },
+    {
+      "id": "candidate-a21901beca5f7e56",
+      "topic": "listening",
+      "claim": "Source contains a listening reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/Navbar.jsx",
+      "source_line": 48,
+      "source_sha256": "256b13090750da25e566be2c90ea8a0c2798e93752a1b2bd030903469cbcc28d"
+    },
+    {
+      "id": "candidate-a68658da38125fb1",
+      "topic": "speaking",
+      "claim": "Source contains a speaking reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/Navbar.jsx",
+      "source_line": 49,
+      "source_sha256": "256b13090750da25e566be2c90ea8a0c2798e93752a1b2bd030903469cbcc28d"
+    },
+    {
+      "id": "candidate-3e731d6150948b09",
+      "topic": "writing",
+      "claim": "Source contains a writing reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/Navbar.jsx",
+      "source_line": 50,
+      "source_sha256": "256b13090750da25e566be2c90ea8a0c2798e93752a1b2bd030903469cbcc28d"
+    },
+    {
+      "id": "candidate-47a7f8662ec24bb8",
+      "topic": "speaking",
+      "claim": "Source contains a speaking reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/NotesView.jsx",
+      "source_line": 27,
+      "source_sha256": "fd29a6c59a9cfe97f4afeb7ae5e22f0269d4c2f6196d9d445704efd5086e543d"
+    },
+    {
+      "id": "candidate-13ab4f7ebfb940a9",
+      "topic": "localization",
+      "claim": "Source contains a localization reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/OnboardingModal.jsx",
+      "source_line": 3,
+      "source_sha256": "49e7792a5a290cd7e9c0f1017181cf147c0e40297a071f55550f70a630571438"
+    },
+    {
+      "id": "candidate-048a8674ccc16517",
+      "topic": "tiers",
+      "claim": "Source contains a tiers reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/Part1View.jsx",
+      "source_line": 16,
+      "source_sha256": "9dabe0c89f55ff612d80c1b81b401c3f05f8fc92186f11c45b4203c770d5cedf"
+    },
+    {
+      "id": "candidate-c25943cea5158883",
+      "topic": "speaking",
+      "claim": "Source contains a speaking reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/Part1View.jsx",
+      "source_line": 84,
+      "source_sha256": "9dabe0c89f55ff612d80c1b81b401c3f05f8fc92186f11c45b4203c770d5cedf"
+    },
+    {
+      "id": "candidate-9eac2e96fe86cc6e",
+      "topic": "speaking",
+      "claim": "Source contains a speaking reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/Part2ScratchpadModal.jsx",
+      "source_line": 104,
+      "source_sha256": "45b96046afb6b0790aa474563dfb9c86c4b9cbbea26811f8537406c9fb4ca601"
+    },
+    {
+      "id": "candidate-143e151e0dbac104",
+      "topic": "tiers",
+      "claim": "Source contains a tiers reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/Part3View.jsx",
+      "source_line": 18,
+      "source_sha256": "3a168005219e5ab889d093867a7bd095465c2696bdce3518fc14ec5cac3c322c"
+    },
+    {
+      "id": "candidate-8e2e0cc6e324c1aa",
+      "topic": "speaking",
+      "claim": "Source contains a speaking reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/Part3View.jsx",
+      "source_line": 86,
+      "source_sha256": "3a168005219e5ab889d093867a7bd095465c2696bdce3518fc14ec5cac3c322c"
+    },
+    {
+      "id": "candidate-928d5ac0c40d4288",
+      "topic": "tiers",
+      "claim": "Source contains a tiers reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/PlanSelectionModal.jsx",
+      "source_line": 12,
+      "source_sha256": "b2ab42b1f567600426842297966f42e846761b98c195a8138ee5472d7fde547a"
+    },
+    {
+      "id": "candidate-b02f1ef913ee2bad",
+      "topic": "localization",
+      "claim": "Source contains a localization reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/PlanSelectionModal.jsx",
+      "source_line": 13,
+      "source_sha256": "b2ab42b1f567600426842297966f42e846761b98c195a8138ee5472d7fde547a"
+    },
+    {
+      "id": "candidate-b8c6c57715657ef3",
+      "topic": "speaking",
+      "claim": "Source contains a speaking reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/PlanSelectionModal.jsx",
+      "source_line": 217,
+      "source_sha256": "b2ab42b1f567600426842297966f42e846761b98c195a8138ee5472d7fde547a"
+    },
+    {
+      "id": "candidate-8a5ed12aba5f52bc",
+      "topic": "feedback",
+      "claim": "Source contains a feedback reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/PlanSelectionModal.jsx",
+      "source_line": 220,
+      "source_sha256": "b2ab42b1f567600426842297966f42e846761b98c195a8138ee5472d7fde547a"
+    },
+    {
+      "id": "candidate-5055c1736736be16",
+      "topic": "localization",
+      "claim": "Source contains a localization reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/ProfileModal.jsx",
+      "source_line": 4,
+      "source_sha256": "632acb1463816ef674c8d3e6dd4f93f0775d2436cbf603bb88069a948fa5c73b"
+    },
+    {
+      "id": "candidate-ba971fd042091c5f",
+      "topic": "tiers",
+      "claim": "Source contains a tiers reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/ShadowingLab.jsx",
+      "source_line": 22,
+      "source_sha256": "ccb771193903cf7176216721f989601f28d53ef0f404dd55ef651066ab15b272"
+    },
+    {
+      "id": "candidate-15cc6958cd123aeb",
+      "topic": "recording",
+      "claim": "Source contains a recording reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/ShadowingLab.jsx",
+      "source_line": 388,
+      "source_sha256": "ccb771193903cf7176216721f989601f28d53ef0f404dd55ef651066ab15b272"
+    },
+    {
+      "id": "candidate-aa9af8b7f1c1efbe",
+      "topic": "speaking",
+      "claim": "Source contains a speaking reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/SpeakingPartsView.jsx",
+      "source_line": 4,
+      "source_sha256": "56ebf9d1a39727e058e23db0a96a3f8b0a8a4b62b742f2749a98f67bc6b877bd"
+    },
+    {
+      "id": "candidate-b7de159c72221c57",
+      "topic": "localization",
+      "claim": "Source contains a localization reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/SpeakingPartsView.jsx",
+      "source_line": 16,
+      "source_sha256": "56ebf9d1a39727e058e23db0a96a3f8b0a8a4b62b742f2749a98f67bc6b877bd"
+    },
+    {
+      "id": "candidate-3d330527a96c0a1d",
+      "topic": "tiers",
+      "claim": "Source contains a tiers reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/SpeakingStudio.jsx",
+      "source_line": 47,
+      "source_sha256": "a90612d15953f0fe9dfb2f71ba0104afb9eef44cb7e52ace0d7e852d86effdf0"
+    },
+    {
+      "id": "candidate-358e189a410404df",
+      "topic": "localization",
+      "claim": "Source contains a localization reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/SpeakingStudio.jsx",
+      "source_line": 48,
+      "source_sha256": "a90612d15953f0fe9dfb2f71ba0104afb9eef44cb7e52ace0d7e852d86effdf0"
+    },
+    {
+      "id": "candidate-4a552dc80ef47fc7",
+      "topic": "feedback",
+      "claim": "Source contains a feedback reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/SpeakingStudio.jsx",
+      "source_line": 115,
+      "source_sha256": "a90612d15953f0fe9dfb2f71ba0104afb9eef44cb7e52ace0d7e852d86effdf0"
+    },
+    {
+      "id": "candidate-31e6f1b332121547",
+      "topic": "recording",
+      "claim": "Source contains a recording reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/SpeakingStudio.jsx",
+      "source_line": 376,
+      "source_sha256": "a90612d15953f0fe9dfb2f71ba0104afb9eef44cb7e52ace0d7e852d86effdf0"
+    },
+    {
+      "id": "candidate-def8331181dc838f",
+      "topic": "speaking",
+      "claim": "Source contains a speaking reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/SpeakingStudio.jsx",
+      "source_line": 603,
+      "source_sha256": "a90612d15953f0fe9dfb2f71ba0104afb9eef44cb7e52ace0d7e852d86effdf0"
+    },
+    {
+      "id": "candidate-f5ffaf9fc5517e59",
+      "topic": "localization",
+      "claim": "Source contains a localization reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/StatsBanner.jsx",
+      "source_line": 15,
+      "source_sha256": "b887ed59e34b3a9dd2e6601dd3f20a59be6673e6570fdc081fafc99921fe73e6"
+    },
+    {
+      "id": "candidate-afb8a7a660cc222a",
+      "topic": "localization",
+      "claim": "Source contains a localization reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/arcade/ArcadeView.jsx",
+      "source_line": 37,
+      "source_sha256": "7302580bd9bb75ba5b63a83c6c3f39df1c46b2ac98859fa2cf9cca223eebae74"
+    },
+    {
+      "id": "candidate-6213de4cff6d293c",
+      "topic": "localization",
+      "claim": "Source contains a localization reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/arcade/games/CyberRunner3D.jsx",
+      "source_line": 3,
+      "source_sha256": "635b8f41ecfaba096d128d1ba5550eef325d99abaf00973c3465751a8f7568a2"
+    },
+    {
+      "id": "candidate-237061b414fae137",
+      "topic": "localization",
+      "claim": "Source contains a localization reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/arcade/games/FlappyBand2D.jsx",
+      "source_line": 3,
+      "source_sha256": "e717d3ab3e042c2297fba8ced3f1000a51e65372955d3c9b30035627db6b9e69"
+    },
+    {
+      "id": "candidate-1fc8313670857519",
+      "topic": "localization",
+      "claim": "Source contains a localization reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/arcade/games/GuessTheLiarMafia.jsx",
+      "source_line": 3,
+      "source_sha256": "e2f2dd779eef7a69754d430bf4d1896b173d2f2d7ce0b9589001da2718700a0d"
+    },
+    {
+      "id": "candidate-4a7599e10552208a",
+      "topic": "localization",
+      "claim": "Source contains a localization reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/arcade/games/Mafia3DRoom.jsx",
+      "source_line": 19,
+      "source_sha256": "f230a9d8f923ece38f808301cfc8b24aa43f90be4a298649a6d81f7a00eb405d"
+    },
+    {
+      "id": "candidate-10370b6fca6a5f00",
+      "topic": "speaking",
+      "claim": "Source contains a speaking reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/arcade/games/Mafia3DRoom.jsx",
+      "source_line": 1005,
+      "source_sha256": "f230a9d8f923ece38f808301cfc8b24aa43f90be4a298649a6d81f7a00eb405d"
+    },
+    {
+      "id": "candidate-3c8d16cfc3fa2f4b",
+      "topic": "speaking",
+      "claim": "Source contains a speaking reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/common/AcousticIntonationMirror.jsx",
+      "source_line": 29,
+      "source_sha256": "669662a30c562c030f1c1cb297122c3cb6891d57bc0ebae607230b04be55a2a7"
+    },
+    {
+      "id": "candidate-e474961deff05895",
+      "topic": "recording",
+      "claim": "Source contains a recording reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/common/AcousticIntonationMirror.jsx",
+      "source_line": 192,
+      "source_sha256": "669662a30c562c030f1c1cb297122c3cb6891d57bc0ebae607230b04be55a2a7"
+    },
+    {
+      "id": "candidate-62afc95df33a13de",
+      "topic": "listening",
+      "claim": "Source contains a listening reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/common/AcousticIntonationMirror.jsx",
+      "source_line": 481,
+      "source_sha256": "669662a30c562c030f1c1cb297122c3cb6891d57bc0ebae607230b04be55a2a7"
+    },
+    {
+      "id": "candidate-ad8d93ecbd16ef4d",
+      "topic": "reading",
+      "claim": "Source contains a reading reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/common/CambridgeBookCover.jsx",
+      "source_line": 9,
+      "source_sha256": "e7a1ed3bb319e37040eb2cdf8d099e0ba641a3523a88866aa04b8bc0debae664"
+    },
+    {
+      "id": "candidate-bfb02d44860c54ff",
+      "topic": "listening",
+      "claim": "Source contains a listening reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/common/CambridgeBookCover.jsx",
+      "source_line": 9,
+      "source_sha256": "e7a1ed3bb319e37040eb2cdf8d099e0ba641a3523a88866aa04b8bc0debae664"
+    },
+    {
+      "id": "candidate-c065d9206a728177",
+      "topic": "writing",
+      "claim": "Source contains a writing reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/common/CambridgeBookCover.jsx",
+      "source_line": 9,
+      "source_sha256": "e7a1ed3bb319e37040eb2cdf8d099e0ba641a3523a88866aa04b8bc0debae664"
+    },
+    {
+      "id": "candidate-be26116dd0aa6009",
+      "topic": "reading",
+      "claim": "Source contains a reading reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/common/CambridgeTestExplorer.jsx",
+      "source_line": 6,
+      "source_sha256": "b8212c03ab0da1244901afe506b26633278ebed990aa249700ca687833a0e061"
+    },
+    {
+      "id": "candidate-187f93268f240f7b",
+      "topic": "listening",
+      "claim": "Source contains a listening reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/common/CambridgeTestExplorer.jsx",
+      "source_line": 7,
+      "source_sha256": "b8212c03ab0da1244901afe506b26633278ebed990aa249700ca687833a0e061"
+    },
+    {
+      "id": "candidate-da8cc62143e63014",
+      "topic": "writing",
+      "claim": "Source contains a writing reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/common/CambridgeTestExplorer.jsx",
+      "source_line": 8,
+      "source_sha256": "b8212c03ab0da1244901afe506b26633278ebed990aa249700ca687833a0e061"
+    },
+    {
+      "id": "candidate-35c0515a0a8df896",
+      "topic": "reading",
+      "claim": "Source contains a reading reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/common/SkillSidebarNav.jsx",
+      "source_line": 5,
+      "source_sha256": "0e7146c0d5ab764d8db9cc4519795c148b7af797cf0babf82f9ba9cbacdaaba5"
+    },
+    {
+      "id": "candidate-8c0816c94e2803b0",
+      "topic": "listening",
+      "claim": "Source contains a listening reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/common/SkillSidebarNav.jsx",
+      "source_line": 5,
+      "source_sha256": "0e7146c0d5ab764d8db9cc4519795c148b7af797cf0babf82f9ba9cbacdaaba5"
+    },
+    {
+      "id": "candidate-aee608e70cc3de99",
+      "topic": "writing",
+      "claim": "Source contains a writing reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/common/SkillSidebarNav.jsx",
+      "source_line": 5,
+      "source_sha256": "0e7146c0d5ab764d8db9cc4519795c148b7af797cf0babf82f9ba9cbacdaaba5"
+    },
+    {
+      "id": "candidate-36ca9a9a56f65cb9",
+      "topic": "speaking",
+      "claim": "Source contains a speaking reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/landing/FourSkillVision.jsx",
+      "source_line": 3,
+      "source_sha256": "7b2268565a63c0e53a5a7cbaea01b57a538c64c9d465855194e04caae5df49ae"
+    },
+    {
+      "id": "candidate-aec5ad58c551b669",
+      "topic": "reading",
+      "claim": "Source contains a reading reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/landing/FourSkillVision.jsx",
+      "source_line": 4,
+      "source_sha256": "7b2268565a63c0e53a5a7cbaea01b57a538c64c9d465855194e04caae5df49ae"
+    },
+    {
+      "id": "candidate-961ad453e44ed94c",
+      "topic": "listening",
+      "claim": "Source contains a listening reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/landing/FourSkillVision.jsx",
+      "source_line": 4,
+      "source_sha256": "7b2268565a63c0e53a5a7cbaea01b57a538c64c9d465855194e04caae5df49ae"
+    },
+    {
+      "id": "candidate-b8cd12d185197054",
+      "topic": "writing",
+      "claim": "Source contains a writing reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/landing/FourSkillVision.jsx",
+      "source_line": 4,
+      "source_sha256": "7b2268565a63c0e53a5a7cbaea01b57a538c64c9d465855194e04caae5df49ae"
+    },
+    {
+      "id": "candidate-7c9bfbce2f6e677f",
+      "topic": "speaking",
+      "claim": "Source contains a speaking reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/landing/LandingFooter.jsx",
+      "source_line": 117,
+      "source_sha256": "316de2be64c3dd940fed93df1723806abafbb8c7cb0ec9c2572d669fe4cc91e4"
+    },
+    {
+      "id": "candidate-c9e66810f4029274",
+      "topic": "feedback",
+      "claim": "Source contains a feedback reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/landing/LandingHero.jsx",
+      "source_line": 360,
+      "source_sha256": "48261b35c11b80a698ef8df99e8fa799e4eb14cb7458f289fa68d259cfea2bf6"
+    },
+    {
+      "id": "candidate-8b623824e70588cb",
+      "topic": "speaking",
+      "claim": "Source contains a speaking reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/landing/LandingNav.jsx",
+      "source_line": 114,
+      "source_sha256": "244bcc20db0b84c0de06030348896af8bc83aad5bc7baebdab04309e72dfb239"
+    },
+    {
+      "id": "candidate-178feec123139673",
+      "topic": "feedback",
+      "claim": "Source contains a feedback reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/landing/PracticeJourney.jsx",
+      "source_line": 43,
+      "source_sha256": "a768ca7aee23d1547ebf192662a925bd10a0a94c80ac09c189ef4ddc63f0c279"
+    },
+    {
+      "id": "candidate-3b62fe15c74eac01",
+      "topic": "speaking",
+      "claim": "Source contains a speaking reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/landing/PracticeJourney.jsx",
+      "source_line": 155,
+      "source_sha256": "a768ca7aee23d1547ebf192662a925bd10a0a94c80ac09c189ef4ddc63f0c279"
+    },
+    {
+      "id": "candidate-c1e1051a309bbc69",
+      "topic": "feedback",
+      "claim": "Source contains a feedback reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/landing/PreviewNoticeModal.jsx",
+      "source_line": 142,
+      "source_sha256": "94d91addda5841bb5b9da0babff5cf6cdc8b2c2ed4333f18e88cfbc0a4723466"
+    },
+    {
+      "id": "candidate-03a2b4f19b5d0f12",
+      "topic": "tiers",
+      "claim": "Source contains a tiers reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/landing/PricingSection.jsx",
+      "source_line": 18,
+      "source_sha256": "6c8c85544021f1a479a00a33fd13321bc9181ad916f2bcb656d1003b8ce590da"
+    },
+    {
+      "id": "candidate-43b0ae732fcb4a72",
+      "topic": "speaking",
+      "claim": "Source contains a speaking reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/landing/PricingSection.jsx",
+      "source_line": 66,
+      "source_sha256": "6c8c85544021f1a479a00a33fd13321bc9181ad916f2bcb656d1003b8ce590da"
+    },
+    {
+      "id": "candidate-633b5b67e48cfe7c",
+      "topic": "speaking",
+      "claim": "Source contains a speaking reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/landing/SpeakingCapabilities.jsx",
+      "source_line": 3,
+      "source_sha256": "42762d0248551e72e9b7b3db55e54f93195ff024e04be7fc045294a28cd1958d"
+    },
+    {
+      "id": "candidate-5945aee75b7d11cd",
+      "topic": "listening",
+      "claim": "Source contains a listening reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/listening/ListeningAccentTrainer.jsx",
+      "source_line": 2,
+      "source_sha256": "ecd397dc63b478ab5f794accb61d00c9ede938ec18c6c0acfa81be514fc9c721"
+    },
+    {
+      "id": "candidate-7ad476aab1ffe22d",
+      "topic": "feedback",
+      "claim": "Source contains a feedback reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/listening/ListeningAccentTrainer.jsx",
+      "source_line": 334,
+      "source_sha256": "ecd397dc63b478ab5f794accb61d00c9ede938ec18c6c0acfa81be514fc9c721"
+    },
+    {
+      "id": "candidate-1d0db1666869f602",
+      "topic": "listening",
+      "claim": "Source contains a listening reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/listening/ListeningAudioPlayer.jsx",
+      "source_line": 2,
+      "source_sha256": "115fbb01ab58d64bd4ce49f70dfdf182621d4d435c125d7359ec69edb59a5cbc"
+    },
+    {
+      "id": "candidate-e8cddc6a7b8539fa",
+      "topic": "reading",
+      "claim": "Source contains a reading reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/listening/ListeningAudioPlayer.jsx",
+      "source_line": 9,
+      "source_sha256": "115fbb01ab58d64bd4ce49f70dfdf182621d4d435c125d7359ec69edb59a5cbc"
+    },
+    {
+      "id": "candidate-07d0a0fb518ac45a",
+      "topic": "listening",
+      "claim": "Source contains a listening reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/listening/ListeningNumbersSpellingView.jsx",
+      "source_line": 2,
+      "source_sha256": "ff6bbfcbf4c7730e54ca62444b8c03741abf445dfa324ecb151f30d7dca4d077"
+    },
+    {
+      "id": "candidate-0b5997dfc2ffd77c",
+      "topic": "speaking",
+      "claim": "Source contains a speaking reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/listening/ListeningNumbersSpellingView.jsx",
+      "source_line": 233,
+      "source_sha256": "ff6bbfcbf4c7730e54ca62444b8c03741abf445dfa324ecb151f30d7dca4d077"
+    },
+    {
+      "id": "candidate-31e4097baa6623d9",
+      "topic": "listening",
+      "claim": "Source contains a listening reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/listening/ListeningPodcastsView.jsx",
+      "source_line": 2,
+      "source_sha256": "2ce31963858161fcaaf028d6323aecc1c1c8574e7730e3d66f5af30ee77d0997"
+    },
+    {
+      "id": "candidate-dab9c0dc0f7ba15c",
+      "topic": "listening",
+      "claim": "Source contains a listening reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/listening/ListeningQuestionRenderer.jsx",
+      "source_line": 2,
+      "source_sha256": "2ce2c1b7d62ac66dc5c71fce57816fa7749cd75f7f1dda457d842199e5eedc24"
+    },
+    {
+      "id": "candidate-100c25dfb6d2ebc1",
+      "topic": "listening",
+      "claim": "Source contains a listening reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/listening/ListeningReviewModal.jsx",
+      "source_line": 2,
+      "source_sha256": "9fcd34627cec44d1ac100c48de93924230267fe35358826b7bc434e9b9e3a765"
+    },
+    {
+      "id": "candidate-260dc04d3e1ad0c9",
+      "topic": "listening",
+      "claim": "Source contains a listening reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/listening/ListeningTranscribingView.jsx",
+      "source_line": 2,
+      "source_sha256": "7191397f298d257c41b8230b84e2f1cec204240b9bd87a0d093578489c47602d"
+    },
+    {
+      "id": "candidate-2b389194502d5185",
+      "topic": "feedback",
+      "claim": "Source contains a feedback reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/listening/ListeningTranscribingView.jsx",
+      "source_line": 7,
+      "source_sha256": "7191397f298d257c41b8230b84e2f1cec204240b9bd87a0d093578489c47602d"
+    },
+    {
+      "id": "candidate-f6c3aaa88e97137e",
+      "topic": "listening",
+      "claim": "Source contains a listening reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/listening/ListeningView.jsx",
+      "source_line": 2,
+      "source_sha256": "fda287225d4ff0986b70f4901d9303a30b11f6f433c75e87e5dffad8a93933cc"
+    },
+    {
+      "id": "candidate-a63c0b2108fc39f3",
+      "topic": "reading",
+      "claim": "Source contains a reading reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/listening/ListeningView.jsx",
+      "source_line": 18,
+      "source_sha256": "fda287225d4ff0986b70f4901d9303a30b11f6f433c75e87e5dffad8a93933cc"
+    },
+    {
+      "id": "candidate-ae0272a3d4783df9",
+      "topic": "reading",
+      "claim": "Source contains a reading reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/reading/NeuroscienceArticleArtwork.jsx",
+      "source_line": 2,
+      "source_sha256": "01fd83067f2bef7bee444d31dc469be58a23d61bb99962d09eb345e4c1dfccfc"
+    },
+    {
+      "id": "candidate-68b71c7178081014",
+      "topic": "feedback",
+      "claim": "Source contains a feedback reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/reading/NeuroscienceArticleArtwork.jsx",
+      "source_line": 235,
+      "source_sha256": "01fd83067f2bef7bee444d31dc469be58a23d61bb99962d09eb345e4c1dfccfc"
+    },
+    {
+      "id": "candidate-55b915edd7021fbf",
+      "topic": "reading",
+      "claim": "Source contains a reading reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/reading/QuestionNavigator.jsx",
+      "source_line": 2,
+      "source_sha256": "9b03b835b35ea6d05aada1555ddfbb62fbc28b18a15c5bddc4dd9a611caf30dd"
+    },
+    {
+      "id": "candidate-f1d55d5321c4bd65",
+      "topic": "reading",
+      "claim": "Source contains a reading reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/reading/ReadingArticlesView.jsx",
+      "source_line": 2,
+      "source_sha256": "190a93f26ce2480afb8d5da2e21a286564370ae8664e86b9625af7f275fd63b9"
+    },
+    {
+      "id": "candidate-62d81c7d12111ef5",
+      "topic": "feedback",
+      "claim": "Source contains a feedback reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/reading/ReadingArticlesView.jsx",
+      "source_line": 13,
+      "source_sha256": "190a93f26ce2480afb8d5da2e21a286564370ae8664e86b9625af7f275fd63b9"
+    },
+    {
+      "id": "candidate-736eecec8a5cafe0",
+      "topic": "reading",
+      "claim": "Source contains a reading reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/reading/ReadingGuessMeaning.jsx",
+      "source_line": 2,
+      "source_sha256": "c84bf41da2f4e171f13fb0ebf035adf0fb1061c309d9d76272f1e3cba9870cd4"
+    },
+    {
+      "id": "candidate-3ff90eb73cdd5cf6",
+      "topic": "reading",
+      "claim": "Source contains a reading reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/reading/ReadingPassageView.jsx",
+      "source_line": 2,
+      "source_sha256": "8376c8f2e11a90a4a5c62d0519dabcbca4d9659e9d1c96c71461cdf54092f1ed"
+    },
+    {
+      "id": "candidate-a376f14f71c7e5d0",
+      "topic": "reading",
+      "claim": "Source contains a reading reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/reading/ReadingQuestionRenderer.jsx",
+      "source_line": 2,
+      "source_sha256": "636a2b67f0f5c8f314d5f58c7446063a9c30ec8a5a94f0f6a744cdb997131279"
+    },
+    {
+      "id": "candidate-062203e2e8bc91cd",
+      "topic": "feedback",
+      "claim": "Source contains a feedback reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/reading/ReadingQuestionRenderer.jsx",
+      "source_line": 24,
+      "source_sha256": "636a2b67f0f5c8f314d5f58c7446063a9c30ec8a5a94f0f6a744cdb997131279"
+    },
+    {
+      "id": "candidate-ff3fb7549469066b",
+      "topic": "reading",
+      "claim": "Source contains a reading reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/reading/ReadingReviewModal.jsx",
+      "source_line": 2,
+      "source_sha256": "6b3f7947d7487039279877e67063c525d2c3be14318d1c6f6b7594a0cf79ef0b"
+    },
+    {
+      "id": "candidate-d52834191d850bb0",
+      "topic": "reading",
+      "claim": "Source contains a reading reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/reading/ReadingSkimmingTrainer.jsx",
+      "source_line": 2,
+      "source_sha256": "159607788839a568d94b82e026815803dd7b47499412fa445e0c45d822a38263"
+    },
+    {
+      "id": "candidate-48ad5218c8c0888f",
+      "topic": "reading",
+      "claim": "Source contains a reading reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/reading/ReadingSpeedTrainer.jsx",
+      "source_line": 2,
+      "source_sha256": "4957432ca6948e35509011ed1d1d527cd8cf72646a3a62ca77ae2d9b54266e3a"
+    },
+    {
+      "id": "candidate-45e19ecf0a79c9d8",
+      "topic": "reading",
+      "claim": "Source contains a reading reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/reading/ReadingView.jsx",
+      "source_line": 2,
+      "source_sha256": "120ed56875db85c0637373a251f6c6c359e6b2889fd9e6fb4939377b39a39d8b"
+    },
+    {
+      "id": "candidate-fdee137a9ab00b32",
+      "topic": "reading",
+      "claim": "Source contains a reading reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/reading/ReadingVocabContext.jsx",
+      "source_line": 2,
+      "source_sha256": "49a2ab0aee710c6bdb2562daeb2886b6476072b7ebe0f151aee73ba1f2a1667d"
+    },
+    {
+      "id": "candidate-7c0eb97dfdf804e5",
+      "topic": "speaking",
+      "claim": "Source contains a speaking reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/speaking/SpeakingView.jsx",
+      "source_line": 2,
+      "source_sha256": "8bc43ecad2c94665f2ea5104ef6d8fa785ddf85d8dbb2bd8d1c97165544d95d5"
+    },
+    {
+      "id": "candidate-a476cee972ebee9b",
+      "topic": "reading",
+      "claim": "Source contains a reading reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/speaking/SpeakingView.jsx",
+      "source_line": 5,
+      "source_sha256": "8bc43ecad2c94665f2ea5104ef6d8fa785ddf85d8dbb2bd8d1c97165544d95d5"
+    },
+    {
+      "id": "candidate-98a87a6d255bfd33",
+      "topic": "listening",
+      "claim": "Source contains a listening reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/speaking/SpeakingView.jsx",
+      "source_line": 5,
+      "source_sha256": "8bc43ecad2c94665f2ea5104ef6d8fa785ddf85d8dbb2bd8d1c97165544d95d5"
+    },
+    {
+      "id": "candidate-1650de96f413ec71",
+      "topic": "localization",
+      "claim": "Source contains a localization reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/speaking/SpeakingView.jsx",
+      "source_line": 18,
+      "source_sha256": "8bc43ecad2c94665f2ea5104ef6d8fa785ddf85d8dbb2bd8d1c97165544d95d5"
+    },
+    {
+      "id": "candidate-a49556d48ed2195a",
+      "topic": "feedback",
+      "claim": "Source contains a feedback reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/speaking/SpeakingView.jsx",
+      "source_line": 77,
+      "source_sha256": "8bc43ecad2c94665f2ea5104ef6d8fa785ddf85d8dbb2bd8d1c97165544d95d5"
+    },
+    {
+      "id": "candidate-5b9f7f75f24b371d",
+      "topic": "writing",
+      "claim": "Source contains a writing reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/writing/WritingEditor.jsx",
+      "source_line": 2,
+      "source_sha256": "5b7ef55daf2e5bebac307db05ab80176b6a602c480a77fc570c6e11345936531"
+    },
+    {
+      "id": "candidate-b29644084e4fd527",
+      "topic": "writing",
+      "claim": "Source contains a writing reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/writing/WritingEssayChecker.jsx",
+      "source_line": 2,
+      "source_sha256": "b27b6f207c6cb3cfc7677a967ac56885e9a6785f7220098e9006c9802bb70ecb"
+    },
+    {
+      "id": "candidate-2c481fa1ea0458a2",
+      "topic": "feedback",
+      "claim": "Source contains a feedback reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/writing/WritingEssayChecker.jsx",
+      "source_line": 9,
+      "source_sha256": "b27b6f207c6cb3cfc7677a967ac56885e9a6785f7220098e9006c9802bb70ecb"
+    },
+    {
+      "id": "candidate-effe6a9c4e47c497",
+      "topic": "writing",
+      "claim": "Source contains a writing reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/writing/WritingModelEssaysView.jsx",
+      "source_line": 2,
+      "source_sha256": "ac5ce834dbeafb25d24842bca27f1019de492762d315bbb6404088f715b20107"
+    },
+    {
+      "id": "candidate-a5b618bc9bd27457",
+      "topic": "writing",
+      "claim": "Source contains a writing reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/writing/WritingPromptView.jsx",
+      "source_line": 2,
+      "source_sha256": "e74bd58eb769a65440f0e83edebd7cff9bca975065d5256827051be247bd260c"
+    },
+    {
+      "id": "candidate-54e5e6befa7fb7b5",
+      "topic": "writing",
+      "claim": "Source contains a writing reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/writing/WritingReviewModal.jsx",
+      "source_line": 2,
+      "source_sha256": "2ba2a0af26b726e54537c81ab575dbb11686139bc1141c643af2a1facdb73379"
+    },
+    {
+      "id": "candidate-6d7d1596e5533937",
+      "topic": "writing",
+      "claim": "Source contains a writing reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/writing/WritingTypingExercise.jsx",
+      "source_line": 2,
+      "source_sha256": "e390b348aaa4f9ee5d23eeb5e30f99976c516620ad665a30daa68d22300c9fac"
+    },
+    {
+      "id": "candidate-0fc0aab94dcd1feb",
+      "topic": "feedback",
+      "claim": "Source contains a feedback reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/writing/WritingTypingExercise.jsx",
+      "source_line": 8,
+      "source_sha256": "e390b348aaa4f9ee5d23eeb5e30f99976c516620ad665a30daa68d22300c9fac"
+    },
+    {
+      "id": "candidate-3d26efdcdc26b29a",
+      "topic": "writing",
+      "claim": "Source contains a writing reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/components/writing/WritingView.jsx",
+      "source_line": 2,
+      "source_sha256": "639fb7325b13b1789a9cdfccaa84287e2281b99d92d9d25562ec6f3d1a71c614"
+    },
+    {
+      "id": "candidate-fe74411fa78a7fe6",
+      "topic": "localization",
+      "claim": "Source contains a localization reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/context/LanguageContext.jsx",
+      "source_line": 7,
+      "source_sha256": "629ed276fb48f1be1872c5610895bdc07761d40a77bebaf7d1059a3bcacbcdc5"
+    },
+    {
+      "id": "candidate-b915c31d2a101822",
+      "topic": "reading",
+      "claim": "Source contains a reading reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/data/cambridgeCatalog.js",
+      "source_line": 5,
+      "source_sha256": "ec3e93148d1e2a53c0a8f47a80394f62138096992df260d4e35a8eaa757c62bc"
+    },
+    {
+      "id": "candidate-32ac7a818a8f3711",
+      "topic": "listening",
+      "claim": "Source contains a listening reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/data/cambridgeCatalog.js",
+      "source_line": 5,
+      "source_sha256": "ec3e93148d1e2a53c0a8f47a80394f62138096992df260d4e35a8eaa757c62bc"
+    },
+    {
+      "id": "candidate-2cbb08a5ef730d7d",
+      "topic": "writing",
+      "claim": "Source contains a writing reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/data/cambridgeCatalog.js",
+      "source_line": 5,
+      "source_sha256": "ec3e93148d1e2a53c0a8f47a80394f62138096992df260d4e35a8eaa757c62bc"
+    },
+    {
+      "id": "candidate-5c79968816e40718",
+      "topic": "feedback",
+      "claim": "Source contains a feedback reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/data/masterStories.js",
+      "source_line": 59,
+      "source_sha256": "d70d2a71f679851dc21cecd5bdaf8e81335516b5e3fc212b7889c1c56a8e2322"
+    },
+    {
+      "id": "candidate-4088e1c462a8e9ce",
+      "topic": "reading",
+      "claim": "Source contains a reading reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/data/masterStories.js",
+      "source_line": 195,
+      "source_sha256": "d70d2a71f679851dc21cecd5bdaf8e81335516b5e3fc212b7889c1c56a8e2322"
+    },
+    {
+      "id": "candidate-6b32d40ca71704c8",
+      "topic": "listening",
+      "claim": "Source contains a listening reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/data/masterStories.js",
+      "source_line": 259,
+      "source_sha256": "d70d2a71f679851dc21cecd5bdaf8e81335516b5e3fc212b7889c1c56a8e2322"
+    },
+    {
+      "id": "candidate-c468698f285ecf67",
+      "topic": "companion",
+      "claim": "Source contains a companion reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/data/masterStories.js",
+      "source_line": 303,
+      "source_sha256": "d70d2a71f679851dc21cecd5bdaf8e81335516b5e3fc212b7889c1c56a8e2322"
+    },
+    {
+      "id": "candidate-e4107147c472b049",
+      "topic": "reading",
+      "claim": "Source contains a reading reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/data/neuroscienceArticles.js",
+      "source_line": 4,
+      "source_sha256": "40c71e175eafdb9d75281ce5ec9a25a496354fe242bc7ad8536254bf321900b3"
+    },
+    {
+      "id": "candidate-d1a9503d390a931f",
+      "topic": "feedback",
+      "claim": "Source contains a feedback reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/data/neuroscienceArticles.js",
+      "source_line": 293,
+      "source_sha256": "40c71e175eafdb9d75281ce5ec9a25a496354fe242bc7ad8536254bf321900b3"
+    },
+    {
+      "id": "candidate-0da6a714ca28911d",
+      "topic": "feedback",
+      "claim": "Source contains a feedback reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/data/neuroscienceSentenceTranslations.js",
+      "source_line": 243,
+      "source_sha256": "05be1744ca6b52f7c4bd4f575c2d334d960badb6d9bccb9b5eae21b2373438de"
+    },
+    {
+      "id": "candidate-39b794924d79a0d3",
+      "topic": "listening",
+      "claim": "Source contains a listening reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/data/part1Data.js",
+      "source_line": 163,
+      "source_sha256": "02038a0f80a34276592bc79f674e6e3912c3fce2001458a9d647842947045711"
+    },
+    {
+      "id": "candidate-4c5a20c2e4aaeb7b",
+      "topic": "feedback",
+      "claim": "Source contains a feedback reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/data/part1Data.js",
+      "source_line": 288,
+      "source_sha256": "02038a0f80a34276592bc79f674e6e3912c3fce2001458a9d647842947045711"
+    },
+    {
+      "id": "candidate-b41887bb9af784fe",
+      "topic": "speaking",
+      "claim": "Source contains a speaking reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/data/part1Data.js",
+      "source_line": 295,
+      "source_sha256": "02038a0f80a34276592bc79f674e6e3912c3fce2001458a9d647842947045711"
+    },
+    {
+      "id": "candidate-e14b9c7ddb090194",
+      "topic": "reading",
+      "claim": "Source contains a reading reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/data/part1Data.js",
+      "source_line": 312,
+      "source_sha256": "02038a0f80a34276592bc79f674e6e3912c3fce2001458a9d647842947045711"
+    },
+    {
+      "id": "candidate-3302279afbc22dcc",
+      "topic": "casual_voice",
+      "claim": "Source contains a casual_voice reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/data/part1Data.js",
+      "source_line": 409,
+      "source_sha256": "02038a0f80a34276592bc79f674e6e3912c3fce2001458a9d647842947045711"
+    },
+    {
+      "id": "candidate-4cb8df65f1e04018",
+      "topic": "companion",
+      "claim": "Source contains a companion reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/data/part1Data.js",
+      "source_line": 1761,
+      "source_sha256": "02038a0f80a34276592bc79f674e6e3912c3fce2001458a9d647842947045711"
+    },
+    {
+      "id": "candidate-e3395d01c488ddb7",
+      "topic": "speaking",
+      "claim": "Source contains a speaking reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/data/part3Data.js",
+      "source_line": 11,
+      "source_sha256": "c9748f0bcddb32f566ad2387fe6820ce0caadc4ee491892dc2d9bb65e415e4fb"
+    },
+    {
+      "id": "candidate-c1c14df4649839e2",
+      "topic": "writing",
+      "claim": "Source contains a writing reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/data/part3Data.js",
+      "source_line": 51,
+      "source_sha256": "c9748f0bcddb32f566ad2387fe6820ce0caadc4ee491892dc2d9bb65e415e4fb"
+    },
+    {
+      "id": "candidate-60587bbff5140000",
+      "topic": "casual_voice",
+      "claim": "Source contains a casual_voice reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/data/shadowingData.js",
+      "source_line": 169,
+      "source_sha256": "e4fae9e74620fa24d072d859ef02e17ab57e788a26b264edf6f8bd35a0ee580d"
+    },
+    {
+      "id": "candidate-94b20bc3d7beb81a",
+      "topic": "listening",
+      "claim": "Source contains a listening reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/examiner/avatar.js",
+      "source_line": 35,
+      "source_sha256": "e1c4381c4e6e5dc384c3e75e6c2aa4818de8f9b874cae4f3eba5e24f01c1c2a2"
+    },
+    {
+      "id": "candidate-ba2de7a85dccc1b9",
+      "topic": "speaking",
+      "claim": "Source contains a speaking reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/examiner/avatar.js",
+      "source_line": 109,
+      "source_sha256": "e1c4381c4e6e5dc384c3e75e6c2aa4818de8f9b874cae4f3eba5e24f01c1c2a2"
+    },
+    {
+      "id": "candidate-ff90c97978e1a1b9",
+      "topic": "speaking",
+      "claim": "Source contains a speaking reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/examiner/engine.js",
+      "source_line": 14,
+      "source_sha256": "e4f01c3b68caa4e0ea48b548cb7e97e989e2eb3eb07368542c49824f59547f9f"
+    },
+    {
+      "id": "candidate-572387e65b157b6b",
+      "topic": "listening",
+      "claim": "Source contains a listening reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/examiner/engine.js",
+      "source_line": 14,
+      "source_sha256": "e4f01c3b68caa4e0ea48b548cb7e97e989e2eb3eb07368542c49824f59547f9f"
+    },
+    {
+      "id": "candidate-1b59b8fe1ee7017d",
+      "topic": "listening",
+      "claim": "Source contains a listening reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/examiner/main.js",
+      "source_line": 15,
+      "source_sha256": "e0723bdeca03920e0b80816f3db3daa0927354b0dca0ccedb0ac77661fec81b5"
+    },
+    {
+      "id": "candidate-b322088f10a31996",
+      "topic": "speaking",
+      "claim": "Source contains a speaking reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/examiner/main.js",
+      "source_line": 21,
+      "source_sha256": "e0723bdeca03920e0b80816f3db3daa0927354b0dca0ccedb0ac77661fec81b5"
+    },
+    {
+      "id": "candidate-f48f5397f7587d3c",
+      "topic": "speaking",
+      "claim": "Source contains a speaking reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/examiner/personas.js",
+      "source_line": 5,
+      "source_sha256": "7db062c2d4a8012cc449c72f7eb0d75a9970845b394ac2209c44dfeaa8cd7e12"
+    },
+    {
+      "id": "candidate-a09b6e95049373cc",
+      "topic": "listening",
+      "claim": "Source contains a listening reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/examiner/presence.js",
+      "source_line": 27,
+      "source_sha256": "ed0b795862d284a9c226341db71289b05e47412c04d98b87ac5a575397ca3a19"
+    },
+    {
+      "id": "candidate-60dde2d731f2bf0d",
+      "topic": "speaking",
+      "claim": "Source contains a speaking reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/examiner/presence.js",
+      "source_line": 136,
+      "source_sha256": "ed0b795862d284a9c226341db71289b05e47412c04d98b87ac5a575397ca3a19"
+    },
+    {
+      "id": "candidate-2be5e4cd85344099",
+      "topic": "companion",
+      "claim": "Source contains a companion reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/features/companion/Cishya3DCharacter.jsx",
+      "source_line": 2,
+      "source_sha256": "311d7469fb400d20b6ba0cdd381d7470a64ef1aa9a5d70f30e2f00ad138843c3"
+    },
+    {
+      "id": "candidate-90ea619953222ef7",
+      "topic": "listening",
+      "claim": "Source contains a listening reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/features/companion/Cishya3DCharacter.jsx",
+      "source_line": 16,
+      "source_sha256": "311d7469fb400d20b6ba0cdd381d7470a64ef1aa9a5d70f30e2f00ad138843c3"
+    },
+    {
+      "id": "candidate-812a3f657cce4e7b",
+      "topic": "speaking",
+      "claim": "Source contains a speaking reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/features/companion/Cishya3DCharacter.jsx",
+      "source_line": 86,
+      "source_sha256": "311d7469fb400d20b6ba0cdd381d7470a64ef1aa9a5d70f30e2f00ad138843c3"
+    },
+    {
+      "id": "candidate-b3d67dcd7fd22e90",
+      "topic": "companion",
+      "claim": "Source contains a companion reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/features/companion/CishyaCompanionHost.jsx",
+      "source_line": 2,
+      "source_sha256": "bbf149c43737531b5c299b942dcfb688c9f26ebad288bb8529d920b64e54359f"
+    },
+    {
+      "id": "candidate-a0bcfc3dfd7d636d",
+      "topic": "localization",
+      "claim": "Source contains a localization reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/features/companion/CishyaCompanionHost.jsx",
+      "source_line": 19,
+      "source_sha256": "bbf149c43737531b5c299b942dcfb688c9f26ebad288bb8529d920b64e54359f"
+    },
+    {
+      "id": "candidate-30564db3b6b96c2c",
+      "topic": "companion",
+      "claim": "Source contains a companion reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/features/companion/CishyaCompanionPanel.jsx",
+      "source_line": 2,
+      "source_sha256": "cb68be6b983567bf67277feb312802f0ca64693a7588b5274be23f8c0347e1a4"
+    },
+    {
+      "id": "candidate-292823cb54ccab1a",
+      "topic": "feedback",
+      "claim": "Source contains a feedback reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/features/companion/CishyaCompanionPanel.jsx",
+      "source_line": 8,
+      "source_sha256": "cb68be6b983567bf67277feb312802f0ca64693a7588b5274be23f8c0347e1a4"
+    },
+    {
+      "id": "candidate-73e71f2b8bf87ff2",
+      "topic": "localization",
+      "claim": "Source contains a localization reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/features/companion/CishyaCompanionPanel.jsx",
+      "source_line": 22,
+      "source_sha256": "cb68be6b983567bf67277feb312802f0ca64693a7588b5274be23f8c0347e1a4"
+    },
+    {
+      "id": "candidate-56028b7e17ce59a1",
+      "topic": "speaking",
+      "claim": "Source contains a speaking reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/features/companion/CishyaCompanionPanel.jsx",
+      "source_line": 118,
+      "source_sha256": "cb68be6b983567bf67277feb312802f0ca64693a7588b5274be23f8c0347e1a4"
+    },
+    {
+      "id": "candidate-e3b6ad83c48b9036",
+      "topic": "listening",
+      "claim": "Source contains a listening reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/features/companion/CishyaCompanionPanel.jsx",
+      "source_line": 118,
+      "source_sha256": "cb68be6b983567bf67277feb312802f0ca64693a7588b5274be23f8c0347e1a4"
+    },
+    {
+      "id": "candidate-33a606b076274f0d",
+      "topic": "recording",
+      "claim": "Source contains a recording reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/features/companion/CishyaCompanionPanel.jsx",
+      "source_line": 242,
+      "source_sha256": "cb68be6b983567bf67277feb312802f0ca64693a7588b5274be23f8c0347e1a4"
+    },
+    {
+      "id": "candidate-91f8fd2758b4571d",
+      "topic": "reading",
+      "claim": "Source contains a reading reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/features/companion/CishyaCompanionPanel.jsx",
+      "source_line": 304,
+      "source_sha256": "cb68be6b983567bf67277feb312802f0ca64693a7588b5274be23f8c0347e1a4"
+    },
+    {
+      "id": "candidate-17d27f9fb0be2aa1",
+      "topic": "writing",
+      "claim": "Source contains a writing reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/features/companion/CishyaCompanionPanel.jsx",
+      "source_line": 304,
+      "source_sha256": "cb68be6b983567bf67277feb312802f0ca64693a7588b5274be23f8c0347e1a4"
+    },
+    {
+      "id": "candidate-5a73186c9e101369",
+      "topic": "companion",
+      "claim": "Source contains a companion reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/features/companion/CishyaExplainerVideoModal.jsx",
+      "source_line": 2,
+      "source_sha256": "4868852e08a6ad5d7ea0ad4a1eccd1db0c3b851be296943d5d6e758f23cebb2c"
+    },
+    {
+      "id": "candidate-47fd37de3b83548d",
+      "topic": "speaking",
+      "claim": "Source contains a speaking reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/features/companion/CishyaExplainerVideoModal.jsx",
+      "source_line": 43,
+      "source_sha256": "4868852e08a6ad5d7ea0ad4a1eccd1db0c3b851be296943d5d6e758f23cebb2c"
+    },
+    {
+      "id": "candidate-29625fe076817509",
+      "topic": "reading",
+      "claim": "Source contains a reading reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/features/companion/CishyaExplainerVideoModal.jsx",
+      "source_line": 43,
+      "source_sha256": "4868852e08a6ad5d7ea0ad4a1eccd1db0c3b851be296943d5d6e758f23cebb2c"
+    },
+    {
+      "id": "candidate-f29a3eba191f1c28",
+      "topic": "listening",
+      "claim": "Source contains a listening reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/features/companion/CishyaExplainerVideoModal.jsx",
+      "source_line": 43,
+      "source_sha256": "4868852e08a6ad5d7ea0ad4a1eccd1db0c3b851be296943d5d6e758f23cebb2c"
+    },
+    {
+      "id": "candidate-ae9c7b0358193eff",
+      "topic": "writing",
+      "claim": "Source contains a writing reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/features/companion/CishyaExplainerVideoModal.jsx",
+      "source_line": 43,
+      "source_sha256": "4868852e08a6ad5d7ea0ad4a1eccd1db0c3b851be296943d5d6e758f23cebb2c"
+    },
+    {
+      "id": "candidate-591eca0b863731ca",
+      "topic": "tasks",
+      "claim": "Source contains a tasks reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/features/companion/CishyaExplainerVideoModal.jsx",
+      "source_line": 73,
+      "source_sha256": "4868852e08a6ad5d7ea0ad4a1eccd1db0c3b851be296943d5d6e758f23cebb2c"
+    },
+    {
+      "id": "candidate-a02e60e8e53ac13d",
+      "topic": "companion",
+      "claim": "Source contains a companion reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/features/companion/CompanionWelcomeTour.jsx",
+      "source_line": 2,
+      "source_sha256": "dc4cdfd7ada5e08fd0262206d1c9d721a7a4b1a2b2ae912a65b10929c08d6527"
+    },
+    {
+      "id": "candidate-75d8097da0e0cbcf",
+      "topic": "speaking",
+      "claim": "Source contains a speaking reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/features/companion/CompanionWelcomeTour.jsx",
+      "source_line": 9,
+      "source_sha256": "dc4cdfd7ada5e08fd0262206d1c9d721a7a4b1a2b2ae912a65b10929c08d6527"
+    },
+    {
+      "id": "candidate-3d7bd5ef7e22e519",
+      "topic": "localization",
+      "claim": "Source contains a localization reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/features/companion/CompanionWelcomeTour.jsx",
+      "source_line": 19,
+      "source_sha256": "dc4cdfd7ada5e08fd0262206d1c9d721a7a4b1a2b2ae912a65b10929c08d6527"
+    },
+    {
+      "id": "candidate-517d505c14493dce",
+      "topic": "reading",
+      "claim": "Source contains a reading reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/features/companion/CompanionWelcomeTour.jsx",
+      "source_line": 52,
+      "source_sha256": "dc4cdfd7ada5e08fd0262206d1c9d721a7a4b1a2b2ae912a65b10929c08d6527"
+    },
+    {
+      "id": "candidate-e111491b07553d00",
+      "topic": "listening",
+      "claim": "Source contains a listening reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/features/companion/CompanionWelcomeTour.jsx",
+      "source_line": 63,
+      "source_sha256": "dc4cdfd7ada5e08fd0262206d1c9d721a7a4b1a2b2ae912a65b10929c08d6527"
+    },
+    {
+      "id": "candidate-e78a99e691d5ebf4",
+      "topic": "writing",
+      "claim": "Source contains a writing reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/features/companion/CompanionWelcomeTour.jsx",
+      "source_line": 85,
+      "source_sha256": "dc4cdfd7ada5e08fd0262206d1c9d721a7a4b1a2b2ae912a65b10929c08d6527"
+    },
+    {
+      "id": "candidate-7782b1d769c5f73f",
+      "topic": "feedback",
+      "claim": "Source contains a feedback reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/features/companion/CompanionWelcomeTour.jsx",
+      "source_line": 90,
+      "source_sha256": "dc4cdfd7ada5e08fd0262206d1c9d721a7a4b1a2b2ae912a65b10929c08d6527"
+    },
+    {
+      "id": "candidate-0f9b954a4a552c1a",
+      "topic": "companion",
+      "claim": "Source contains a companion reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/features/companion/TechnicalHelpModal.jsx",
+      "source_line": 2,
+      "source_sha256": "31c95885844d793fe788932d09e893843bbe608078dee0f07eacc8b275b2c4c5"
+    },
+    {
+      "id": "candidate-ce5e02c420e26b72",
+      "topic": "localization",
+      "claim": "Source contains a localization reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/features/companion/TechnicalHelpModal.jsx",
+      "source_line": 14,
+      "source_sha256": "31c95885844d793fe788932d09e893843bbe608078dee0f07eacc8b275b2c4c5"
+    },
+    {
+      "id": "candidate-bec3cae8835a1050",
+      "topic": "recording",
+      "claim": "Source contains a recording reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/features/companion/TechnicalHelpModal.jsx",
+      "source_line": 28,
+      "source_sha256": "31c95885844d793fe788932d09e893843bbe608078dee0f07eacc8b275b2c4c5"
+    },
+    {
+      "id": "candidate-372723ff6b018be3",
+      "topic": "casual_voice",
+      "claim": "Source contains a casual_voice reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/features/companion/TechnicalHelpModal.jsx",
+      "source_line": 135,
+      "source_sha256": "31c95885844d793fe788932d09e893843bbe608078dee0f07eacc8b275b2c4c5"
+    },
+    {
+      "id": "candidate-15bd3fc0e92e49cf",
+      "topic": "companion",
+      "claim": "Source contains a companion reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/features/companion/companionAssets.js",
+      "source_line": 2,
+      "source_sha256": "6ab59c9c0fd7f5b009a6b32ad86079e7c18763efc7bafbaaf2a28c70109d9a7a"
+    },
+    {
+      "id": "candidate-1759508f88be9231",
+      "topic": "listening",
+      "claim": "Source contains a listening reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/features/companion/companionAssets.js",
+      "source_line": 42,
+      "source_sha256": "6ab59c9c0fd7f5b009a6b32ad86079e7c18763efc7bafbaaf2a28c70109d9a7a"
+    },
+    {
+      "id": "candidate-55944b282da9b7a4",
+      "topic": "speaking",
+      "claim": "Source contains a speaking reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/features/companion/companionAssets.js",
+      "source_line": 44,
+      "source_sha256": "6ab59c9c0fd7f5b009a6b32ad86079e7c18763efc7bafbaaf2a28c70109d9a7a"
+    },
+    {
+      "id": "candidate-3f0898886fa1fb54",
+      "topic": "companion",
+      "claim": "Source contains a companion reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/features/companion/companionConfig.js",
+      "source_line": 2,
+      "source_sha256": "9a39a022050c87c72d05e6b9e292feec9ab55e35afba47f0319781daca320fb1"
+    },
+    {
+      "id": "candidate-f01e731a9f012efb",
+      "topic": "companion",
+      "claim": "Source contains a companion reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/features/companion/focusLock.js",
+      "source_line": 2,
+      "source_sha256": "094d9637c8b57ae16669f10666d1de65d9975d03dad2ef34d5211c08011a9122"
+    },
+    {
+      "id": "candidate-545b42de59d74aaf",
+      "topic": "speaking",
+      "claim": "Source contains a speaking reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/features/companion/focusLock.js",
+      "source_line": 8,
+      "source_sha256": "094d9637c8b57ae16669f10666d1de65d9975d03dad2ef34d5211c08011a9122"
+    },
+    {
+      "id": "candidate-eabf4e2564a14c41",
+      "topic": "reading",
+      "claim": "Source contains a reading reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/features/companion/focusLock.js",
+      "source_line": 8,
+      "source_sha256": "094d9637c8b57ae16669f10666d1de65d9975d03dad2ef34d5211c08011a9122"
+    },
+    {
+      "id": "candidate-f767d53d4d9fecde",
+      "topic": "listening",
+      "claim": "Source contains a listening reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/features/companion/focusLock.js",
+      "source_line": 9,
+      "source_sha256": "094d9637c8b57ae16669f10666d1de65d9975d03dad2ef34d5211c08011a9122"
+    },
+    {
+      "id": "candidate-e65a38e08901c6a4",
+      "topic": "writing",
+      "claim": "Source contains a writing reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/features/companion/focusLock.js",
+      "source_line": 9,
+      "source_sha256": "094d9637c8b57ae16669f10666d1de65d9975d03dad2ef34d5211c08011a9122"
+    },
+    {
+      "id": "candidate-75e9c0cea7b2c7ba",
+      "topic": "companion",
+      "claim": "Source contains a companion reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/features/companion/index.js",
+      "source_line": 2,
+      "source_sha256": "a8dd306c49912ad86d432d126662a5db9973f8243ff4b915ecedeb549cd73227"
+    },
+    {
+      "id": "candidate-e20126caa5a34863",
+      "topic": "listening",
+      "claim": "Source contains a listening reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/hooks/useCishyaVoiceSession.ts",
+      "source_line": 5,
+      "source_sha256": "9e25c2cd518ffc5fdff45b385dab9879f957515e2a82aa5d5d61d764551fec1e"
+    },
+    {
+      "id": "candidate-babe39cf7868ff50",
+      "topic": "speaking",
+      "claim": "Source contains a speaking reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/hooks/useCishyaVoiceSession.ts",
+      "source_line": 8,
+      "source_sha256": "9e25c2cd518ffc5fdff45b385dab9879f957515e2a82aa5d5d61d764551fec1e"
+    },
+    {
+      "id": "candidate-d79699eff453d8e1",
+      "topic": "speaking",
+      "claim": "Source contains a speaking reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/hooks/useCrossSkillIntelligence.js",
+      "source_line": 5,
+      "source_sha256": "e8c6099cd78279c1f82866ebb6f8cca14e92ef72853653898eb3e19e56be2cc2"
+    },
+    {
+      "id": "candidate-da742f098fd09107",
+      "topic": "reading",
+      "claim": "Source contains a reading reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/hooks/useCrossSkillIntelligence.js",
+      "source_line": 5,
+      "source_sha256": "e8c6099cd78279c1f82866ebb6f8cca14e92ef72853653898eb3e19e56be2cc2"
+    },
+    {
+      "id": "candidate-97d5e4d963b532e9",
+      "topic": "listening",
+      "claim": "Source contains a listening reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/hooks/useCrossSkillIntelligence.js",
+      "source_line": 5,
+      "source_sha256": "e8c6099cd78279c1f82866ebb6f8cca14e92ef72853653898eb3e19e56be2cc2"
+    },
+    {
+      "id": "candidate-84263dc4d8d09f9e",
+      "topic": "writing",
+      "claim": "Source contains a writing reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/hooks/useCrossSkillIntelligence.js",
+      "source_line": 5,
+      "source_sha256": "e8c6099cd78279c1f82866ebb6f8cca14e92ef72853653898eb3e19e56be2cc2"
+    },
+    {
+      "id": "candidate-34315ff6ba390a1f",
+      "topic": "localization",
+      "claim": "Source contains a localization reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/hooks/useCrossSkillIntelligence.js",
+      "source_line": 12,
+      "source_sha256": "e8c6099cd78279c1f82866ebb6f8cca14e92ef72853653898eb3e19e56be2cc2"
+    },
+    {
+      "id": "candidate-7299ea972f624c8d",
+      "topic": "reading",
+      "claim": "Source contains a reading reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/locales/en.js",
+      "source_line": 41,
+      "source_sha256": "f92a39935d17d2b0bbaf234083153474d122b3e899e44fad9910d0d79b3e4a19"
+    },
+    {
+      "id": "candidate-5e22962b1eac6cac",
+      "topic": "listening",
+      "claim": "Source contains a listening reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/locales/en.js",
+      "source_line": 42,
+      "source_sha256": "f92a39935d17d2b0bbaf234083153474d122b3e899e44fad9910d0d79b3e4a19"
+    },
+    {
+      "id": "candidate-00494368f6777f5b",
+      "topic": "writing",
+      "claim": "Source contains a writing reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/locales/en.js",
+      "source_line": 43,
+      "source_sha256": "f92a39935d17d2b0bbaf234083153474d122b3e899e44fad9910d0d79b3e4a19"
+    },
+    {
+      "id": "candidate-1cd36577ac2237e1",
+      "topic": "speaking",
+      "claim": "Source contains a speaking reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/locales/en.js",
+      "source_line": 44,
+      "source_sha256": "f92a39935d17d2b0bbaf234083153474d122b3e899e44fad9910d0d79b3e4a19"
+    },
+    {
+      "id": "candidate-b1f487abb85a7064",
+      "topic": "feedback",
+      "claim": "Source contains a feedback reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/locales/en.js",
+      "source_line": 74,
+      "source_sha256": "f92a39935d17d2b0bbaf234083153474d122b3e899e44fad9910d0d79b3e4a19"
+    },
+    {
+      "id": "candidate-31c01e00e8b34551",
+      "topic": "companion",
+      "claim": "Source contains a companion reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/locales/en.js",
+      "source_line": 430,
+      "source_sha256": "f92a39935d17d2b0bbaf234083153474d122b3e899e44fad9910d0d79b3e4a19"
+    },
+    {
+      "id": "candidate-6fea102230fb1c57",
+      "topic": "reading",
+      "claim": "Source contains a reading reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/locales/uz.js",
+      "source_line": 41,
+      "source_sha256": "da895f11d72b837bffd0bb8472d285f304e28115493e9e7218f96b48f56f56a6"
+    },
+    {
+      "id": "candidate-c73c5ddd38bb1a2c",
+      "topic": "listening",
+      "claim": "Source contains a listening reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/locales/uz.js",
+      "source_line": 42,
+      "source_sha256": "da895f11d72b837bffd0bb8472d285f304e28115493e9e7218f96b48f56f56a6"
+    },
+    {
+      "id": "candidate-44046aba4bafd13f",
+      "topic": "writing",
+      "claim": "Source contains a writing reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/locales/uz.js",
+      "source_line": 43,
+      "source_sha256": "da895f11d72b837bffd0bb8472d285f304e28115493e9e7218f96b48f56f56a6"
+    },
+    {
+      "id": "candidate-8b3de8631a527021",
+      "topic": "speaking",
+      "claim": "Source contains a speaking reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/locales/uz.js",
+      "source_line": 44,
+      "source_sha256": "da895f11d72b837bffd0bb8472d285f304e28115493e9e7218f96b48f56f56a6"
+    },
+    {
+      "id": "candidate-d14389057332339f",
+      "topic": "feedback",
+      "claim": "Source contains a feedback reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/locales/uz.js",
+      "source_line": 393,
+      "source_sha256": "da895f11d72b837bffd0bb8472d285f304e28115493e9e7218f96b48f56f56a6"
+    },
+    {
+      "id": "candidate-21b0aebd02f9489b",
+      "topic": "companion",
+      "claim": "Source contains a companion reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/locales/uz.js",
+      "source_line": 430,
+      "source_sha256": "da895f11d72b837bffd0bb8472d285f304e28115493e9e7218f96b48f56f56a6"
+    },
+    {
+      "id": "candidate-2f8716ac272d45f1",
+      "topic": "speaking",
+      "claim": "Source contains a speaking reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/locales/marketing/en.js",
+      "source_line": 11,
+      "source_sha256": "e9acec5268e9f1a54a0f5c22531b6b77f190b1d522a2d6bbe8b261a8ad3fd1dc"
+    },
+    {
+      "id": "candidate-76893ac88cd9f1ed",
+      "topic": "feedback",
+      "claim": "Source contains a feedback reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/locales/marketing/en.js",
+      "source_line": 34,
+      "source_sha256": "e9acec5268e9f1a54a0f5c22531b6b77f190b1d522a2d6bbe8b261a8ad3fd1dc"
+    },
+    {
+      "id": "candidate-3178c7dcc88f3c57",
+      "topic": "reading",
+      "claim": "Source contains a reading reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/locales/marketing/en.js",
+      "source_line": 34,
+      "source_sha256": "e9acec5268e9f1a54a0f5c22531b6b77f190b1d522a2d6bbe8b261a8ad3fd1dc"
+    },
+    {
+      "id": "candidate-6559116006118b55",
+      "topic": "listening",
+      "claim": "Source contains a listening reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/locales/marketing/en.js",
+      "source_line": 34,
+      "source_sha256": "e9acec5268e9f1a54a0f5c22531b6b77f190b1d522a2d6bbe8b261a8ad3fd1dc"
+    },
+    {
+      "id": "candidate-1e39c55d03f21730",
+      "topic": "writing",
+      "claim": "Source contains a writing reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/locales/marketing/en.js",
+      "source_line": 34,
+      "source_sha256": "e9acec5268e9f1a54a0f5c22531b6b77f190b1d522a2d6bbe8b261a8ad3fd1dc"
+    },
+    {
+      "id": "candidate-43a0ff5d838567a0",
+      "topic": "speaking",
+      "claim": "Source contains a speaking reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/locales/marketing/ru.js",
+      "source_line": 11,
+      "source_sha256": "b699ef25ba066ac962e2db228998a6b7c00678ab66128bdafbc3567b3c039604"
+    },
+    {
+      "id": "candidate-22aa238f9403f904",
+      "topic": "reading",
+      "claim": "Source contains a reading reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/locales/marketing/ru.js",
+      "source_line": 34,
+      "source_sha256": "b699ef25ba066ac962e2db228998a6b7c00678ab66128bdafbc3567b3c039604"
+    },
+    {
+      "id": "candidate-d251d17072aec6fd",
+      "topic": "listening",
+      "claim": "Source contains a listening reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/locales/marketing/ru.js",
+      "source_line": 34,
+      "source_sha256": "b699ef25ba066ac962e2db228998a6b7c00678ab66128bdafbc3567b3c039604"
+    },
+    {
+      "id": "candidate-61b68398fb926414",
+      "topic": "writing",
+      "claim": "Source contains a writing reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/locales/marketing/ru.js",
+      "source_line": 34,
+      "source_sha256": "b699ef25ba066ac962e2db228998a6b7c00678ab66128bdafbc3567b3c039604"
+    },
+    {
+      "id": "candidate-c2ed7159c6b4d491",
+      "topic": "feedback",
+      "claim": "Source contains a feedback reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/locales/marketing/ru.js",
+      "source_line": 103,
+      "source_sha256": "b699ef25ba066ac962e2db228998a6b7c00678ab66128bdafbc3567b3c039604"
+    },
+    {
+      "id": "candidate-d640a8e0494b4974",
+      "topic": "speaking",
+      "claim": "Source contains a speaking reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/locales/marketing/uz.js",
+      "source_line": 11,
+      "source_sha256": "78a4764a278813752ab615188ab71daa34a8dbefc11e40962a3f308cd07cba89"
+    },
+    {
+      "id": "candidate-67690178aae392eb",
+      "topic": "reading",
+      "claim": "Source contains a reading reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/locales/marketing/uz.js",
+      "source_line": 34,
+      "source_sha256": "78a4764a278813752ab615188ab71daa34a8dbefc11e40962a3f308cd07cba89"
+    },
+    {
+      "id": "candidate-fc56f3f6e650aae8",
+      "topic": "listening",
+      "claim": "Source contains a listening reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/locales/marketing/uz.js",
+      "source_line": 34,
+      "source_sha256": "78a4764a278813752ab615188ab71daa34a8dbefc11e40962a3f308cd07cba89"
+    },
+    {
+      "id": "candidate-98840bf856d84f08",
+      "topic": "writing",
+      "claim": "Source contains a writing reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/locales/marketing/uz.js",
+      "source_line": 34,
+      "source_sha256": "78a4764a278813752ab615188ab71daa34a8dbefc11e40962a3f308cd07cba89"
+    },
+    {
+      "id": "candidate-07ae5d7f9ed95805",
+      "topic": "feedback",
+      "claim": "Source contains a feedback reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/locales/marketing/uz.js",
+      "source_line": 103,
+      "source_sha256": "78a4764a278813752ab615188ab71daa34a8dbefc11e40962a3f308cd07cba89"
+    },
+    {
+      "id": "candidate-a0e874173b806f15",
+      "topic": "speaking",
+      "claim": "Source contains a speaking reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/utils/aiDiagnostics.js",
+      "source_line": 15,
+      "source_sha256": "b4e0d4d235e77ed31b4cd9ef993a4e3d41401e3fdb357c6048fa71c4a5c7b559"
+    },
+    {
+      "id": "candidate-744950dea20be5f1",
+      "topic": "speaking",
+      "claim": "Source contains a speaking reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/utils/assessmentContract.js",
+      "source_line": 3,
+      "source_sha256": "9920688952d07b0193311e29bb59d5c30cedcda47d72018ff81d9fc7ee63ac8f"
+    },
+    {
+      "id": "candidate-d420150510660e7a",
+      "topic": "feedback",
+      "claim": "Source contains a feedback reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/utils/assessmentContract.js",
+      "source_line": 389,
+      "source_sha256": "9920688952d07b0193311e29bb59d5c30cedcda47d72018ff81d9fc7ee63ac8f"
+    },
+    {
+      "id": "candidate-f3649afd602d64d7",
+      "topic": "speaking",
+      "claim": "Source contains a speaking reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/utils/audioCaptureHelper.js",
+      "source_line": 4,
+      "source_sha256": "159a2ea4697d6a7dc24809977d76c49054733fcbada96ec85b0f10208ce11efe"
+    },
+    {
+      "id": "candidate-7f2e90e83768f242",
+      "topic": "recording",
+      "claim": "Source contains a recording reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/utils/audioCaptureHelper.js",
+      "source_line": 15,
+      "source_sha256": "159a2ea4697d6a7dc24809977d76c49054733fcbada96ec85b0f10208ce11efe"
+    },
+    {
+      "id": "candidate-b7267e84f18895aa",
+      "topic": "feedback",
+      "claim": "Source contains a feedback reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/utils/examinerVoiceEngine.js",
+      "source_line": 9,
+      "source_sha256": "4d646ee39c2446f6012b8432aaced28e9ab72c23178db5c132515342003e231c"
+    },
+    {
+      "id": "candidate-1fed27db3dc83d7f",
+      "topic": "speaking",
+      "claim": "Source contains a speaking reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/utils/examinerVoiceEngine.js",
+      "source_line": 225,
+      "source_sha256": "4d646ee39c2446f6012b8432aaced28e9ab72c23178db5c132515342003e231c"
+    },
+    {
+      "id": "candidate-a0d6e5932d3840e5",
+      "topic": "speaking",
+      "claim": "Source contains a speaking reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/utils/ieltsFeedbackEngine.js",
+      "source_line": 3,
+      "source_sha256": "2fd78c5415fc3352e35ce11423c79c46e6cdec3b0be5d719beaa32fb868caecc"
+    },
+    {
+      "id": "candidate-b55aa65cb7d9cdd6",
+      "topic": "companion",
+      "claim": "Source contains a companion reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/utils/ieltsFeedbackEngine.js",
+      "source_line": 348,
+      "source_sha256": "2fd78c5415fc3352e35ce11423c79c46e6cdec3b0be5d719beaa32fb868caecc"
+    },
+    {
+      "id": "candidate-4b8cb5f581cec25f",
+      "topic": "reading",
+      "claim": "Source contains a reading reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/utils/ieltsFeedbackEngine.js",
+      "source_line": 357,
+      "source_sha256": "2fd78c5415fc3352e35ce11423c79c46e6cdec3b0be5d719beaa32fb868caecc"
+    },
+    {
+      "id": "candidate-ba5db7bf9e762372",
+      "topic": "tiers",
+      "claim": "Source contains a tiers reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/utils/planConfig.js",
+      "source_line": 2,
+      "source_sha256": "de68eab32b241898f478e52320dba62854d59a677c83f1c7d295739f0b7c91ab"
+    },
+    {
+      "id": "candidate-5c41401caaf4b3ad",
+      "topic": "speaking",
+      "claim": "Source contains a speaking reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/utils/planConfig.js",
+      "source_line": 38,
+      "source_sha256": "de68eab32b241898f478e52320dba62854d59a677c83f1c7d295739f0b7c91ab"
+    },
+    {
+      "id": "candidate-2a69ef7b7cfc6bce",
+      "topic": "feedback",
+      "claim": "Source contains a feedback reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/utils/planConfig.js",
+      "source_line": 47,
+      "source_sha256": "de68eab32b241898f478e52320dba62854d59a677c83f1c7d295739f0b7c91ab"
+    },
+    {
+      "id": "candidate-3b87f83cf5a37139",
+      "topic": "speaking",
+      "claim": "Source contains a speaking reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/utils/releaseConfig.js",
+      "source_line": 6,
+      "source_sha256": "94b3ac77a68397ffe2e376dfba23a280a6c642576bd383851e12c4e029249dac"
+    },
+    {
+      "id": "candidate-dec5338486967cc9",
+      "topic": "reading",
+      "claim": "Source contains a reading reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/utils/releaseConfig.js",
+      "source_line": 7,
+      "source_sha256": "94b3ac77a68397ffe2e376dfba23a280a6c642576bd383851e12c4e029249dac"
+    },
+    {
+      "id": "candidate-7095032a0fdde216",
+      "topic": "listening",
+      "claim": "Source contains a listening reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/utils/releaseConfig.js",
+      "source_line": 7,
+      "source_sha256": "94b3ac77a68397ffe2e376dfba23a280a6c642576bd383851e12c4e029249dac"
+    },
+    {
+      "id": "candidate-7205ee6bf3e46bb3",
+      "topic": "writing",
+      "claim": "Source contains a writing reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/utils/releaseConfig.js",
+      "source_line": 7,
+      "source_sha256": "94b3ac77a68397ffe2e376dfba23a280a6c642576bd383851e12c4e029249dac"
+    },
+    {
+      "id": "candidate-9ec7662333ccad70",
+      "topic": "speaking",
+      "claim": "Source contains a speaking reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/utils/sharedAssessmentSchema.js",
+      "source_line": 8,
+      "source_sha256": "2c79c59d02b08b11e74265b6b6a4ad16162a3efeab1901832c136cfca8fa1be2"
+    },
+    {
+      "id": "candidate-b9c5a2246254b9ee",
+      "topic": "reading",
+      "claim": "Source contains a reading reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/utils/sharedAssessmentSchema.js",
+      "source_line": 8,
+      "source_sha256": "2c79c59d02b08b11e74265b6b6a4ad16162a3efeab1901832c136cfca8fa1be2"
+    },
+    {
+      "id": "candidate-b9da02bc00f56d38",
+      "topic": "listening",
+      "claim": "Source contains a listening reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/utils/sharedAssessmentSchema.js",
+      "source_line": 8,
+      "source_sha256": "2c79c59d02b08b11e74265b6b6a4ad16162a3efeab1901832c136cfca8fa1be2"
+    },
+    {
+      "id": "candidate-5bbb34fbe553bd11",
+      "topic": "writing",
+      "claim": "Source contains a writing reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/utils/sharedAssessmentSchema.js",
+      "source_line": 8,
+      "source_sha256": "2c79c59d02b08b11e74265b6b6a4ad16162a3efeab1901832c136cfca8fa1be2"
+    },
+    {
+      "id": "candidate-5ee2a424ad6241d9",
+      "topic": "speaking",
+      "claim": "Source contains a speaking reference; behavior needs review",
+      "status": "code_reference_unverified",
+      "source_path": "src/utils/storyGenerator.js",
+      "source_line": 3,
+      "source_sha256": "6205e7540169dbdddd71182a9d2547108ec2271fd563002fd30168d3dfc1c189"
+    }
+  ],
+  "public_feature_claims": []
+}

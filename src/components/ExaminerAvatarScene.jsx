@@ -38,6 +38,8 @@ export default function ExaminerAvatarScene({
   overlayFooter = null,
   children = null,
   isFullscreen = false,
+  enableAnxietySimulator = true,
+  onAnxietyCueChange = null,
 }) {
   const containerRef = useRef(null);
   const avatarInstanceRef = useRef(null);
@@ -45,6 +47,8 @@ export default function ExaminerAvatarScene({
   const [statusMessage, setStatusMessage] = useState('');
   const [internalView, setInternalView] = useState(view);
   const [internalAppearance, setInternalAppearance] = useState(appearanceMode);
+  const [anxietyActive, setAnxietyActive] = useState(enableAnxietySimulator);
+  const [currentAnxietyCue, setCurrentAnxietyCue] = useState(null);
 
   const persona = findPersona(personaId);
   const isEvelyn = persona?.id === 'evelyn';
@@ -58,6 +62,16 @@ export default function ExaminerAvatarScene({
   useEffect(() => {
     setInternalAppearance(appearanceMode);
   }, [appearanceMode]);
+
+  useEffect(() => {
+    setAnxietyActive(enableAnxietySimulator);
+  }, [enableAnxietySimulator]);
+
+  useEffect(() => {
+    if (avatarInstanceRef.current) {
+      avatarInstanceRef.current.setAnxietySimulator(anxietyActive);
+    }
+  }, [anxietyActive]);
 
   const updateStatus = useCallback((msg) => {
     setStatusMessage(msg);
@@ -95,6 +109,13 @@ export default function ExaminerAvatarScene({
       avatar = new ExaminerAvatar(host, {
         persona,
         reducedMotion,
+        enableAnxietySimulator: anxietyActive,
+        onAnxietyCue: (cue) => {
+          if (!isCancelled) {
+            setCurrentAnxietyCue(cue);
+            if (onAnxietyCueChange) onAnxietyCueChange(cue);
+          }
+        },
         onStatus: (statusText) => {
           if (!isCancelled) {
             updateStatus(statusText);
@@ -364,6 +385,31 @@ export default function ExaminerAvatarScene({
                   {internalView === 'closeup' ? 'Close-up' : 'Interview View'}
                 </span>
               )}
+
+              {shouldUse3D && loadStatus === 'ready' && (
+                <button
+                  type="button"
+                  onClick={() => setAnxietyActive(prev => !prev)}
+                  className="glass-badge"
+                  style={{
+                    fontSize: '0.66rem',
+                    padding: '0.25rem 0.6rem',
+                    background: anxietyActive ? 'rgba(239, 68, 68, 0.22)' : 'rgba(255, 255, 255, 0.08)',
+                    borderColor: anxietyActive ? 'rgba(239, 68, 68, 0.5)' : 'rgba(255, 255, 255, 0.2)',
+                    color: anxietyActive ? '#fca5a5' : 'var(--text-sub)',
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                    pointerEvents: 'auto',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '0.35rem',
+                  }}
+                  title={anxietyActive ? 'Examiner Stress Simulator Active (marking notes, checking timer, scrutiny)' : 'Stress Simulator Off'}
+                >
+                  <span>🎭</span>
+                  <span>Stress Sim: {anxietyActive ? 'ON' : 'OFF'}</span>
+                </button>
+              )}
             </div>
 
             {/* State Pill */}
@@ -384,6 +430,90 @@ export default function ExaminerAvatarScene({
               {stateIcon}
               <span>{stateLabels[state] || state}</span>
             </span>
+          </div>
+        )}
+
+        {/* Dynamic Psychological Anxiety / Stress Cue Pill */}
+        {anxietyActive && currentAnxietyCue && currentAnxietyCue.type !== 'receptive' && state === 'listening' && (
+          <div
+            style={{
+              position: 'absolute',
+              top: isFullscreen ? '4.5rem' : '3.6rem',
+              left: '50%',
+              transform: 'translateX(-50%)',
+              zIndex: 15,
+              pointerEvents: 'none',
+              animation: 'popoverFadeIn 0.25s ease-out forwards',
+            }}
+          >
+            <div
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.5rem',
+                padding: '0.45rem 1.15rem',
+                borderRadius: '999px',
+                background: currentAnxietyCue.type === 'marking_notes'
+                  ? 'rgba(245, 158, 11, 0.28)'
+                  : currentAnxietyCue.type === 'checking_timer'
+                  ? 'rgba(6, 182, 212, 0.28)'
+                  : 'rgba(168, 85, 247, 0.28)',
+                border: currentAnxietyCue.type === 'marking_notes'
+                  ? '1.5px solid rgba(245, 158, 11, 0.65)'
+                  : currentAnxietyCue.type === 'checking_timer'
+                  ? '1.5px solid rgba(6, 182, 212, 0.65)'
+                  : '1.5px solid rgba(168, 85, 247, 0.65)',
+                backdropFilter: 'blur(24px)',
+                WebkitBackdropFilter: 'blur(24px)',
+                boxShadow: '0 8px 25px rgba(0, 0, 0, 0.5), inset 0 1px 2px rgba(255, 255, 255, 0.35)',
+                color: '#ffffff',
+                fontSize: '0.8rem',
+                fontWeight: 700,
+                letterSpacing: '0.02em',
+              }}
+            >
+              <span style={{ fontSize: '1.1rem' }}>{currentAnxietyCue.icon}</span>
+              <span>{currentAnxietyCue.label}</span>
+            </div>
+          </div>
+        )}
+
+        {/* Fullscreen Stress Simulator Toggle Floating Pill */}
+        {isFullscreen && shouldUse3D && loadStatus === 'ready' && (
+          <div
+            style={{
+              position: 'absolute',
+              top: '1.25rem',
+              left: '1.5rem',
+              zIndex: 50,
+              pointerEvents: 'auto',
+            }}
+          >
+            <button
+              type="button"
+              onClick={() => setAnxietyActive(prev => !prev)}
+              className="glass-button"
+              style={{
+                padding: '0.5rem 1rem',
+                fontSize: '0.8rem',
+                background: anxietyActive ? 'rgba(239, 68, 68, 0.25)' : 'rgba(15, 23, 42, 0.85)',
+                borderColor: anxietyActive ? 'rgba(239, 68, 68, 0.55)' : 'rgba(255, 255, 255, 0.2)',
+                color: anxietyActive ? '#fca5a5' : 'var(--text-sub)',
+                fontWeight: 700,
+                borderRadius: '999px',
+                backdropFilter: 'blur(16px)',
+                WebkitBackdropFilter: 'blur(16px)',
+                boxShadow: '0 4px 16px rgba(0, 0, 0, 0.4)',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.45rem',
+                cursor: 'pointer',
+              }}
+              title="Toggle Examiner Stress Simulator (simulates authentic test room pressure)"
+            >
+              <span>🎭</span>
+              <span>Stress Sim: {anxietyActive ? 'ON' : 'OFF'}</span>
+            </button>
           </div>
         )}
 

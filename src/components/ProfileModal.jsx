@@ -1,15 +1,15 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { X, Save, LogOut, Palette, User, Mail, Shield, Calendar, Award, Check, Camera, KeyRound, Languages, AlertCircle } from 'lucide-react';
+import { X, Save, LogOut, Palette, User, Mail, Shield, Calendar, Award, Check, Camera, KeyRound, Languages, AlertCircle, Compass } from 'lucide-react';
 import { resetPassword } from '../firebase';
 import { useTranslation } from '../context/LanguageContext';
 
 const WEAK_POINTS_LIST = [
-  { id: 'fluency', label: 'Fluency & Hesitation Pauses' },
-  { id: 'vocab', label: 'Lexical Variety & Natural Idioms' },
-  { id: 'grammar', label: 'Complex Sentences & Tense Accuracy' },
-  { id: 'pronunciation', label: 'Pronunciation & Intonation Cadence' },
-  { id: 'part2', label: 'Part 2 Story Idea Generation' },
-  { id: 'part3', label: 'Part 3 Abstract Deep Discussion' },
+  { id: 'fluency', label: 'Fluency & Hesitation Pauses', labelUz: 'Ravonlik va to‘xtalishlar' },
+  { id: 'vocab', label: 'Lexical Variety & Natural Idioms', labelUz: 'Lug‘at boyligi va iboralar' },
+  { id: 'grammar', label: 'Complex Sentences & Tense Accuracy', labelUz: 'Murakkab gaplar va grammatika' },
+  { id: 'pronunciation', label: 'Pronunciation & Intonation Cadence', labelUz: 'Talaffuz va intonatsiya ohangi' },
+  { id: 'part2', label: 'Part 2 Story Idea Generation', labelUz: '2-qism hikoya g‘oyalari' },
+  { id: 'part3', label: 'Part 3 Abstract Deep Discussion', labelUz: '3-qism tahliliy chuqur suhbat' },
 ];
 
 const PRESET_AVATARS = [
@@ -32,7 +32,7 @@ export default function ProfileModal({
   onOpenPlans,
   onOpenAuth
 }) {
-  const { t, language, setLanguage } = useTranslation();
+  const { t, language, setLanguage, isUzbek } = useTranslation();
 
   const effectiveUser = {
     id: user?.id || user?.uid || 'guest_candidate',
@@ -65,6 +65,8 @@ export default function ProfileModal({
   const [resetError, setResetError] = useState('');
   const fileInputRef = useRef(null);
 
+  const isModalUzbek = isUzbek || language === 'uz' || currentLang === 'uz';
+
   useEffect(() => {
     const active = user || effectiveUser;
     setName(active.name || 'Candidate');
@@ -86,12 +88,12 @@ export default function ProfileModal({
   if (!isOpen) return null;
 
   const themes = [
-    { id: 'liquid-glass', label: 'Pure Liquid Glass ✨', preview: 'linear-gradient(135deg, #989898 0%, #7dd3fc 60%, #ffffff 100%)' },
-    { id: 'midnight', label: 'Midnight Liquid', preview: 'linear-gradient(135deg, #38bdf8, #818cf8)' },
-    { id: 'oceanic', label: 'Oceanic Frost', preview: 'linear-gradient(135deg, #2dd4bf, #0284c7)' },
-    { id: 'amethyst', label: 'Amethyst Glow', preview: 'linear-gradient(135deg, #c084fc, #f43f5e)' },
-    { id: 'emerald', label: 'Emerald Crystal', preview: 'linear-gradient(135deg, #34d399, #059669)' },
-    { id: 'cyber', label: 'Cyber Luminous', preview: 'linear-gradient(135deg, #fb7185, #38bdf8)' },
+    { id: 'liquid-glass', label: 'Pure Liquid Glass ✨', labelUz: 'Shaffof Suyuq Shisha ✨', preview: 'linear-gradient(135deg, #989898 0%, #7dd3fc 60%, #ffffff 100%)' },
+    { id: 'midnight', label: 'Midnight Liquid', labelUz: 'Tungi Suyuqlik', preview: 'linear-gradient(135deg, #38bdf8, #818cf8)' },
+    { id: 'oceanic', label: 'Oceanic Frost', labelUz: 'Ummon Muzligi', preview: 'linear-gradient(135deg, #2dd4bf, #0284c7)' },
+    { id: 'amethyst', label: 'Amethyst Glow', labelUz: 'Ametist Nuri', preview: 'linear-gradient(135deg, #c084fc, #f43f5e)' },
+    { id: 'emerald', label: 'Emerald Crystal', labelUz: 'Zumrad Billur', preview: 'linear-gradient(135deg, #34d399, #059669)' },
+    { id: 'cyber', label: 'Cyber Luminous', labelUz: 'Kiber Porlash', preview: 'linear-gradient(135deg, #fb7185, #38bdf8)' },
   ];
 
   const handleImageUpload = (e) => {
@@ -293,7 +295,11 @@ export default function ProfileModal({
                 border: currentUser.plan === 'pro' ? '1.5px solid #d946ef' : currentUser.plan === 'plus' ? '1.5px solid #38bdf8' : '1.5px solid #ffffff',
                 boxShadow: 'inset 0 1px 1.5px #ffffff, 0 2px 6px rgba(0,0,0,0.05)'
               }}>
-                {currentUser.plan === 'pro' ? '👑 Pro Mastery' : currentUser.plan === 'plus' ? '✨ Plus Accelerator' : '🌱 Free Starter'}
+                {currentUser.plan === 'pro' 
+                  ? (isModalUzbek ? t('profile.proMastery') : '👑 Pro Mastery') 
+                  : currentUser.plan === 'plus' 
+                  ? (isModalUzbek ? t('profile.plusAccelerator') : '✨ Plus Accelerator') 
+                  : (isModalUzbek ? t('profile.freeStarter') : '🌱 Free Starter')}
               </span>
 
               {onOpenPlans && (
@@ -320,7 +326,7 @@ export default function ProfileModal({
 
             {/* Quick Admin Tier Bypass in Profile */}
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', marginTop: '0.45rem', flexWrap: 'wrap' }}>
-              <span style={{ fontSize: '0.7rem', color: '#64748b', fontWeight: 800 }}>⚡ Bypass:</span>
+              <span style={{ fontSize: '0.7rem', color: '#64748b', fontWeight: 800 }}>{t('profile.bypassTitle')}</span>
               {['free', 'plus', 'pro'].map((pId) => {
                 const isCurrent = (currentUser.plan || 'free') === pId;
                 return (
@@ -381,10 +387,11 @@ export default function ProfileModal({
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            gap: '0.75rem'
+            gap: '0.75rem',
+            flexWrap: 'wrap'
           }}>
             <div style={{ fontSize: '0.78rem', color: '#0369a1', fontWeight: 600 }}>
-              👤 Practicing as Guest. Sign in to sync your score history & streak.
+              {t('profile.guestBanner')}
             </div>
             <button
               type="button"
@@ -405,7 +412,7 @@ export default function ProfileModal({
                 boxShadow: '0 2px 8px rgba(2, 132, 199, 0.35)'
               }}
             >
-              Sign In / Register
+              {t('profile.guestAction')}
             </button>
           </div>
         )}
@@ -566,8 +573,8 @@ export default function ProfileModal({
                       border: '1.5px solid #ffffff',
                       boxShadow: '0 2px 6px rgba(0,0,0,0.15)'
                     }} />
-                    <span className="profile-theme-label" style={{ fontSize: '0.72rem', color: isSelected ? '#0284c7' : '#090d16', fontWeight: isSelected ? 800 : 700 }}>
-                      {th.label}
+                    <span className="profile-theme-label" style={{ fontSize: '0.72rem', color: isSelected ? '#0284c7' : '#090d16', fontWeight: isSelected ? 800 : 700, textAlign: 'center', wordBreak: 'break-word', lineHeight: 1.2 }}>
+                      {isModalUzbek ? (th.labelUz || th.label) : th.label}
                     </span>
                   </button>
                 );
@@ -634,11 +641,11 @@ export default function ProfileModal({
                   boxShadow: 'inset 0 1.5px 2.5px rgba(0,0,0,0.06)'
                 }}
               >
-                <option value="7.0">Band 7.0 (Good User)</option>
-                <option value="7.5">Band 7.5 (Advanced User)</option>
-                <option value="8.0">Band 8.0 (Very Good User)</option>
-                <option value="8.5">Band 8.5 (Expert User)</option>
-                <option value="9.0">Band 9.0 (Native Mastery)</option>
+                <option value="7.0">Band 7.0 ({isModalUzbek ? 'Yaxshi daraja' : 'Good User'})</option>
+                <option value="7.5">Band 7.5 ({isModalUzbek ? 'Ilg‘or daraja' : 'Advanced User'})</option>
+                <option value="8.0">Band 8.0 ({isModalUzbek ? 'Juda yaxshi daraja' : 'Very Good User'})</option>
+                <option value="8.5">Band 8.5 ({isModalUzbek ? 'Ekspert daraja' : 'Expert User'})</option>
+                <option value="9.0">Band 9.0 ({isModalUzbek ? 'Oliy mahorat' : 'Native Mastery'})</option>
               </select>
             </div>
 
@@ -646,9 +653,10 @@ export default function ProfileModal({
               <label className="profile-section-title" style={{ display: 'block', fontSize: '0.82rem', fontWeight: 800, color: '#090d16', marginBottom: '0.45rem' }}>
                 {t('profile.weakPointsTitle')}
               </label>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '0.5rem' }}>
                 {WEAK_POINTS_LIST.map((wp) => {
                   const isChecked = weakPoints.includes(wp.id);
+                  const labelText = isModalUzbek ? (wp.labelUz || wp.label) : wp.label;
                   return (
                     <button
                       key={wp.id}
@@ -665,11 +673,13 @@ export default function ProfileModal({
                         color: isChecked ? '#0369a1' : '#1e293b',
                         fontWeight: isChecked ? 800 : 600,
                         fontSize: '0.74rem',
+                        lineHeight: 1.3,
                         textAlign: 'left',
                         cursor: 'pointer',
                         display: 'flex',
                         alignItems: 'center',
                         gap: '0.45rem',
+                        minHeight: '44px',
                         boxShadow: isChecked 
                           ? '0 2px 10px rgba(2, 132, 199, 0.18), inset 0 1px 1.5px #fff' 
                           : 'inset 0 1px 1.5px #ffffff, 0 1px 3px rgba(0,0,0,0.03)',
@@ -689,7 +699,7 @@ export default function ProfileModal({
                       }}>
                         {isChecked && <Check size={10} color="#ffffff" />}
                       </div>
-                      <span>{wp.label}</span>
+                      <span style={{ wordBreak: 'break-word' }}>{labelText}</span>
                     </button>
                   );
                 })}
@@ -804,12 +814,44 @@ export default function ProfileModal({
             )}
           </div>
 
-          <div style={{ display: 'flex', gap: '0.75rem', marginTop: '0.65rem' }}>
+            {/* Restart Interactive Navigation Tour */}
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                setTimeout(() => {
+                  window.dispatchEvent(new CustomEvent('cishya-restart-welcome-tour'));
+                }, 60);
+              }}
+              className="glass-button"
+              style={{
+                width: '100%',
+                padding: '0.72rem 1rem',
+                borderRadius: '0.85rem',
+                background: 'linear-gradient(135deg, rgba(224, 242, 254, 0.85) 0%, rgba(186, 230, 253, 0.7) 100%)',
+                color: '#0369a1',
+                border: '1.2px solid rgba(56, 189, 248, 0.45)',
+                fontWeight: 800,
+                fontSize: '0.82rem',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '0.45rem',
+                marginBottom: '0.25rem',
+                boxShadow: '0 2px 8px rgba(2, 132, 199, 0.12)'
+              }}
+            >
+              <Compass size={15} color="#0284c7" />
+              <span>{isModalUzbek ? 'Platforma bilan tanishuv sayohatini boshlash' : 'Start interactive platform tour'}</span>
+            </button>
+
+          <div style={{ display: 'flex', gap: '0.75rem', marginTop: '0.65rem', flexWrap: 'wrap' }}>
             <button
               type="submit"
               className="glass-button"
               style={{
-                flex: 1,
+                flex: '1 1 200px',
                 padding: '0.85rem',
                 borderRadius: '0.85rem',
                 background: 'linear-gradient(135deg, #0284c7 0%, #0ea5e9 100%)',

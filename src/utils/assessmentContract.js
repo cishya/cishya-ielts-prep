@@ -46,17 +46,33 @@ export const CRITERION_METADATA = Object.freeze({
 });
 
 /**
- * Validates and snaps a band score to official half-band increments (1.0 to 9.0).
- * Returns null if invalid, undefined, NaN, or out of range.
+ * Strictly parses and validates a band value into an official IELTS half-band (1.0 to 9.0).
+ * Handles numbers and clean string formats ("6.5", "6,5", "7").
+ * Strictly rejects malformed strings ("6.5 maybe", "4,5,6", "6.5%"),
+ * non-numeric prefixes, booleans, and out-of-range values (< 1.0 or > 9.0).
  */
-export function validateAndSnapBand(val) {
-  if (val == null || val === '' || val === '—') return null;
-  const num = typeof val === 'number' ? val : parseFloat(val);
-  if (isNaN(num) || !isFinite(num)) return null;
-  if (num < 1.0 || num > 9.0) return null;
-  // Snap to nearest 0.5
+export function parseBandValue(val) {
+  if (val == null || val === '' || val === '—' || typeof val === 'boolean') return null;
+  if (typeof val === 'number') {
+    if (!isFinite(val) || isNaN(val) || val < 1.0 || val > 9.0) return null;
+    const snapped = Math.round(val * 2) / 2;
+    return Math.min(9.0, Math.max(1.0, snapped));
+  }
+  if (typeof val !== 'string') return null;
+  const trimmed = val.trim();
+  // Match strictly whole numbers 1-9 or single decimal with dot or comma (e.g. "7", "6.5", "4,5")
+  if (!/^[1-9](?:[.,]\d+)?$/.test(trimmed)) {
+    return null;
+  }
+  const normalized = trimmed.replace(',', '.');
+  const num = Number(normalized);
+  if (!isFinite(num) || isNaN(num) || num < 1.0 || num > 9.0) return null;
   const snapped = Math.round(num * 2) / 2;
   return Math.min(9.0, Math.max(1.0, snapped));
+}
+
+export function validateAndSnapBand(val) {
+  return parseBandValue(val);
 }
 
 /**
@@ -310,31 +326,40 @@ export function createUnifiedAssessment({
   }
 
   // 3. Extract and Validate Criterion Bands
-  // Audio evaluation from Gemini (or acoustic worker)
   const geminiCriteria = rawResult?.criteria || rawResult?.geminiAssessment?.criteria;
-  const rawPRVal = geminiCriteria?.pr?.band ?? rawResult?.scores?.pr ?? rawResult?.criterionFeedback?.pr?.score ?? rawResult?.criterionAssessments?.pr?.band;
-  const validPRNumber = rawPRVal != null && rawPRVal !== '—' && !isNaN(parseFloat(rawPRVal)) && parseFloat(rawPRVal) >= 1.0;
 
   const isAcousticAssessment = mode === 'audio_multimodal' ||
     rawResult?.source === 'ai_audio_acoustic' ||
     rawResult?.hasAcousticPronunciation === true ||
     rawResult?.criteria?.pr?.acousticAssessed === true;
 
-  const hasAudioPR = Boolean(
-    !isTyped &&
-    isAcousticAssessment &&
-    validPRNumber
-  );
+  let fcBand = null;
+  let lrBand = null;
+  let graBand = null;
+  let prBand = null;
 
-  let fcBand = validateAndSnapBand(geminiCriteria?.fc?.band ?? rawResult?.scores?.fc);
-  let lrBand = validateAndSnapBand(geminiCriteria?.lr?.band ?? rawResult?.scores?.lr);
-  let graBand = validateAndSnapBand(geminiCriteria?.gra?.band ?? rawResult?.scores?.gra);
-  let prBand = hasAudioPR && validPRNumber ? validateAndSnapBand(rawPRVal) : null;
+  if (geminiCriteria) {
+    // Audio provider is the sole scoring authority: preserve explicit provider nulls!
+    // No fallback to heuristic or default bands.
+    fcBand = validateAndSnapBand(geminiCriteria.fc?.band);
+    lrBand = validateAndSnapBand(geminiCriteria.lr?.band);
+    graBand = validateAndSnapBand(geminiCriteria.gra?.band);
+    const candidatePR = (!isTyped && isAcousticAssessment) ? validateAndSnapBand(geminiCriteria.pr?.band) : null;
+    prBand = candidatePR;
+  } else if (rawResult?.scores) {
+    // Pure transcript / text practice mode (PR is strictly unassessed)
+    fcBand = validateAndSnapBand(rawResult.scores.fc);
+    lrBand = validateAndSnapBand(rawResult.scores.lr);
+    graBand = validateAndSnapBand(rawResult.scores.gra);
+    prBand = null;
+  }
 
   // If explicitly typed text input, PR is ALWAYS null
   if (isTyped) {
     prBand = null;
   }
+
+  const hasAudioPR = Boolean(prBand != null);
 
   // Determine Assessment Status
   const isLimited = rawResult?.assessmentStatus === 'limited_evidence' ||

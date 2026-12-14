@@ -577,29 +577,26 @@ export default function SpeakingStudio({
     setEvalCountdown(30);
     setEvalStageIndex(0);
 
-    // ── 30-Second Progressive Quality Assurance Sequence ──────────────────
+    // ── Progressive Diagnostic Stages Sequence (non-blocking) ────────────
     let countdownInterval = null;
-    const countdownPromise = new Promise((resolve) => {
-      let secondsLeft = 30;
-      countdownInterval = setInterval(() => {
-        secondsLeft -= 1;
-        setEvalCountdown(Math.max(0, secondsLeft));
+    let secondsLeft = 30;
+    countdownInterval = setInterval(() => {
+      secondsLeft -= 1;
+      setEvalCountdown(Math.max(0, secondsLeft));
 
-        // Progress across 6 diagnostic stages
-        const elapsed = 30 - secondsLeft;
-        if (elapsed < 5) setEvalStageIndex(0);
-        else if (elapsed < 10) setEvalStageIndex(1);
-        else if (elapsed < 15) setEvalStageIndex(2);
-        else if (elapsed < 20) setEvalStageIndex(3);
-        else if (elapsed < 25) setEvalStageIndex(4);
-        else setEvalStageIndex(5);
+      // Progress across 6 diagnostic stages
+      const elapsed = 30 - secondsLeft;
+      if (elapsed < 5) setEvalStageIndex(0);
+      else if (elapsed < 10) setEvalStageIndex(1);
+      else if (elapsed < 15) setEvalStageIndex(2);
+      else if (elapsed < 20) setEvalStageIndex(3);
+      else if (elapsed < 25) setEvalStageIndex(4);
+      else setEvalStageIndex(5);
 
-        if (secondsLeft <= 0) {
-          clearInterval(countdownInterval);
-          resolve();
-        }
-      }, 1000);
-    });
+      if (secondsLeft <= 0) {
+        clearInterval(countdownInterval);
+      }
+    }, 1000);
 
     // ── Parallel Background Assessment Computation ───────────────────────
     const section = activePrompt?.section || 'Part 1';
@@ -724,42 +721,21 @@ export default function SpeakingStudio({
               }
             } else if (audioResult.geminiError) {
               console.warn('Gemini assessment error:', audioResult.geminiError);
-              if (baseResult && baseResult.hasTranscript && baseResult.assessmentStatus !== 'cannot_assess') {
-                finalEvaluation = createUnifiedAssessment({
-                  mode: 'transcript_text',
-                  rawResult: baseResult,
-                  audioBlob: audioBlobRef.current || null,
-                  candidateTranscript: rawText,
-                  questionText,
-                  section,
-                  isTyped: false,
-                  sourceAudioHash: sourceAudioHashRef.current || null,
-                  captureMetadata: captureMetadataRef.current || null,
-                  qualityObservations: audioResult?.qualityObservations || [],
-                  segments: audioResult?.segments || [],
-                });
-                if (finalEvaluation && audioResult.geminiError?.message) {
-                  finalEvaluation.evidenceLimitations = [
-                    audioResult.geminiError.message,
-                    'Acoustic pronunciation requires AI audio quota; evaluated using transcript.'
-                  ];
-                }
-              } else {
-                finalEvaluation = createUnifiedAssessment({
-                  mode: 'audio_multimodal',
-                  rawResult: null,
-                  audioBlob: audioBlobRef.current || null,
-                  candidateTranscript: rawText,
-                  questionText,
-                  section,
-                  isTyped: false,
-                  providerError: audioResult.geminiError,
-                  sourceAudioHash: sourceAudioHashRef.current || null,
-                  captureMetadata: captureMetadataRef.current || null,
-                  qualityObservations: audioResult?.qualityObservations || [],
-                  segments: audioResult?.segments || [],
-                });
-              }
+              // Audio multimodal is the sole scoring authority: preserve provider error without heuristic fallback
+              finalEvaluation = createUnifiedAssessment({
+                mode: 'audio_multimodal',
+                rawResult: null,
+                audioBlob: audioBlobRef.current || null,
+                candidateTranscript: rawText,
+                questionText,
+                section,
+                isTyped: false,
+                providerError: audioResult.geminiError,
+                sourceAudioHash: sourceAudioHashRef.current || null,
+                captureMetadata: captureMetadataRef.current || null,
+                qualityObservations: audioResult?.qualityObservations || [],
+                segments: audioResult?.segments || [],
+              });
             }
           }
         } catch (err) {
@@ -770,17 +746,30 @@ export default function SpeakingStudio({
       if (sessionIdRef.current !== currentSessionId) return null;
 
       if (!finalEvaluation) {
-        if (baseResult && baseResult.hasTranscript && baseResult.assessmentStatus !== 'cannot_assess') {
+        if (hasAudio) {
           finalEvaluation = createUnifiedAssessment({
-            mode: 'transcript_text',
-            rawResult: baseResult,
+            mode: 'audio_multimodal',
+            rawResult: null,
             audioBlob: audioBlobRef.current || null,
             candidateTranscript: rawText,
             questionText,
             section,
             isTyped: false,
+            providerError: { message: 'Audio assessment service was unable to evaluate the recording.' },
             sourceAudioHash: sourceAudioHashRef.current || null,
             captureMetadata: captureMetadataRef.current || null,
+          });
+        } else if (baseResult && baseResult.hasTranscript && baseResult.assessmentStatus !== 'cannot_assess') {
+          finalEvaluation = createUnifiedAssessment({
+            mode: 'transcript_text',
+            rawResult: baseResult,
+            audioBlob: null,
+            candidateTranscript: rawText,
+            questionText,
+            section,
+            isTyped: true,
+            sourceAudioHash: null,
+            captureMetadata: null,
           });
         } else {
           finalEvaluation = createUnifiedAssessment({
@@ -789,13 +778,13 @@ export default function SpeakingStudio({
               assessmentStatus: 'cannot_assess',
               rejectionReason: 'No usable speech transcript or audio was captured for assessment.',
             },
-            audioBlob: audioBlobRef.current || null,
+            audioBlob: null,
             candidateTranscript: rawText,
             questionText,
             section,
-            isTyped: false,
-            sourceAudioHash: sourceAudioHashRef.current || null,
-            captureMetadata: captureMetadataRef.current || null,
+            isTyped: true,
+            sourceAudioHash: null,
+            captureMetadata: null,
           });
         }
       }
@@ -803,17 +792,13 @@ export default function SpeakingStudio({
       return finalEvaluation;
     })();
 
-    // Wait for BOTH the 30-second thorough examiner audit AND the background assessment
+    // Await background assessment computation directly (no forced 30s delay)
     let finalEvaluation = null;
     try {
-      const [computedResult] = await Promise.all([
-        evaluationTaskPromise,
-        countdownPromise,
-      ]);
-      finalEvaluation = computedResult;
+      finalEvaluation = await evaluationTaskPromise;
     } catch (e) {
       console.warn('Evaluation wait note:', e);
-      finalEvaluation = await evaluationTaskPromise;
+      finalEvaluation = null;
     } finally {
       if (countdownInterval) clearInterval(countdownInterval);
     }
@@ -898,17 +883,17 @@ export default function SpeakingStudio({
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.75rem' }}>
             <span className="glass-badge" style={{ color: 'var(--accent-rose)', padding: '0.35rem 0.85rem' }}>
               <Mic size={14} />
-              IELTS Speaking Studio
+              {t('studio.title')}
             </span>
             <span className="glass-badge" style={{ color: 'var(--accent-cyan)', padding: '0.35rem 0.85rem' }}>
               Band 7.5+ AI Examiner
             </span>
           </div>
           <h1 style={{ fontSize: '2.25rem', fontWeight: 800, color: '#fff', letterSpacing: '-0.02em', marginBottom: '0.5rem' }}>
-            Exam Speaking Studio
+            {t('studio.title')}
           </h1>
           <p style={{ color: 'var(--text-sub)', fontSize: '0.95rem', maxWidth: '580px', margin: '0 auto', lineHeight: 1.6 }}>
-            Practice spontaneous IELTS speaking under realistic exam conditions. Press the button below to randomly draw a topic from the 2026 forecast pool.
+            {t('studio.subtitle')}
           </p>
         </div>
 
@@ -962,7 +947,7 @@ export default function SpeakingStudio({
           {isShuffling ? (
             <div style={{ animation: 'fadeIn 0.2s ease-out' }}>
               <span className="glass-badge" style={{ color: 'var(--accent-amber)', fontSize: '0.8rem', padding: '0.35rem 0.85rem', marginBottom: '0.75rem', display: 'inline-block' }}>
-                âš¡ Scanning 2026 Forecast Pool: {shuffleCategory}
+                ⚡ {t('studio.scanningForecast', { category: shuffleCategory })}
               </span>
 
               <h2 className="text-flicker" style={{ fontSize: '1.4rem', fontWeight: 800, color: '#fff', minHeight: '64px', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '0 1rem' }}>
@@ -970,7 +955,7 @@ export default function SpeakingStudio({
               </h2>
 
               <p style={{ color: 'var(--accent-cyan)', fontSize: '0.85rem', fontWeight: 700, marginTop: '0.5rem', marginBottom: '1.25rem' }}>
-                ðŸŽ² Randomizing Examiner Card...
+                🎲 {t('studio.randomizingCard')}
               </p>
 
               {/* Holographic Progress Bar */}
@@ -989,10 +974,10 @@ export default function SpeakingStudio({
             /* STATIC CHOOSE TOPIC SCREEN */
             <div>
               <h2 style={{ fontSize: '1.5rem', fontWeight: 800, color: '#fff', marginBottom: '0.5rem' }}>
-                Draw a Random IELTS Topic
+                {t('studio.drawRandomTitle')}
               </h2>
               <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem', maxWidth: '460px', margin: '0 auto 2rem', lineHeight: 1.5 }}>
-                Real examiners ask spontaneous questions. Press below to draw an unexpected topic and start recording your response.
+                {t('studio.drawRandomDesc')}
               </p>
 
               {/* Primary Big CTA Button */}
@@ -1019,7 +1004,7 @@ export default function SpeakingStudio({
                 }}
               >
                 <Shuffle size={22} color="#fff" />
-                <span>ðŸŽ² Pick Random Topic (Any Section)</span>
+                <span>🎲 {t('studio.pickRandomAny')}</span>
               </button>
 
               {/* Section-Specific Quick Draws */}
@@ -1030,8 +1015,8 @@ export default function SpeakingStudio({
                   style={{ padding: '0.85rem 0.5rem', borderRadius: '0.85rem', fontSize: '0.8rem', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.35rem' }}
                 >
                   <MessageSquare size={16} color="var(--accent-cyan)" />
-                  <span style={{ fontWeight: 700 }}>Part 1 Topic</span>
-                  <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>Work, Study, Hobbies</span>
+                  <span style={{ fontWeight: 700 }}>{t('studio.part1Card')}</span>
+                  <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>{t('studio.part1Sub')}</span>
                 </button>
 
                 <button
@@ -1040,8 +1025,8 @@ export default function SpeakingStudio({
                   style={{ padding: '0.85rem 0.5rem', borderRadius: '0.85rem', fontSize: '0.8rem', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.35rem' }}
                 >
                   <BookOpen size={16} color="var(--accent-purple)" />
-                  <span style={{ fontWeight: 700 }}>Part 2 Cue Card</span>
-                  <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>2-Minute Story Drill</span>
+                  <span style={{ fontWeight: 700 }}>{t('studio.part2Card')}</span>
+                  <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>{t('studio.part2Sub')}</span>
                 </button>
 
                 <button
@@ -1050,8 +1035,8 @@ export default function SpeakingStudio({
                   style={{ padding: '0.85rem 0.5rem', borderRadius: '0.85rem', fontSize: '0.8rem', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.35rem' }}
                 >
                   <Zap size={16} color="var(--accent-emerald)" />
-                  <span style={{ fontWeight: 700 }}>Part 3 Topic</span>
-                  <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>Abstract PEEL Debate</span>
+                  <span style={{ fontWeight: 700 }}>{t('studio.part3Card')}</span>
+                  <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>{t('studio.part3Sub')}</span>
                 </button>
               </div>
             </div>

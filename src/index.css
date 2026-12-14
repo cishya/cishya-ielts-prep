@@ -146,7 +146,7 @@ body {
   background-color: var(--bg-primary);
   color: var(--text-main);
   min-height: 100vh;
-  overflow-x: hidden;
+  overflow-x: clip;
   background-image: 
     radial-gradient(ellipse at 20% 10%, rgba(147, 197, 253, 0.14) 0%, transparent 45%),
     radial-gradient(ellipse at 80% 80%, rgba(56, 189, 248, 0.12) 0%, transparent 50%),
@@ -986,33 +986,27 @@ html[data-theme='liquid-glass'] .plan-modal-close-btn:hover {
 @keyframes layoutSwapFromRight {
   0% {
     opacity: 0;
-    transform: translate3d(32px, 0, 0);
   }
   100% {
     opacity: 1;
-    transform: translate3d(0, 0, 0);
   }
 }
 
 @keyframes layoutSwapFromLeft {
   0% {
     opacity: 0;
-    transform: translate3d(-32px, 0, 0);
   }
   100% {
     opacity: 1;
-    transform: translate3d(0, 0, 0);
   }
 }
 
 .layout-swap-from-right {
-  animation: layoutSwapFromRight 0.46s cubic-bezier(0.22, 1, 0.36, 1) both;
-  will-change: transform, opacity;
+  animation: layoutSwapFromRight 0.22s ease-out;
 }
 
 .layout-swap-from-left {
-  animation: layoutSwapFromLeft 0.46s cubic-bezier(0.22, 1, 0.36, 1) both;
-  will-change: transform, opacity;
+  animation: layoutSwapFromLeft 0.22s ease-out;
 }
 
 /* Nav Tab Active Sliding Indicator & Theme Pill Styling (Pure Smooth Slide, Zero Bounce) */
@@ -1427,6 +1421,1096 @@ html:not([data-theme='liquid-glass']) .profile-modal-panel option {
 .typing-dot:nth-child(2) { animation-delay: 0.2s; }
 .typing-dot:nth-child(3) { animation-delay: 0.4s; }
 
+/* =========================================================================
+   Cambridge IELTS Practice Liquid Glass System (Universal Theme Sync)
+   ========================================================================= */
+
+@keyframes liquidCausticFlow {
+  0% {
+    transform: translate(0, 0) rotate(0deg) scale(1);
+  }
+  50% {
+    transform: translate(-35px, 25px) rotate(4deg) scale(1.08);
+  }
+  100% {
+    transform: translate(30px, -30px) rotate(-3deg) scale(1.02);
+  }
+}
+
+@keyframes liquidShineSweep {
+  0% {
+    left: -120%;
+    opacity: 0;
+  }
+  40% {
+    opacity: 0.85;
+  }
+  100% {
+    left: 200%;
+    opacity: 0;
+  }
+}
+
+/* 1. Liquid Glass Header Banner */
+.cambridge-header-banner {
+  padding: 1.4rem 1.8rem;
+  border-radius: 24px;
+  background: var(--glass-card, rgba(18, 26, 47, 0.65));
+  backdrop-filter: blur(30px) saturate(180%);
+  -webkit-backdrop-filter: blur(30px) saturate(180%);
+  border: 1.5px solid var(--glass-border, rgba(255, 255, 255, 0.16));
+  box-shadow: var(--glass-inner-shadow), var(--glass-outer-shadow);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.cambridge-banner-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+}
+
+.cambridge-counter-badge {
+  font-size: 0.8rem;
+  color: var(--text-muted, #94a3b8);
+  padding: 0.45rem 0.95rem;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.15);
+}
+
+/* 2. Liquid Glass Stage (The Background Shelf for Cambridge Books) */
+.cambridge-liquid-stage {
+  position: relative;
+  border-radius: 28px;
+  padding: 1.6rem 1.8rem 2rem 1.8rem;
+  overflow: hidden;
+  background: var(--glass-card, rgba(18, 26, 47, 0.5));
+  backdrop-filter: blur(32px) saturate(180%);
+  -webkit-backdrop-filter: blur(32px) saturate(180%);
+  border: 1.5px solid var(--glass-border, rgba(255, 255, 255, 0.16));
+  box-shadow: var(--glass-inner-shadow), var(--glass-outer-shadow);
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.cambridge-liquid-caustics {
+  position: absolute;
+  inset: -20%;
+  width: 140%;
+  height: 140%;
+  background: 
+    radial-gradient(circle at 25% 30%, rgba(56, 189, 248, 0.22) 0%, transparent 42%),
+    radial-gradient(circle at 75% 70%, rgba(168, 85, 247, 0.2) 0%, transparent 48%),
+    radial-gradient(circle at 50% 50%, rgba(16, 185, 129, 0.16) 0%, transparent 52%),
+    radial-gradient(circle at 80% 20%, rgba(56, 189, 248, 0.18) 0%, transparent 38%);
+  filter: blur(24px);
+  animation: liquidCausticFlow 16s ease-in-out infinite alternate;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.85;
+  transform: translateZ(0);
+  will-change: transform;
+}
+
+.cambridge-stage-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+  z-index: 1;
+}
+
+.cambridge-stage-title {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-main, #ffffff);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* 3. Cambridge Book Boxes */
+.cambridge-book-box {
+  position: relative;
+  border-radius: 22px;
+  padding: 1.15rem;
+  background: var(--glass-card, rgba(18, 26, 47, 0.65));
+  border: 1.5px solid var(--glass-border, rgba(255, 255, 255, 0.16));
+  box-shadow: var(--glass-inner-shadow), 0 10px 28px -6px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.85rem;
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.28s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.28s ease;
+  overflow: hidden;
+  z-index: 1;
+  contain: layout paint;
+  transform: translateZ(0);
+}
+
+/* Shine beam sweep on hover */
+.cambridge-book-box::after {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -120%;
+  width: 75%;
+  height: 200%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+  transform: rotate(25deg);
+  pointer-events: none;
+}
+
+.cambridge-book-box:hover::after {
+  animation: liquidShineSweep 0.8s ease-in-out forwards;
+}
+
+.cambridge-book-box:hover {
+  transform: translateY(-6px) scale(1.018);
+  border-color: rgba(255, 255, 255, 0.45) !important;
+  box-shadow: 
+    var(--glass-inner-shadow),
+    0 22px 48px -8px rgba(0, 0, 0, 0.55),
+    0 0 28px var(--glow-color, rgba(56, 189, 248, 0.35)) !important;
+}
+
+.cambridge-book-title {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--text-main, #ffffff);
+  line-height: 1.2;
+  letter-spacing: -0.3px;
+}
+
+.cambridge-book-subtitle {
+  font-size: 0.75rem;
+  color: var(--text-sub, #94a3b8);
+  margin-top: 2px;
+}
+
+.cambridge-book-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
+  font-size: 0.74rem;
+}
+
+/* 4. Configuration Panel (View B) */
+.cambridge-config-panel {
+  padding: 1.75rem 2rem;
+  border-radius: 24px;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.1) 0%, rgba(15, 23, 42, 0.75) 50%, rgba(255, 255, 255, 0.04) 100%);
+  backdrop-filter: blur(30px) saturate(180%);
+  -webkit-backdrop-filter: blur(30px) saturate(180%);
+  border: 1.5px solid rgba(255, 255, 255, 0.18);
+  border-top: 1.5px solid rgba(255, 255, 255, 0.42);
+  box-shadow: 
+    inset 0 1.5px 2px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -1.5px 2px 0 rgba(0, 0, 0, 0.38),
+    0 20px 50px -10px rgba(0, 0, 0, 0.75);
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.cambridge-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.65rem 1.25rem;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.05) 100%);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-top: 1.5px solid rgba(255, 255, 255, 0.45);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.35), 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+.cambridge-test-tab {
+  padding: 0.75rem 1rem;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-top: 1.5px solid rgba(255, 255, 255, 0.22);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.02) 100%);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.1);
+  color: var(--text-sub, #94a3b8);
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.18s ease;
+}
+
+.cambridge-preview-box {
+  padding: 0.9rem 1.15rem;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25);
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.cambridge-mode-card {
+  padding: 1.1rem;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-top: 1.5px solid rgba(255, 255, 255, 0.25);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.04) 0%, rgba(255, 255, 255, 0.01) 100%);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.cambridge-separate-box {
+  padding: 1.1rem 1.25rem;
+  border-radius: 16px;
+  background: rgba(56, 189, 248, 0.09);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25);
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.cambridge-separate-btn {
+  padding: 0.75rem 0.95rem;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(15, 23, 42, 0.65);
+  color: var(--text-sub, #cbd5e1);
+  text-align: left;
+  cursor: pointer;
+  font-size: 0.82rem;
+  transition: all 0.15s ease;
+}
+
+.cambridge-test-card {
+  padding: 1.35rem;
+  border-radius: 20px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.08) 0%, rgba(15, 23, 42, 0.65) 100%);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-top: 1.5px solid rgba(255, 255, 255, 0.3);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.2), 0 8px 28px rgba(0, 0, 0, 0.4);
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+/* =========================================================================
+   5. COMPLETE THEME OVERRIDES FOR [data-theme='liquid-glass']
+   Ensures luminous milky glass appearance and 100% crystal-clear black text
+   ========================================================================= */
+
+html[data-theme='liquid-glass'] .cambridge-header-banner {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0.3) 50%, rgba(255, 255, 255, 0.48) 100%) !important;
+  border: 1.8px solid rgba(255, 255, 255, 0.95) !important;
+  box-shadow: 
+    inset 0 2.5px 3.5px 0 #ffffff,
+    inset 0 -2px 3px 0 rgba(255, 255, 255, 0.4),
+    0 18px 45px -8px rgba(0, 0, 0, 0.14) !important;
+}
+
+html[data-theme='liquid-glass'] .cambridge-header-banner h2 {
+  color: #090d16 !important;
+}
+
+html[data-theme='liquid-glass'] .cambridge-header-banner p {
+  color: #1e293b !important;
+}
+
+html[data-theme='liquid-glass'] .cambridge-counter-badge {
+  background: rgba(255, 255, 255, 0.65) !important;
+  border: 1px solid rgba(255, 255, 255, 0.9) !important;
+  color: #1e293b !important;
+  box-shadow: inset 0 1px 1px #ffffff !important;
+}
+
+html[data-theme='liquid-glass'] .cambridge-liquid-stage {
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.52) 0%, rgba(255, 255, 255, 0.25) 50%, rgba(255, 255, 255, 0.42) 100%) !important;
+  border: 1.8px solid rgba(255, 255, 255, 0.95) !important;
+  box-shadow: 
+    inset 0 2.5px 3.5px 0 #ffffff,
+    inset 0 -2px 3px 0 rgba(255, 255, 255, 0.4),
+    0 22px 50px -10px rgba(0, 0, 0, 0.15),
+    0 4px 16px rgba(0, 0, 0, 0.06) !important;
+}
+
+html[data-theme='liquid-glass'] .cambridge-liquid-caustics {
+  background: 
+    radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.85) 0%, transparent 45%),
+    radial-gradient(circle at 70% 70%, rgba(186, 230, 253, 0.75) 0%, transparent 50%),
+    radial-gradient(circle at 50% 20%, rgba(233, 213, 255, 0.65) 0%, transparent 48%) !important;
+  filter: blur(20px) !important;
+  opacity: 0.95 !important;
+  transform: translateZ(0);
+  will-change: transform;
+}
+
+html[data-theme='liquid-glass'] .cambridge-stage-title {
+  color: #090d16 !important;
+}
+
+html[data-theme='liquid-glass'] .cambridge-book-box {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.75) 0%, rgba(255, 255, 255, 0.32) 50%, rgba(255, 255, 255, 0.52) 100%) !important;
+  border: 1.8px solid rgba(255, 255, 255, 0.95) !important;
+  box-shadow: 
+    inset 0 2.5px 3px #ffffff,
+    inset 0 -2px 3px rgba(255, 255, 255, 0.45),
+    0 14px 34px -8px rgba(0, 0, 0, 0.12),
+    0 2px 8px rgba(0, 0, 0, 0.05) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  contain: layout paint;
+  transform: translateZ(0);
+}
+
+html[data-theme='liquid-glass'] .cambridge-book-box:hover {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.45) 50%, rgba(255, 255, 255, 0.7) 100%) !important;
+  border-color: #ffffff !important;
+  box-shadow: 
+    inset 0 3px 3.5px #ffffff,
+    inset 0 -2px 3px rgba(255, 255, 255, 0.5),
+    0 22px 48px -8px rgba(0, 0, 0, 0.16),
+    0 0 24px rgba(2, 132, 199, 0.28) !important;
+}
+
+html[data-theme='liquid-glass'] .cambridge-book-box .cambridge-book-title,
+html[data-theme='liquid-glass'] .cambridge-book-box h3 {
+  color: #090d16 !important;
+}
+
+html[data-theme='liquid-glass'] .cambridge-book-box .cambridge-book-subtitle {
+  color: #334155 !important;
+}
+
+html[data-theme='liquid-glass'] .cambridge-book-year {
+  color: #475569 !important;
+}
+
+html[data-theme='liquid-glass'] .cambridge-book-footer {
+  border-top: 1px solid rgba(255, 255, 255, 0.6) !important;
+  color: #334155 !important;
+}
+
+html[data-theme='liquid-glass'] .cambridge-book-footer span {
+  color: #475569 !important;
+}
+
+html[data-theme='liquid-glass'] .cambridge-config-panel {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.75) 0%, rgba(255, 255, 255, 0.35) 50%, rgba(255, 255, 255, 0.55) 100%) !important;
+  border: 1.8px solid rgba(255, 255, 255, 0.95) !important;
+  box-shadow: 
+    inset 0 2.5px 3px #ffffff,
+    inset 0 -2px 3px rgba(255, 255, 255, 0.4),
+    0 22px 55px -10px rgba(0, 0, 0, 0.14) !important;
+}
+
+html[data-theme='liquid-glass'] .cambridge-config-panel h3,
+html[data-theme='liquid-glass'] .cambridge-config-panel h4 {
+  color: #090d16 !important;
+}
+
+html[data-theme='liquid-glass'] .cambridge-config-panel label,
+html[data-theme='liquid-glass'] .cambridge-config-panel p {
+  color: #1e293b !important;
+}
+
+html[data-theme='liquid-glass'] .cambridge-config-status-tag {
+  background: rgba(255, 255, 255, 0.65) !important;
+  border: 1px solid rgba(255, 255, 255, 0.9) !important;
+  color: #1e293b !important;
+  box-shadow: inset 0 1px 1px #ffffff !important;
+}
+
+html[data-theme='liquid-glass'] .cambridge-back-btn {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.55) 100%) !important;
+  border: 1.5px solid #ffffff !important;
+  color: #090d16 !important;
+  box-shadow: inset 0 1.5px 2px #ffffff, 0 6px 18px rgba(0, 0, 0, 0.1) !important;
+}
+
+html[data-theme='liquid-glass'] .cambridge-back-btn:hover {
+  background: #ffffff !important;
+  color: #090d16 !important;
+  transform: translateX(-3px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14) !important;
+}
+
+html[data-theme='liquid-glass'] .cambridge-test-tab {
+  background: rgba(255, 255, 255, 0.5) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.8) !important;
+  color: #090d16 !important;
+  box-shadow: inset 0 1px 1px #ffffff, 0 2px 8px rgba(0, 0, 0, 0.05) !important;
+}
+
+html[data-theme='liquid-glass'] .cambridge-test-tab.active {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(186, 230, 253, 0.85) 100%) !important;
+  border: 1.8px solid #0284c7 !important;
+  color: #0284c7 !important;
+  box-shadow: 0 4px 16px rgba(2, 132, 199, 0.28), inset 0 1.5px 2px #ffffff !important;
+}
+
+html[data-theme='liquid-glass'] .cambridge-preview-box {
+  background: rgba(255, 255, 255, 0.5) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.85) !important;
+  box-shadow: inset 0 1px 2px #ffffff !important;
+  color: #090d16 !important;
+}
+
+html[data-theme='liquid-glass'] .cambridge-preview-box strong {
+  color: #0284c7 !important;
+}
+
+html[data-theme='liquid-glass'] .cambridge-preview-box span,
+html[data-theme='liquid-glass'] .cambridge-preview-box div {
+  color: #1e293b !important;
+}
+
+html[data-theme='liquid-glass'] .cambridge-mode-card {
+  background: rgba(255, 255, 255, 0.55) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.85) !important;
+  box-shadow: inset 0 1.5px 2px #ffffff, 0 4px 14px rgba(0, 0, 0, 0.06) !important;
+}
+
+html[data-theme='liquid-glass'] .cambridge-mode-card.active-strict {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(243, 232, 255, 0.85) 100%) !important;
+  border: 1.8px solid #9333ea !important;
+  box-shadow: 0 6px 20px rgba(147, 51, 234, 0.25), inset 0 1.5px 2px #ffffff !important;
+}
+
+html[data-theme='liquid-glass'] .cambridge-mode-card.active-practice {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(224, 242, 254, 0.85) 100%) !important;
+  border: 1.8px solid #0284c7 !important;
+  box-shadow: 0 6px 20px rgba(2, 132, 199, 0.25), inset 0 1.5px 2px #ffffff !important;
+}
+
+html[data-theme='liquid-glass'] .cambridge-mode-card.active-separate {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(224, 242, 254, 0.85) 100%) !important;
+  border: 1.8px solid #0284c7 !important;
+  box-shadow: 0 6px 20px rgba(2, 132, 199, 0.25), inset 0 1.5px 2px #ffffff !important;
+}
+
+html[data-theme='liquid-glass'] .cambridge-mode-card p {
+  color: #334155 !important;
+}
+
+html[data-theme='liquid-glass'] .cambridge-mode-card span {
+  font-weight: 800 !important;
+}
+
+html[data-theme='liquid-glass'] .cambridge-separate-box {
+  background: rgba(255, 255, 255, 0.55) !important;
+  border: 1.5px solid rgba(2, 132, 199, 0.3) !important;
+  box-shadow: inset 0 1px 2px #ffffff, 0 4px 12px rgba(0, 0, 0, 0.05) !important;
+}
+
+html[data-theme='liquid-glass'] .cambridge-separate-box span {
+  color: #090d16 !important;
+}
+
+html[data-theme='liquid-glass'] .cambridge-separate-btn {
+  background: rgba(255, 255, 255, 0.6) !important;
+  border: 1px solid rgba(255, 255, 255, 0.9) !important;
+  color: #1e293b !important;
+  box-shadow: inset 0 1px 1px #ffffff !important;
+}
+
+html[data-theme='liquid-glass'] .cambridge-separate-btn.active {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(186, 230, 253, 0.9) 100%) !important;
+  border: 1.8px solid #0284c7 !important;
+  color: #0284c7 !important;
+  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.2), inset 0 1.5px 2px #ffffff !important;
+}
+
+html[data-theme='liquid-glass'] .cambridge-separate-btn .title {
+  color: #090d16 !important;
+}
+
+html[data-theme='liquid-glass'] .cambridge-separate-btn .sub {
+  color: #475569 !important;
+}
+
+html[data-theme='liquid-glass'] .cambridge-ready-bar {
+  border-top: 1px solid rgba(255, 255, 255, 0.6) !important;
+  color: #334155 !important;
+}
+
+html[data-theme='liquid-glass'] .cambridge-ready-bar strong {
+  color: #090d16 !important;
+}
+
+html[data-theme='liquid-glass'] .cambridge-test-card {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.35) 50%, rgba(255, 255, 255, 0.55) 100%) !important;
+  border: 1.8px solid rgba(255, 255, 255, 0.95) !important;
+  box-shadow: inset 0 2px 2.5px #ffffff, inset 0 -1.5px 2px rgba(255, 255, 255, 0.4), 0 14px 34px -8px rgba(0, 0, 0, 0.12) !important;
+  color: #090d16 !important;
+}
+
+html[data-theme='liquid-glass'] .cambridge-test-card h4 {
+  color: #090d16 !important;
+}
+
+html[data-theme='liquid-glass'] .cambridge-test-card .section-row {
+  background: rgba(255, 255, 255, 0.6) !important;
+  border: 1px solid rgba(255, 255, 255, 0.85) !important;
+  color: #1e293b !important;
+}
+
+html[data-theme='liquid-glass'] .cambridge-test-card .section-row strong {
+  color: #0284c7 !important;
+}
+
+html[data-theme='liquid-glass'] .cambridge-test-card .quick-drill-btn {
+  background: rgba(255, 255, 255, 0.6) !important;
+  border: 1px solid rgba(255, 255, 255, 0.85) !important;
+  color: #090d16 !important;
+}
+
+html[data-theme='liquid-glass'] .cambridge-test-card .practice-btn {
+  background: rgba(2, 132, 199, 0.12) !important;
+  border: 1.5px solid rgba(2, 132, 199, 0.35) !important;
+  color: #0284c7 !important;
+}
+
+/* =========================================================================
+   6. INTERACTIVE ARTICLES READER (Highlight, Translate, Save to Notes)
+   ========================================================================= */
+
+.article-interactive-word {
+  cursor: pointer;
+  display: inline;
+  padding: 1px 2px;
+  border-radius: 4px;
+  transition: background-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+}
+
+.article-interactive-word:hover {
+  background: rgba(6, 182, 212, 0.2);
+  color: #22d3ee;
+}
+
+.article-interactive-word.highlighted {
+  background: rgba(250, 204, 21, 0.35) !important;
+  border-bottom: 2px solid #eab308;
+  color: #fef08a !important;
+  font-weight: 600;
+}
+
+.article-interactive-word.active-word {
+  background: rgba(56, 189, 248, 0.35) !important;
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
+  color: #ffffff !important;
+}
+
+/* Passage Text Highlight Marks */
+.passage-highlight-mark {
+  background: linear-gradient(135deg, rgba(250, 204, 21, 0.42) 0%, rgba(245, 158, 11, 0.46) 100%);
+  border-bottom: 2px solid #eab308;
+  color: inherit;
+  padding: 1px 4px;
+  border-radius: 5px;
+  cursor: pointer;
+  box-shadow: 0 1px 4px rgba(250, 204, 21, 0.25);
+  transition: all 0.15s ease;
+  display: inline;
+}
+
+.passage-highlight-mark:hover {
+  background: linear-gradient(135deg, rgba(250, 204, 21, 0.65) 0%, rgba(245, 158, 11, 0.7) 100%);
+  box-shadow: 0 2px 10px rgba(250, 204, 21, 0.45);
+}
+
+/* Popover Pointer Arrows */
+.popover-arrow-down {
+  position: absolute;
+  bottom: -7px;
+  width: 0;
+  height: 0;
+  border-left: 7px solid transparent;
+  border-right: 7px solid transparent;
+  border-top: 7px solid rgba(15, 23, 42, 0.95);
+  pointer-events: none;
+}
+
+.popover-arrow-up {
+  position: absolute;
+  top: -7px;
+  width: 0;
+  height: 0;
+  border-left: 7px solid transparent;
+  border-right: 7px solid transparent;
+  border-bottom: 7px solid rgba(15, 23, 42, 0.95);
+  pointer-events: none;
+}
+
+/* Article Card Real Photo Box & Hover Zoom */
+.article-card-image-box {
+  position: relative;
+  height: 148px;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1.5px solid rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.25), 0 8px 24px rgba(0, 0, 0, 0.4);
+  background: #090d16;
+}
+
+.article-card-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.cambridge-book-box:hover .article-card-photo {
+  transform: scale(1.07);
+}
+
+/* Floating Liquid Glass Word Popover */
+.word-action-popover {
+  position: fixed;
+  z-index: 99999;
+  border-radius: 18px;
+  padding: 0.85rem 1rem;
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.96) 0%, rgba(30, 41, 59, 0.96) 100%);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
+  border-top: 1.5px solid rgba(255, 255, 255, 0.45);
+  box-shadow: 
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.32),
+    0 16px 36px -6px rgba(0, 0, 0, 0.65),
+    0 0 20px rgba(6, 182, 212, 0.25);
+  animation: popoverFadeIn 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  min-width: 260px;
+  max-width: 330px;
+}
+
+@keyframes popoverFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.popover-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.45rem 0.75rem;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  flex: 1;
+}
+
+.popover-action-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.3);
+  transform: translateY(-1px);
+}
+
+/* Study Notes Drawer */
+.article-notes-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 380px;
+  max-width: 90vw;
+  z-index: 1050;
+  background: linear-gradient(155deg, rgba(15, 23, 42, 0.95) 0%, rgba(30, 41, 59, 0.98) 100%);
+  backdrop-filter: blur(32px) saturate(180%);
+  -webkit-backdrop-filter: blur(32px) saturate(180%);
+  border-left: 1.5px solid rgba(255, 255, 255, 0.16);
+  box-shadow: -10px 0 40px rgba(0, 0, 0, 0.6);
+  display: flex;
+  flex-direction: column;
+  animation: drawerSlideIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes drawerSlideIn {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+/* Theme overrides for [data-theme='liquid-glass'] */
+html[data-theme='liquid-glass'] .article-interactive-word:hover {
+  background: rgba(2, 132, 199, 0.18);
+  color: #0284c7;
+}
+
+html[data-theme='liquid-glass'] .article-interactive-word.highlighted {
+  background: rgba(250, 204, 21, 0.45) !important;
+  border-bottom: 2px solid #ca8a04;
+  color: #854d0e !important;
+  font-weight: 700;
+}
+
+html[data-theme='liquid-glass'] .article-interactive-word.active-word {
+  background: rgba(186, 230, 253, 0.7) !important;
+  box-shadow: 0 0 12px rgba(2, 132, 199, 0.35);
+  color: #0284c7 !important;
+}
+
+html[data-theme='liquid-glass'] .word-action-popover {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.95) 0%, rgba(241, 245, 249, 0.95) 100%) !important;
+  border: 1.8px solid #ffffff !important;
+  box-shadow: 
+    inset 0 2px 2.5px #ffffff,
+    0 16px 38px -6px rgba(0, 0, 0, 0.18),
+    0 0 20px rgba(2, 132, 199, 0.2) !important;
+  color: #090d16 !important;
+}
+
+html[data-theme='liquid-glass'] .word-action-popover .word-title {
+  color: #090d16 !important;
+}
+
+html[data-theme='liquid-glass'] .word-action-popover .word-def {
+  color: #1e293b !important;
+}
+
+html[data-theme='liquid-glass'] .popover-action-btn {
+  background: rgba(255, 255, 255, 0.7) !important;
+  border: 1px solid rgba(255, 255, 255, 0.9) !important;
+  color: #090d16 !important;
+  box-shadow: inset 0 1px 1px #ffffff !important;
+}
+
+html[data-theme='liquid-glass'] .popover-action-btn:hover {
+  background: #ffffff !important;
+  color: #0284c7 !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1) !important;
+}
+
+html[data-theme='liquid-glass'] .article-notes-drawer {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.95) 0%, rgba(241, 245, 249, 0.95) 100%) !important;
+  border-left: 1.8px solid #ffffff !important;
+  box-shadow: -10px 0 40px rgba(0, 0, 0, 0.15) !important;
+  color: #090d16 !important;
+}
+
+html[data-theme='liquid-glass'] .article-notes-drawer h3 {
+  color: #090d16 !important;
+}
+
+html[data-theme='liquid-glass'] .article-notes-drawer p,
+html[data-theme='liquid-glass'] .article-notes-drawer span {
+  color: #1e293b !important;
+}
+
+html[data-theme='liquid-glass'] .article-note-card {
+  background: rgba(255, 255, 255, 0.75) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.95) !important;
+  box-shadow: inset 0 1px 2px #ffffff, 0 4px 14px rgba(0, 0, 0, 0.05) !important;
+}
+
+html[data-theme='liquid-glass'] .passage-highlight-mark {
+  background: linear-gradient(135deg, rgba(254, 240, 138, 0.9) 0%, rgba(253, 224, 71, 0.92) 100%) !important;
+  border-bottom: 2px solid #ca8a04 !important;
+  color: #713f12 !important;
+  font-weight: 700 !important;
+  box-shadow: 0 1px 5px rgba(202, 138, 4, 0.25) !important;
+}
+
+html[data-theme='liquid-glass'] .passage-highlight-mark:hover {
+  background: linear-gradient(135deg, rgba(253, 224, 71, 1) 0%, rgba(250, 204, 21, 1) 100%) !important;
+  color: #422006 !important;
+}
+
+html[data-theme='liquid-glass'] .popover-arrow-down {
+  border-top-color: #ffffff !important;
+}
+
+html[data-theme='liquid-glass'] .popover-arrow-up {
+  border-bottom-color: #ffffff !important;
+}
+
+/* Translation Card in Popover */
+.article-translate-card {
+  padding: 0.85rem 1rem;
+  border-radius: 14px;
+  background: rgba(6, 182, 212, 0.12);
+  border: 1.5px solid rgba(6, 182, 212, 0.35);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  animation: popoverFadeIn 0.15s ease forwards;
+  margin-top: 0.65rem;
+  color: #ffffff;
+}
+
+.article-translate-card .translate-label {
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: #38bdf8;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.article-translate-card .translate-text {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.45;
+}
+
+.article-translate-card .translate-def {
+  font-size: 0.78rem;
+  color: #cbd5e1;
+  line-height: 1.4;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  padding-top: 0.4rem;
+}
+
+/* Light / Liquid Glass Theme override */
+html[data-theme='liquid-glass'] .article-translate-card {
+  background: linear-gradient(135deg, rgba(240, 249, 255, 0.95) 0%, rgba(224, 242, 254, 0.95) 100%) !important;
+  border: 1.5px solid rgba(2, 132, 199, 0.35) !important;
+  color: #090d16 !important;
+  box-shadow: inset 0 1px 2px #ffffff, 0 4px 12px rgba(2, 132, 199, 0.1) !important;
+}
+
+html[data-theme='liquid-glass'] .article-translate-card .translate-label {
+  color: #0284c7 !important;
+}
+
+html[data-theme='liquid-glass'] .article-translate-card .translate-text {
+  color: #090d16 !important;
+}
+
+html[data-theme='liquid-glass'] .article-translate-card .translate-def {
+  color: #334155 !important;
+  border-top-color: rgba(2, 132, 199, 0.2) !important;
+}
+
+/* =========================================================================
+   3D METALLIC NAVBAR BRANDING SECTION (COFFEE-REVERSIBLE)
+   ========================================================================= */
+
+/* 1. Circular Logo Shape with 3D Glassy Metallic White Texture & Beveled Edge */
+.cishya-metallic-logo-shape {
+  border-radius: 50%;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  /* 3D Glassy White background with subtle specular depth */
+  background: radial-gradient(circle at 35% 28%, #ffffff 0%, #ffffff 55%, #f8fafc 80%, #eef2f6 100%);
+  /* Sharp reflective beveled edge via border and inner shadows */
+  border: 1.5px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 
+    inset 0 1.5px 2px 0 rgba(255, 255, 255, 1),
+    inset 0 -2px 3.5px 0 rgba(148, 163, 184, 0.35),
+    inset 0 0 6px 0 rgba(6, 182, 212, 0.15),
+    0 4px 14px 0 rgba(6, 182, 212, 0.25),
+    0 1px 3px 0 rgba(0, 0, 0, 0.12);
+  /* Infinite breathing effect: soft teal drop-shadow expands & contracts over 5-second cycle */
+  animation: metallicLogoBreathing 5s ease-in-out infinite;
+  overflow: hidden;
+}
+
+/* Beveled Glass Highlight Layer */
+.cishya-metallic-logo-shape::before {
+  content: '';
+  position: absolute;
+  top: 1px;
+  left: 12%;
+  right: 12%;
+  height: 46%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.3) 70%, transparent 100%);
+  border-radius: 50% 50% 45% 45% / 60% 60% 30% 30%;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Infinite Breathing Animation for Logo: 5s cycle */
+@keyframes metallicLogoBreathing {
+  0%, 100% {
+    box-shadow: 
+      inset 0 1.5px 2px 0 rgba(255, 255, 255, 1),
+      inset 0 -2px 3.5px 0 rgba(148, 163, 184, 0.35),
+      inset 0 0 6px 0 rgba(6, 182, 212, 0.15),
+      0 3px 12px 0 rgba(6, 182, 212, 0.22),
+      0 1px 3px 0 rgba(0, 0, 0, 0.1);
+  }
+  50% {
+    box-shadow: 
+      inset 0 1.5px 2.5px 0 rgba(255, 255, 255, 1),
+      inset 0 -2px 4px 0 rgba(148, 163, 184, 0.45),
+      inset 0 0 10px 0 rgba(34, 211, 238, 0.35),
+      0 6px 20px 2px rgba(6, 182, 212, 0.5),
+      0 2px 6px 0 rgba(0, 0, 0, 0.15);
+  }
+}
+
+/* Emblem Image inside the 3D White Glassy Badge */
+.cishya-metallic-logo-img {
+  width: 64%;
+  height: 64%;
+  object-fit: contain;
+  position: relative;
+  z-index: 1;
+  filter: drop-shadow(0 1.5px 3px rgba(6, 182, 212, 0.28)) drop-shadow(0 1px 2px rgba(15, 23, 42, 0.15));
+}
+
+/* 2. Static Clean Light White Text ('CISHYA IELTS' & 'Speaking Studio') */
+.cishya-static-text-title {
+  color: #F8F9FA !important;
+  font-family: 'Outfit', sans-serif;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5), 0 0 2px rgba(0, 0, 0, 0.35);
+  white-space: nowrap;
+}
+
+.cishya-static-text-subtitle {
+  color: #F8F9FA !important;
+  font-family: 'Outfit', sans-serif;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  opacity: 0.9;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+  white-space: nowrap;
+}
+
+/* 3. Metallic Sheen Text ('PREP') matching the 3D logo texture with slow sliding highlight */
+.cishya-metallic-prep-text {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  /* Deep steel blue to bright cyan/teal with slanted bright white/cyan reflection stripe */
+  background: linear-gradient(
+    115deg,
+    #0c2a4a 0%,
+    #0369a1 20%,
+    #06b6d4 38%,
+    #ffffff 48%,
+    #e0f2fe 52%,
+    #0891b2 62%,
+    #0c2a4a 80%,
+    #06b6d4 100%
+  );
+  background-size: 260% 100%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  color: transparent;
+  display: inline-block;
+  /* Slides slowly across 'PREP' every 8 to 10 seconds (9s) */
+  animation: metallicSheenGlide 9s ease-in-out infinite;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.3));
+}
+
+@keyframes metallicSheenGlide {
+  0%, 75% {
+    background-position: 100% center;
+  }
+  100% {
+    background-position: 0% center;
+  }
+}
+
+/* 4. Metallic Sheen Text for 'Cishya AI' Navbar Button (PREP Animation) */
+.cishya-ai-metallic-text {
+  font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  background: linear-gradient(
+    115deg,
+    #0c2a4a 0%,
+    #0369a1 20%,
+    #0284c7 38%,
+    #ffffff 48%,
+    #e0f2fe 52%,
+    #0891b2 62%,
+    #0c2a4a 80%,
+    #0284c7 100%
+  );
+  background-size: 260% 100%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  color: transparent;
+  display: inline-block;
+  animation: metallicSheenGlide 9s ease-in-out infinite;
+  filter: drop-shadow(0 1px 1px rgba(255, 255, 255, 0.6));
+}
+
+/* 5. Cishya Companion Gentle Breathing Motion */
+@keyframes companion-breathe {
+  0%, 100% {
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    transform: translateY(-2.5px) scale(1.015);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .companion-animated {
+    animation: none !important;
+    transform: none !important;
+  }
+}
+
+/* 6. Arcade Portal Cards Smooth Image Zoom & Specular Depth */
+.arcade-portal-card {
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease, box-shadow 0.3s ease !important;
+}
+
+.arcade-portal-card:hover {
+  transform: translateY(-6px) scale(1.01) !important;
+  box-shadow: 0 24px 50px -10px rgba(0, 0, 0, 0.55), 0 0 25px rgba(56, 189, 248, 0.2) !important;
+}
+
+.arcade-portal-card:hover .arcade-cover-img {
+  transform: scale(1.06);
+}
 
 
 

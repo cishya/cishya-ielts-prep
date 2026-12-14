@@ -432,11 +432,14 @@ export async function fetchNeuralVoiceAudio(text, lang = 'en', persona = 'female
   const trimmed = text.trim();
   if (!trimmed) return null;
 
-  const targetLang = lang === 'uz' ? 'uz' : 'en';
+  const targetLang = (lang === 'uz' || lang === 'uz-UZ' || (typeof lang === 'string' && lang.toLowerCase().startsWith('uz'))) ? 'uz' : 'en';
   const cacheKey = `${targetLang}:${persona}:${rate || 'auto'}:${trimmed.toLowerCase()}`;
 
   if (audioBlobCache.has(cacheKey)) {
-    return audioBlobCache.get(cacheKey);
+    const cachedBlob = audioBlobCache.get(cacheKey);
+    if (cachedBlob instanceof Blob) {
+      return URL.createObjectURL(cachedBlob);
+    }
   }
 
   try {
@@ -449,12 +452,12 @@ export async function fetchNeuralVoiceAudio(text, lang = 'en', persona = 'female
         persona,
         rate,
       }),
+      signal: AbortSignal.timeout(18000),
     });
     if (!res.ok) return null;
     const blob = await res.blob();
-    const objectUrl = URL.createObjectURL(blob);
-    audioBlobCache.set(cacheKey, objectUrl);
-    return objectUrl;
+    audioBlobCache.set(cacheKey, blob);
+    return URL.createObjectURL(blob);
   } catch (err) {
     return null;
   }
@@ -556,7 +559,7 @@ export class NaturalExaminerSpeaker {
 
     const chosenVoice = findBestNaturalVoice(voices, lang);
     const neuralVoiceName = lang === 'uz'
-      ? "Madina Neural (Studio 24kHz — O‘zbekcha)"
+      ? "Sulafat (Studio 24kHz — O‘zbekcha)"
       : "Sulafat • Gemini AI Studio (English)";
 
     // Preload first two clauses with dynamic flow rate

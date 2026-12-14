@@ -1301,7 +1301,7 @@ export default function FeedbackReport({
       {data.goodPoints?.length > 0 && assessmentStatus !== 'cannot_assess' && (
         <div style={{ marginBottom: '1.25rem' }}>
           <div style={{ fontSize: '0.7rem', fontWeight: 800, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '0.5rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-            <CheckCircle2 size={13} color="var(--accent-emerald)" /> Strengths Demonstrated
+            <CheckCircle2 size={13} color="var(--accent-emerald)" /> {language === 'uz' ? "Ko‘rsatilgan kuchli tomonlar" : "Strengths Demonstrated"}
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
             {data.goodPoints.slice(0, 5).map((pt, i) => (
@@ -1327,7 +1327,7 @@ export default function FeedbackReport({
           style={{ width: '100%', padding: '0.7rem', fontSize: '0.82rem', justifyContent: 'center', marginBottom: onCloseFeedback ? '0.65rem' : 0 }}
         >
           <Sparkles size={15} />
-          <span>✨ Rewrite My Answer at Band 8.5 Level</span>
+          <span>{language === 'uz' ? "✨ Javobimni Band 8.5 darajasida qayta yozish" : "✨ Rewrite My Answer at Band 8.5 Level"}</span>
         </button>
       )}
 

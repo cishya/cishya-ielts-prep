@@ -1,0 +1,183 @@
+{
+  "source": "magic3d_pbr_model_f4fe4728-8e75-479e-8a66-bd77bb594cc5.obj",
+  "sourceSHA256": "09fa22254f164908f1b4ca52b6ecd8a4cdf54d5b4f473b7600f690c2b8668e69",
+  "coordinateTransform": [
+    "-Z",
+    "Y+0.5",
+    "X"
+  ],
+  "colours": "Reconstructed, user-authorized; original OBJ has no textures/materials.",
+  "full": {
+    "vertices": 587532,
+    "triangles": 1175048,
+    "repairs": {
+      "headCutBoundariesCapped": [
+        901
+      ],
+      "torsoCutBoundariesCapped": [
+        1923
+      ],
+      "replacementArms": 2,
+      "roundedShoulderCaps": true,
+      "smoothedArmHeadContact": true,
+      "eyeSurfacePatches": 2,
+      "transparentContactFaces": 0,
+      "localTopologyRepairs": true
+    },
+    "bytes": 49847460
+  },
+  "runtime": {
+    "vertices": 64792,
+    "triangles": 129568,
+    "repairs": {
+      "headCutBoundariesCapped": [
+        901
+      ],
+      "torsoCutBoundariesCapped": [
+        1923
+      ],
+      "replacementArms": 2,
+      "roundedShoulderCaps": true,
+      "smoothedArmHeadContact": true,
+      "eyeSurfacePatches": 2,
+      "transparentContactFaces": 0,
+      "localTopologyRepairs": true
+    },
+    "bytes": 7749924
+  },
+  "version": 4,
+  "facialControls": [
+    "Blink",
+    "Smile",
+    "Curious",
+    "Grumpy",
+    "Sip",
+    "Wink",
+    "Frown",
+    "JawOpen",
+    "LookX",
+    "LookY",
+    "Smirk"
+  ],
+  "defaultPose": "Hands down beside hips",
+  "walking": "Feet only; body fixed",
+  "sleepyZzzLetters": 5,
+  "animations": [
+    {
+      "name": "Idle",
+      "duration": 6.0,
+      "loop": true,
+      "description": "Hands resting down, soft breathing, small eye glances and complete blinks.",
+      "blinkStarts": [
+        0.85,
+        3.9
+      ],
+      "closedHoldSeconds": 0.11
+    },
+    {
+      "name": "Excited",
+      "duration": 3.6,
+      "loop": true,
+      "description": "A bright grin, lifted brows and brief celebratory arm lifts that settle back down.",
+      "blinkStarts": [
+        0.65,
+        2.75
+      ],
+      "closedHoldSeconds": 0.11
+    },
+    {
+      "name": "Sipping_Coffee",
+      "duration": 5.4,
+      "loop": true,
+      "description": "Looks toward the mug, puckers for a sip and relaxes the free hand.",
+      "blinkStarts": [
+        0.75,
+        4.55
+      ],
+      "closedHoldSeconds": 0.11
+    },
+    {
+      "name": "Quirky_Grumpy",
+      "duration": 5.0,
+      "loop": true,
+      "description": "Heavy lids, angled brows, a crooked pout and an impatient folded-arm gesture.",
+      "blinkStarts": [
+        1.0,
+        3.8
+      ],
+      "closedHoldSeconds": 0.11
+    },
+    {
+      "name": "Happy_Coffee",
+      "duration": 5.4,
+      "loop": true,
+      "description": "Smiling eyes, a warm grin, a contented nod and a relaxed free arm.",
+      "blinkStarts": [
+        1.15,
+        4.1
+      ],
+      "closedHoldSeconds": 0.11
+    },
+    {
+      "name": "Curious",
+      "duration": 5.4,
+      "loop": true,
+      "description": "Searching eyes, one raised brow, a rounded mouth and a brief hand-to-chin gesture.",
+      "blinkStarts": [
+        0.85,
+        1.2,
+        4.3
+      ],
+      "closedHoldSeconds": 0.11
+    },
+    {
+      "name": "Sleepy",
+      "duration": 7.2,
+      "loop": true,
+      "description": "Drooping lids, a small yawn, loose arms and five softly rising Zzz letters.",
+      "blinkStarts": [],
+      "closedHoldSeconds": 0.11
+    },
+    {
+      "name": "Playful",
+      "duration": 4.8,
+      "loop": true,
+      "description": "A sustained one-eye wink, a cheeky smirk and a wave with one hand.",
+      "blinkStarts": [
+        2.8
+      ],
+      "closedHoldSeconds": 0.11
+    },
+    {
+      "name": "Shy",
+      "duration": 5.4,
+      "loop": true,
+      "description": "Looks down and aside, closes the smile softly and brings the hands together briefly.",
+      "blinkStarts": [
+        0.9,
+        3.95
+      ],
+      "closedHoldSeconds": 0.11
+    },
+    {
+      "name": "Walk_InPlace",
+      "duration": 2.4,
+      "loop": true,
+      "description": "Alternating feet stepping in place while the belly, head, arms and tail stay fixed.",
+      "blinkStarts": [
+        0.7
+      ],
+      "closedHoldSeconds": 0.11
+    },
+    {
+      "name": "Jump",
+      "duration": 1.8,
+      "loop": false,
+      "description": "Hands start down, rise in the air, settle after landing, and blink on landing.",
+      "blinkStarts": [
+        1.44
+      ],
+      "closedHoldSeconds": 0.11
+    }
+  ]
+}

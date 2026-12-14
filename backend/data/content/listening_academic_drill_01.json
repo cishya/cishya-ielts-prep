@@ -1,0 +1,172 @@
+{
+  "id": "listening_academic_drill_01",
+  "skill": "listening",
+  "testProfile": "academic",
+  "scope": "drill",
+  "revision": "1.0.0",
+  "status": "published",
+  "title": "Part 1: University Accommodation Registration",
+  "timingPolicy": {
+    "mode": "practice",
+    "durationMinutes": 10,
+    "allowedCheckingMinutes: 1": 1
+  },
+  "provenance": {
+    "author": "Cishya Academic Assessment Group",
+    "permittedUse": "Proprietary Educational Practice",
+    "reviewer": "Senior IELTS Examiner Lead",
+    "reviewedAt": "2026-10-13T00:00:00Z",
+    "notes": "Authentic IELTS Listening Part 1 everyday registration dialogue."
+  },
+  "supportedQuestionTypes": [
+    "form_completion",
+    "single_choice"
+  ],
+  "assets": [
+    {
+      "id": "audio_drill_01",
+      "type": "audio",
+      "uri": "/assets/audio/listening_seed_campus.mp3",
+      "durationSeconds": 240,
+      "audioRevision": "1.0.0"
+    }
+  ],
+  "timingManifest": {
+    "previewSeconds": 30,
+    "playbackSeconds": 180,
+    "checkingSeconds": 30
+  },
+  "sections": [
+    {
+      "id": "sec_lis_01",
+      "title": "Campus Tenancy Form",
+      "transcript": "OFFICER: Good morning, University Housing Office. How can I help you today?\nSTUDENT: Hello, I'm an incoming postgraduate student in Biological Sciences, and I need to finalize my hall of residence registration.\nOFFICER: Certainly. Let me pull up the tenancy database. May I have your full surname first?\nSTUDENT: Yes, it's Kensington. That's K-E-N-S-I-N-G-T-O-N.\nOFFICER: Kensington, perfect. And your primary contact telephone number?\nSTUDENT: It's 07700 900342.\nOFFICER: Right. Now regarding your room preference, we have self-catered apartments and catered dormitory halls. Which were you hoping for?\nSTUDENT: I definitely prefer Victoria Hall. My faculty building is right next to it.\nOFFICER: Victoria Hall has en-suite single rooms available. The tenancy period commences on September twenty-fifth.\nSTUDENT: That works well. Is there a deposit required upfront?\nSTUDENT: OFFICER: Yes, an initial security bond of three hundred and fifty pounds is due upon signing.\nSTUDENT: And what about bicycle parking? Is that included?\nOFFICER: Yes, secure basement storage is provided free, but you must register the serial number at reception.",
+      "questions": [
+        {
+          "id": "L_D01_Q01",
+          "skill": "listening",
+          "type": "form_completion",
+          "instructions": "Complete the form below. Write NO MORE THAN TWO WORDS AND/OR A NUMBER for each answer.",
+          "sectionIndex": 0,
+          "order": 1,
+          "prompt": "Student Surname: ____________",
+          "inputRules": { "maxWords": 1, "placeholder": "Surname" },
+          "markSlots": 1,
+          "skillTags": ["name_spelling"],
+          "privateGradingData": {
+            "acceptedAnswers": ["Kensington", "kensington"],
+            "evidenceSpan": {
+              "audioTimestampRange": [15, 25],
+              "quote": "it's Kensington. That's K-E-N-S-I-N-G-T-O-N."
+            },
+            "explanation": "The student clearly spells out Kensington."
+          }
+        },
+        {
+          "id": "L_D01_Q02",
+          "skill": "listening",
+          "type": "form_completion",
+          "instructions": "Write NO MORE THAN TWO WORDS AND/OR A NUMBER for each answer.",
+          "sectionIndex": 0,
+          "order": 2,
+          "prompt": "Contact Number: ____________",
+          "inputRules": { "maxWords": 2, "placeholder": "Phone number" },
+          "markSlots": 1,
+          "skillTags": ["numerical_details"],
+          "privateGradingData": {
+            "acceptedAnswers": ["07700 900342", "07700900342"],
+            "evidenceSpan": {
+              "audioTimestampRange": [26, 35],
+              "quote": "It's 07700 900342."
+            },
+            "explanation": "The candidate recites 07700 900342."
+          }
+        },
+        {
+          "id": "L_D01_Q03",
+          "skill": "listening",
+          "type": "form_completion",
+          "instructions": "Write NO MORE THAN TWO WORDS for each answer.",
+          "sectionIndex": 0,
+          "order": 3,
+          "prompt": "First Choice Residence: ____________ Hall",
+          "inputRules": { "maxWords": 1, "placeholder": "Name of hall" },
+          "markSlots": 1,
+          "skillTags": ["specific_information"],
+          "privateGradingData": {
+            "acceptedAnswers": ["Victoria", "victoria"],
+            "evidenceSpan": {
+              "audioTimestampRange": [45, 55],
+              "quote": "I definitely prefer Victoria Hall. My faculty building is right next to it."
+            },
+            "explanation": "The student explicitly requests Victoria Hall."
+          }
+        },
+        {
+          "id": "L_D01_Q04",
+          "skill": "listening",
+          "type": "form_completion",
+          "instructions": "Write NO MORE THAN TWO WORDS AND/OR A NUMBER for each answer.",
+          "sectionIndex": 0,
+          "order": 4,
+          "prompt": "Tenancy start date: ____________",
+          "inputRules": { "maxWords": 2, "placeholder": "e.g. 25 September" },
+          "markSlots": 1,
+          "skillTags": ["dates"],
+          "privateGradingData": {
+            "acceptedAnswers": ["25 September", "25th September", "September 25", "September 25th"],
+            "evidenceSpan": {
+              "audioTimestampRange": [60, 70],
+              "quote": "The tenancy period commences on September twenty-fifth."
+            },
+            "explanation": "The officer states the tenancy starts on September twenty-fifth."
+          }
+        },
+        {
+          "id": "L_D01_Q05",
+          "skill": "listening",
+          "type": "form_completion",
+          "instructions": "Write NO MORE THAN A NUMBER for each answer.",
+          "sectionIndex": 0,
+          "order": 5,
+          "prompt": "Security deposit required: £____________",
+          "inputRules": { "maxWords": 1, "placeholder": "Amount in pounds" },
+          "markSlots": 1,
+          "skillTags": ["monetary_figures"],
+          "privateGradingData": {
+            "acceptedAnswers": ["350", "350 pounds", "three hundred and fifty"],
+            "evidenceSpan": {
+              "audioTimestampRange": [75, 85],
+              "quote": "an initial security bond of three hundred and fifty pounds is due upon signing."
+            },
+            "explanation": "The officer confirms three hundred and fifty pounds."
+          }
+        },
+        {
+          "id": "L_D01_Q06",
+          "skill": "listening",
+          "type": "single_choice",
+          "instructions": "Choose the correct letter, A, B, or C.",
+          "sectionIndex": 0,
+          "order": 6,
+          "prompt": "What must the student register at reception for bicycle storage?",
+          "options": [
+            "A) The purchase receipt",
+            "B) The bicycle serial number",
+            "C) A lock security code"
+          ],
+          "markSlots": 1,
+          "skillTags": ["detail_finding"],
+          "privateGradingData": {
+            "acceptedAnswers": ["B"],
+            "evidenceSpan": {
+              "audioTimestampRange": [90, 100],
+              "quote": "you must register the serial number at reception."
+            },
+            "explanation": "The officer specifies the student must register the serial number."
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,144 @@
+{
+  "id": "reading_academic_drill_02",
+  "skill": "reading",
+  "testProfile": "academic",
+  "scope": "drill",
+  "revision": "1.0.0",
+  "status": "published",
+  "title": "Question Drill: Matching Headings & Features",
+  "timingPolicy": {
+    "mode": "practice",
+    "durationMinutes": 15
+  },
+  "provenance": {
+    "author": "Cishya Academic Assessment Group",
+    "permittedUse": "Proprietary Educational Practice",
+    "reviewer": "Senior IELTS Examiner Lead",
+    "reviewedAt": "2026-10-13T00:00:00Z",
+    "notes": "Focused practice for matching headings and researcher claims."
+  },
+  "supportedQuestionTypes": [
+    "matching_headings",
+    "yes_no_not_given"
+  ],
+  "sections": [
+    {
+      "id": "sec_hydrothermal",
+      "title": "Ecosystems of Abyssal Hydrothermal Vents",
+      "passage": "Paragraph A\nWhen oceanographers aboard the research submersible Alvin first arrived at the Galápagos Rift in 1977, they anticipated finding an oceanic desert. At depths exceeding 2,500 meters, complete absence of solar radiation was believed to preclude dense biological communities. Instead, they encountered towering mineral chimneys spewing superheated water laden with dissolved sulphides, surrounded by lush oases of giant tube worms, ghost crabs, and blind shrimp.\n\nParagraph B\nSubsequent geochemical assays overturned biological orthodoxy regarding the fundamental energetic foundations of life. In these aphotic abyssal realms, primary production does not rely on chlorophyll and solar photons. Rather, specialized lithotrophic bacteria oxidize hydrogen sulphide emitted from the Earth's crust, synthesizing organic sugars through chemosynthesis. These microbial endosymbionts dwell directly inside the trophosome organs of giant tube worms, which possess neither mouth nor digestive tract.\n\nParagraph C\nHydrothermal vents are geologically ephemeral phenomena. Volcanic fissures along oceanic spreading ridges inevitably shift or clog with mineral precipitate, cutting off the supply of reduced minerals within a few decades. When a vent expires, its dependent fauna faces starvation within months unless planktonic larval stages successfully disperse across hundreds of kilometers of freezing, nutrient-poor abyssal water to colonize newborn vent fields.",
+      "questions": [
+        {
+          "id": "R_D02_Q01",
+          "skill": "reading",
+          "type": "matching_headings",
+          "instructions": "Choose the correct heading for Paragraph A from the list of headings below. Choose the correct Roman numeral (i-v).",
+          "sectionIndex": 0,
+          "order": 1,
+          "prompt": "Heading for Paragraph A:",
+          "options": [
+            "i) An unexpected oasis in the dark",
+            "ii) The chemical mechanics of chemosynthesis",
+            "iii) The temporary nature of abyssal vents",
+            "iv) Commercial deep-sea mining risks",
+            "v) Historical navigation instruments"
+          ],
+          "markSlots": 1,
+          "skillTags": ["matching_headings"],
+          "privateGradingData": {
+            "acceptedAnswers": ["i", "i) An unexpected oasis in the dark"],
+            "evidenceSpan": {
+              "quote": "they anticipated finding an oceanic desert... Instead, they encountered towering mineral chimneys... surrounded by lush oases"
+            },
+            "explanation": "Paragraph A contrasts the expectation of a desert with the discovery of lush oases of life."
+          }
+        },
+        {
+          "id": "R_D02_Q02",
+          "skill": "reading",
+          "type": "matching_headings",
+          "instructions": "Choose the correct heading for Paragraph B from the list of headings below. Choose the correct Roman numeral (i-v).",
+          "sectionIndex": 0,
+          "order": 2,
+          "prompt": "Heading for Paragraph B:",
+          "options": [
+            "i) An unexpected oasis in the dark",
+            "ii) The chemical mechanics of chemosynthesis",
+            "iii) The temporary nature of abyssal vents",
+            "iv) Commercial deep-sea mining risks",
+            "v) Historical navigation instruments"
+          ],
+          "markSlots": 1,
+          "skillTags": ["matching_headings"],
+          "privateGradingData": {
+            "acceptedAnswers": ["ii", "ii) The chemical mechanics of chemosynthesis"],
+            "evidenceSpan": {
+              "quote": "primary production does not rely on chlorophyll... Rather, specialized lithotrophic bacteria oxidize hydrogen sulphide... through chemosynthesis."
+            },
+            "explanation": "Paragraph B explains how chemosynthesis operates as the energetic basis replacing photosynthesis."
+          }
+        },
+        {
+          "id": "R_D02_Q03",
+          "skill": "reading",
+          "type": "matching_headings",
+          "instructions": "Choose the correct heading for Paragraph C from the list of headings below. Choose the correct Roman numeral (i-v).",
+          "sectionIndex": 0,
+          "order": 3,
+          "prompt": "Heading for Paragraph C:",
+          "options": [
+            "i) An unexpected oasis in the dark",
+            "ii) The chemical mechanics of chemosynthesis",
+            "iii) The temporary nature of abyssal vents",
+            "iv) Commercial deep-sea mining risks",
+            "v) Historical navigation instruments"
+          ],
+          "markSlots": 1,
+          "skillTags": ["matching_headings"],
+          "privateGradingData": {
+            "acceptedAnswers": ["iii", "iii) The temporary nature of abyssal vents"],
+            "evidenceSpan": {
+              "quote": "Hydrothermal vents are geologically ephemeral phenomena... cutting off the supply of reduced minerals within a few decades."
+            },
+            "explanation": "Paragraph C describes the ephemeral lifespan of vents and the dispersal challenge for organisms."
+          }
+        },
+        {
+          "id": "R_D02_Q04",
+          "skill": "reading",
+          "type": "yes_no_not_given",
+          "instructions": "Do the following statements agree with the views of the writer? Choose YES, NO, or NOT GIVEN.",
+          "sectionIndex": 0,
+          "order": 4,
+          "prompt": "Giant tube worms digest mineral particles through internal mouthparts.",
+          "options": ["YES", "NO", "NOT GIVEN"],
+          "markSlots": 1,
+          "skillTags": ["identifying_writers_views"],
+          "privateGradingData": {
+            "acceptedAnswers": ["NO"],
+            "evidenceSpan": {
+              "quote": "giant tube worms, which possess neither mouth nor digestive tract."
+            },
+            "explanation": "The text states tube worms possess 'neither mouth nor digestive tract', contradicting the statement."
+          }
+        },
+        {
+          "id": "R_D02_Q05",
+          "skill": "reading",
+          "type": "yes_no_not_given",
+          "instructions": "Do the following statements agree with the views of the writer? Choose YES, NO, or NOT GIVEN.",
+          "sectionIndex": 0,
+          "order": 5,
+          "prompt": "International deep-sea mining regulations are adequate to safeguard hydrothermal vents.",
+          "options": ["YES", "NO", "NOT GIVEN"],
+          "markSlots": 1,
+          "skillTags": ["identifying_writers_views"],
+          "privateGradingData": {
+            "acceptedAnswers": ["NOT GIVEN"],
+            "evidenceSpan": null,
+            "explanation": "The passage makes no mention of deep-sea mining regulations or international legal frameworks."
+          }
+        }
+      ]
+    }
+  ]
+}

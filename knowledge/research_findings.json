@@ -1,0 +1,18 @@
+{
+  "date": "2026-10-18",
+  "public_search": {
+    "queries": ["Cishya IELTS", "Cishya AI platform"],
+    "confirmed_owned_public_url": null,
+    "result": "No confirmed project-owned deployment established from returned public results."
+  },
+  "available_material": [
+    {"name": "uploaded voice blueprint", "kind": "implementation_proposal", "availability_proof": false},
+    {"name": "historical package.json", "project_name": "cishya-ielts-prep", "kind": "historical_source_metadata", "frameworks": ["React", "Vite"], "other_declared_dependencies": ["Firebase", "Three.js", "Capacitor"], "availability_proof": false}
+  ],
+  "historical_source_leads_to_recheck": [
+    "src/App.jsx", "src/components/LandingPage.jsx", "src/components/PlanSelectionModal.jsx",
+    "src/utils/planConfig.js", "src/context/LanguageContext.jsx", "src/locales/"
+  ],
+  "limitations": ["Complete current app source was not supplied", "No current browser/audio deployment was tested", "Features discussed historically require fresh source/runtime confirmation"],
+  "next_task": "PLATFORM_RESEARCH_REQUEST.md"
+}

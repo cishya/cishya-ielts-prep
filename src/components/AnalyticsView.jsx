@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { 
   BarChart3, 
   Award, 
@@ -22,6 +22,7 @@ import {
   Copy,
   Check
 } from 'lucide-react';
+import CrossSkillPlanCard from './CrossSkillPlanCard';
 
 export default function AnalyticsView({ 
   user, 
@@ -31,6 +32,7 @@ export default function AnalyticsView({
   onOpenCertificate,
   onOpenPlans,
   onOpenFeatureLock,
+  onNavigateSkill,
 }) {
   const totalPracticed = practiceStats?.totalPracticed || 0;
   const rawBand = practiceStats?.latestBand;
@@ -133,7 +135,7 @@ export default function AnalyticsView({
   const planId = user?.plan || 'free';
   const isPlusOrPro = planId === 'plus' || planId === 'pro';
   const isPro = planId === 'pro';
-  const [copiedSummary, setCopiedSummary] = React.useState(false);
+  const [copiedSummary, setCopiedSummary] = useState(false);
 
   // Exam Date calculation for study planning
   const examDateObj = user?.examDate ? new Date(user.examDate) : null;
@@ -181,6 +183,12 @@ Generated via Cishya IELTS Prep`;
           Detailed breakdown of your speaking drills, mock exam trajectory, 4-criteria strengths, and syllabus coverage.
         </p>
       </div>
+
+      {/* Stage 5: Cross-Skill Diagnostic Intelligence & 4-Skill Mock Status */}
+      <CrossSkillPlanCard 
+        user={user} 
+        onNavigateSkill={onNavigateSkill || onLaunchStudio} 
+      />
 
       {/* Baseline Callout Banner if user has not practiced yet */}
       {!hasBaseline && (

@@ -1,0 +1,803 @@
+{
+  "id": "listening_academic_full_mock_01",
+  "skill": "listening",
+  "testProfile": "academic",
+  "scope": "full_test",
+  "revision": "1.0.0",
+  "status": "published",
+  "title": "Full IELTS Listening Mock Exam 1",
+  "timingPolicy": {
+    "mode": "timed_mock",
+    "durationMinutes": 32,
+    "allowedCheckingMinutes": 2
+  },
+  "provenance": {
+    "author": "Cishya Academic Assessment Group",
+    "permittedUse": "Proprietary Educational Practice",
+    "reviewer": "Senior IELTS Examiner Lead",
+    "reviewedAt": "2026-10-13T00:00:00Z",
+    "notes": "Authentic full 40-question IELTS Listening form across 4 parts with 2-minute computer checking time."
+  },
+  "supportedQuestionTypes": [
+    "form_completion",
+    "note_completion",
+    "single_choice",
+    "multiple_choice",
+    "matching",
+    "sentence_completion",
+    "short_answer"
+  ],
+  "timingManifest": {
+    "previewSeconds": 45,
+    "playbackSeconds": 1800,
+    "checkingSeconds": 120
+  },
+  "assets": [
+    {
+      "id": "audio_full_listening_01",
+      "type": "audio",
+      "uri": "/assets/audio/listening_seed_campus.mp3",
+      "durationSeconds": 1800,
+      "audioRevision": "1.0.0"
+    }
+  ],
+  "sections": [
+    {
+      "id": "sec_part1",
+      "title": "Part 1: City Cycling Club Membership",
+      "questions": [
+        {
+          "id": "L_M01_Q01",
+          "skill": "listening",
+          "type": "form_completion",
+          "instructions": "Write NO MORE THAN TWO WORDS AND/OR A NUMBER for each answer.",
+          "sectionIndex": 0,
+          "order": 1,
+          "prompt": "Member Surname: ____________",
+          "inputRules": { "maxWords": 1, "placeholder": "Surname" },
+          "markSlots": 1,
+          "skillTags": ["name_spelling"],
+          "privateGradingData": {
+            "acceptedAnswers": ["Blackwood", "blackwood"],
+            "evidenceSpan": { "audioTimestampRange": [10, 20], "quote": "That's Blackwood, B-L-A-C-K-W-O-O-D." },
+            "explanation": "Spelled out directly by the caller."
+          }
+        },
+        {
+          "id": "L_M01_Q02",
+          "skill": "listening",
+          "type": "form_completion",
+          "instructions": "Write NO MORE THAN TWO WORDS AND/OR A NUMBER for each answer.",
+          "sectionIndex": 0,
+          "order": 2,
+          "prompt": "Membership Tier: ____________ Membership",
+          "inputRules": { "maxWords": 1, "placeholder": "Type" },
+          "markSlots": 1,
+          "skillTags": ["specific_information"],
+          "privateGradingData": {
+            "acceptedAnswers": ["Silver", "silver"],
+            "evidenceSpan": { "audioTimestampRange": [25, 35], "quote": "I would like the Silver membership package please." },
+            "explanation": "Customer requests Silver membership."
+          }
+        },
+        {
+          "id": "L_M01_Q03",
+          "skill": "listening",
+          "type": "form_completion",
+          "instructions": "Write NO MORE THAN A NUMBER for each answer.",
+          "sectionIndex": 0,
+          "order": 3,
+          "prompt": "Annual membership fee: £____________",
+          "inputRules": { "maxWords": 1, "placeholder": "Fee in pounds" },
+          "markSlots": 1,
+          "skillTags": ["numerical_details"],
+          "privateGradingData": {
+            "acceptedAnswers": ["65", "65 pounds", "sixty-five"],
+            "evidenceSpan": { "audioTimestampRange": [40, 50], "quote": "The annual Silver fee is sixty-five pounds." },
+            "explanation": "Sixty-five pounds confirmed."
+          }
+        },
+        {
+          "id": "L_M01_Q04",
+          "skill": "listening",
+          "type": "form_completion",
+          "instructions": "Write NO MORE THAN TWO WORDS for each answer.",
+          "sectionIndex": 0,
+          "order": 4,
+          "prompt": "Preferred day for group rides: Every ____________ morning",
+          "inputRules": { "maxWords": 1, "placeholder": "Day of week" },
+          "markSlots": 1,
+          "skillTags": ["specific_information"],
+          "privateGradingData": {
+            "acceptedAnswers": ["Saturday", "saturday"],
+            "evidenceSpan": { "audioTimestampRange": [55, 65], "quote": "Saturday mornings suit my work schedule best." },
+            "explanation": "Applicant selects Saturday morning."
+          }
+        },
+        {
+          "id": "L_M01_Q05",
+          "skill": "listening",
+          "type": "form_completion",
+          "instructions": "Write NO MORE THAN TWO WORDS for each answer.",
+          "sectionIndex": 0,
+          "order": 5,
+          "prompt": "Meeting Location: Beside the ____________ cafe",
+          "inputRules": { "maxWords": 2, "placeholder": "Place name" },
+          "markSlots": 1,
+          "skillTags": ["specific_information"],
+          "privateGradingData": {
+            "acceptedAnswers": ["Riverside", "riverside"],
+            "evidenceSpan": { "audioTimestampRange": [70, 80], "quote": "We gather right beside the Riverside cafe." },
+            "explanation": "Riverside cafe is stated."
+          }
+        },
+        {
+          "id": "L_M01_Q06",
+          "skill": "listening",
+          "type": "form_completion",
+          "instructions": "Write NO MORE THAN ONE WORD for each answer.",
+          "sectionIndex": 0,
+          "order": 6,
+          "prompt": "Mandatory safety equipment: A certified ____________ must be worn.",
+          "inputRules": { "maxWords": 1, "placeholder": "Item" },
+          "markSlots": 1,
+          "skillTags": ["specific_information"],
+          "privateGradingData": {
+            "acceptedAnswers": ["helmet"],
+            "evidenceSpan": { "audioTimestampRange": [85, 95], "quote": "Every rider must wear a certified helmet without exception." },
+            "explanation": "Helmet is required."
+          }
+        },
+        {
+          "id": "L_M01_Q07",
+          "skill": "listening",
+          "type": "form_completion",
+          "instructions": "Write NO MORE THAN TWO WORDS for each answer.",
+          "sectionIndex": 0,
+          "order": 7,
+          "prompt": "Emergency Contact Name: Dr. Sarah ____________",
+          "inputRules": { "maxWords": 1, "placeholder": "Surname" },
+          "markSlots": 1,
+          "skillTags": ["name_spelling"],
+          "privateGradingData": {
+            "acceptedAnswers": ["Jenkins", "jenkins"],
+            "evidenceSpan": { "audioTimestampRange": [100, 110], "quote": "Her surname is Jenkins, J-E-N-K-I-N-S." },
+            "explanation": "Spelled Jenkins."
+          }
+        },
+        {
+          "id": "L_M01_Q08",
+          "skill": "listening",
+          "type": "form_completion",
+          "instructions": "Write NO MORE THAN TWO WORDS AND/OR A NUMBER for each answer.",
+          "sectionIndex": 0,
+          "order": 8,
+          "prompt": "Emergency Phone: ____________",
+          "inputRules": { "maxWords": 2, "placeholder": "Phone number" },
+          "markSlots": 1,
+          "skillTags": ["numerical_details"],
+          "privateGradingData": {
+            "acceptedAnswers": ["07941 234567", "07941234567"],
+            "evidenceSpan": { "audioTimestampRange": [115, 125], "quote": "Her mobile is 07941 234567." },
+            "explanation": "07941 234567 recited."
+          }
+        },
+        {
+          "id": "L_M01_Q09",
+          "skill": "listening",
+          "type": "single_choice",
+          "instructions": "Choose the correct letter, A, B, or C.",
+          "sectionIndex": 0,
+          "order": 9,
+          "prompt": "What does the club provide free of charge to all new members?",
+          "options": [
+            "A) A custom racing jersey",
+            "B) A high-visibility safety vest",
+            "C) A toolkit and spare tube"
+          ],
+          "markSlots": 1,
+          "skillTags": ["detail_finding"],
+          "privateGradingData": {
+            "acceptedAnswers": ["B"],
+            "evidenceSpan": { "audioTimestampRange": [130, 140], "quote": "All new members receive a complimentary high-visibility safety vest." },
+            "explanation": "High-visibility safety vest is given free."
+          }
+        },
+        {
+          "id": "L_M01_Q10",
+          "skill": "listening",
+          "type": "single_choice",
+          "instructions": "Choose the correct letter, A, B, or C.",
+          "sectionIndex": 0,
+          "order": 10,
+          "prompt": "How should membership payment be completed?",
+          "options": [
+            "A) In cash at the first club ride",
+            "B) By bank transfer via the club portal",
+            "C) Through postal cheque"
+          ],
+          "markSlots": 1,
+          "skillTags": ["detail_finding"],
+          "privateGradingData": {
+            "acceptedAnswers": ["B"],
+            "evidenceSpan": { "audioTimestampRange": [145, 155], "quote": "Please finalize the payment via bank transfer on our web portal." },
+            "explanation": "Bank transfer via the portal is required."
+          }
+        }
+      ]
+    },
+    {
+      "id": "sec_part2",
+      "title": "Part 2: Maritime Heritage Museum Tour",
+      "questions": [
+        {
+          "id": "L_M01_Q11",
+          "skill": "listening",
+          "type": "single_choice",
+          "instructions": "Choose the correct letter, A, B, or C.",
+          "sectionIndex": 1,
+          "order": 11,
+          "prompt": "When was the historic dry dock first excavated?",
+          "options": [
+            "A) 1782",
+            "B) 1845",
+            "C) 1902"
+          ],
+          "markSlots": 1,
+          "skillTags": ["dates"],
+          "privateGradingData": {
+            "acceptedAnswers": ["B"],
+            "evidenceSpan": { "audioTimestampRange": [180, 190], "quote": "The main dry dock basin was formally excavated in 1845." },
+            "explanation": "The speaker names 1845."
+          }
+        },
+        {
+          "id": "L_M01_Q12",
+          "skill": "listening",
+          "type": "single_choice",
+          "instructions": "Choose the correct letter, A, B, or C.",
+          "sectionIndex": 1,
+          "order": 12,
+          "prompt": "What was the original cargo carried by the steamship Britannia?",
+          "options": [
+            "A) Spices and porcelain",
+            "B) Wool and textiles",
+            "C) Timber and iron ore"
+          ],
+          "markSlots": 1,
+          "skillTags": ["detail_finding"],
+          "privateGradingData": {
+            "acceptedAnswers": ["B"],
+            "evidenceSpan": { "audioTimestampRange": [195, 205], "quote": "Her primary transatlantic holds were loaded with Australian wool and Scottish textiles." },
+            "explanation": "Wool and textiles are specified."
+          }
+        },
+        {
+          "id": "L_M01_Q13",
+          "skill": "listening",
+          "type": "matching",
+          "instructions": "Which facility is located at each letter (A-E)?",
+          "sectionIndex": 1,
+          "order": 13,
+          "prompt": "Audio-visual theatre is located at: Letter ____________",
+          "options": ["A", "B", "C", "D", "E"],
+          "markSlots": 1,
+          "skillTags": ["map_labeling"],
+          "privateGradingData": {
+            "acceptedAnswers": ["C"],
+            "evidenceSpan": { "audioTimestampRange": [215, 225], "quote": "Right at the central courtyard marked C, you will find our audio-visual theatre." },
+            "explanation": "C is the audio-visual theatre."
+          }
+        },
+        {
+          "id": "L_M01_Q14",
+          "skill": "listening",
+          "type": "matching",
+          "instructions": "Which facility is located at each letter (A-E)?",
+          "sectionIndex": 1,
+          "order": 14,
+          "prompt": "Model shipbuilding workshop is located at: Letter ____________",
+          "options": ["A", "B", "C", "D", "E"],
+          "markSlots": 1,
+          "skillTags": ["map_labeling"],
+          "privateGradingData": {
+            "acceptedAnswers": ["A"],
+            "evidenceSpan": { "audioTimestampRange": [230, 240], "quote": "Building A in the northern wing houses the model workshop." },
+            "explanation": "A is the model workshop."
+          }
+        },
+        {
+          "id": "L_M01_Q15",
+          "skill": "listening",
+          "type": "matching",
+          "instructions": "Which facility is located at each letter (A-E)?",
+          "sectionIndex": 1,
+          "order": 15,
+          "prompt": "Museum gift shop is located at: Letter ____________",
+          "options": ["A", "B", "C", "D", "E"],
+          "markSlots": 1,
+          "skillTags": ["map_labeling"],
+          "privateGradingData": {
+            "acceptedAnswers": ["E"],
+            "evidenceSpan": { "audioTimestampRange": [245, 255], "quote": "Near the south exit marked E is the museum gift shop." },
+            "explanation": "E is the gift shop."
+          }
+        },
+        {
+          "id": "L_M01_Q16",
+          "skill": "listening",
+          "type": "sentence_completion",
+          "instructions": "Complete the sentence. Write NO MORE THAN TWO WORDS.",
+          "sectionIndex": 1,
+          "order": 16,
+          "prompt": "Visitors must not touch the historic ____________ in the engine gallery.",
+          "inputRules": { "maxWords": 2, "placeholder": "Item" },
+          "markSlots": 1,
+          "skillTags": ["sentence_completion"],
+          "privateGradingData": {
+            "acceptedAnswers": ["propellers", "bronze propellers"],
+            "evidenceSpan": { "audioTimestampRange": [260, 270], "quote": "Please refrain from touching the bronze propellers on display." },
+            "explanation": "Bronze propellers must not be touched."
+          }
+        },
+        {
+          "id": "L_M01_Q17",
+          "skill": "listening",
+          "type": "sentence_completion",
+          "instructions": "Complete the sentence. Write NO MORE THAN A NUMBER.",
+          "sectionIndex": 1,
+          "order": 17,
+          "prompt": "Guided walking tours depart every ____________ minutes from reception.",
+          "inputRules": { "maxWords": 1, "placeholder": "Number" },
+          "markSlots": 1,
+          "skillTags": ["numerical_details"],
+          "privateGradingData": {
+            "acceptedAnswers": ["45", "forty-five"],
+            "evidenceSpan": { "audioTimestampRange": [275, 285], "quote": "Tours depart every 45 minutes on the hour." },
+            "explanation": "Every 45 minutes."
+          }
+        },
+        {
+          "id": "L_M01_Q18",
+          "skill": "listening",
+          "type": "single_choice",
+          "instructions": "Choose the correct letter, A, B, or C.",
+          "sectionIndex": 1,
+          "order": 18,
+          "prompt": "What ticket discount is offered to university students?",
+          "options": [
+            "A) 10% discount",
+            "B) 25% discount with valid student ID",
+            "C) Free entry on Tuesdays"
+          ],
+          "markSlots": 1,
+          "skillTags": ["detail_finding"],
+          "privateGradingData": {
+            "acceptedAnswers": ["B"],
+            "evidenceSpan": { "audioTimestampRange": [290, 300], "quote": "Full-time students enjoy a 25% discount upon displaying photo ID." },
+            "explanation": "25% discount with valid ID."
+          }
+        },
+        {
+          "id": "L_M01_Q19",
+          "skill": "listening",
+          "type": "sentence_completion",
+          "instructions": "Complete the sentence. Write NO MORE THAN TWO WORDS.",
+          "sectionIndex": 1,
+          "order": 19,
+          "prompt": "The temporary navigation exhibition concludes at the end of ____________.",
+          "inputRules": { "maxWords": 1, "placeholder": "Month" },
+          "markSlots": 1,
+          "skillTags": ["dates"],
+          "privateGradingData": {
+            "acceptedAnswers": ["November", "november"],
+            "evidenceSpan": { "audioTimestampRange": [305, 315], "quote": "This exhibition closes permanently at the end of November." },
+            "explanation": "November is specified."
+          }
+        },
+        {
+          "id": "L_M01_Q20",
+          "skill": "listening",
+          "type": "single_choice",
+          "instructions": "Choose the correct letter, A, B, or C.",
+          "sectionIndex": 1,
+          "order": 20,
+          "prompt": "Where can visitors find lockers for large backpacks?",
+          "options": [
+            "A) Inside the cafe",
+            "B) In the basement cloakroom",
+            "C) Next to the ticket booth"
+          ],
+          "markSlots": 1,
+          "skillTags": ["detail_finding"],
+          "privateGradingData": {
+            "acceptedAnswers": ["B"],
+            "evidenceSpan": { "audioTimestampRange": [320, 330], "quote": "Secure coin lockers are situated in the basement cloakroom." },
+            "explanation": "Basement cloakroom is the location."
+          }
+        }
+      ]
+    },
+    {
+      "id": "sec_part3",
+      "title": "Part 3: Satellite Oceanography Research Project",
+      "questions": [
+        {
+          "id": "L_M01_Q21",
+          "skill": "listening",
+          "type": "single_choice",
+          "instructions": "Choose the correct letter, A, B, or C.",
+          "sectionIndex": 2,
+          "order": 21,
+          "prompt": "Why did the students select autonomous drift buoys for their study?",
+          "options": [
+            "A) They are less expensive than shipboard expeditions",
+            "B) They transmit continuous salinity data regardless of severe storms",
+            "C) They can be operated without national maritime permits"
+          ],
+          "markSlots": 1,
+          "skillTags": ["academic_reasoning"],
+          "privateGradingData": {
+            "acceptedAnswers": ["B"],
+            "evidenceSpan": { "audioTimestampRange": [360, 370], "quote": "Their primary advantage is providing uninterrupted salinity readings throughout heavy weather." },
+            "explanation": "Continuous data regardless of storms is the stated rationale."
+          }
+        },
+        {
+          "id": "L_M01_Q22",
+          "skill": "listening",
+          "type": "single_choice",
+          "instructions": "Choose the correct letter, A, B, or C.",
+          "sectionIndex": 2,
+          "order": 22,
+          "prompt": "What unexpected difficulty did Liam encounter during initial data calibration?",
+          "options": [
+            "A) Battery drainage caused by freezing temperatures",
+            "B) Sensor biofouling by marine barnacles",
+            "C) Satellite transmission latency delays"
+          ],
+          "markSlots": 1,
+          "skillTags": ["academic_reasoning"],
+          "privateGradingData": {
+            "acceptedAnswers": ["B"],
+            "evidenceSpan": { "audioTimestampRange": [380, 390], "quote": "Algae and barnacles encrusted the optical sensors, skewing calibration curves." },
+            "explanation": "Sensor biofouling by marine organisms."
+          }
+        },
+        {
+          "id": "L_M01_Q23",
+          "skill": "listening",
+          "type": "single_choice",
+          "instructions": "Choose the correct letter, A, B, C, or D.",
+          "sectionIndex": 2,
+          "order": 23,
+          "prompt": "Which primary external factor will the team correlate with salinity fluctuations?",
+          "options": [
+            "A) River runoff volume",
+            "B) Prevailing wind direction",
+            "C) Coastal tourist density",
+            "D) Commercial shipping traffic"
+          ],
+          "markSlots": 1,
+          "skillTags": ["academic_reasoning"],
+          "privateGradingData": {
+            "acceptedAnswers": ["A"],
+            "evidenceSpan": { "audioTimestampRange": [400, 415], "quote": "We are specifically matching anomalies against seasonal river runoff." },
+            "explanation": "River runoff is the primary studied correlation factor."
+          }
+        },
+        {
+          "id": "L_M01_Q24",
+          "skill": "listening",
+          "type": "single_choice",
+          "instructions": "Choose the correct letter, A, B, or C.",
+          "sectionIndex": 2,
+          "order": 24,
+          "prompt": "What advice does Professor Evans give regarding their methodology chapter?",
+          "options": [
+            "A) Condense the mathematical formulas into an appendix",
+            "B) Expand the statistical error margins explanation",
+            "C) Cite recent French oceanographic surveys"
+          ],
+          "markSlots": 1,
+          "skillTags": ["supervisor_feedback"],
+          "privateGradingData": {
+            "acceptedAnswers": ["A"],
+            "evidenceSpan": { "audioTimestampRange": [430, 440], "quote": "I strongly urge you to move the heavy algebraic equations into an appendix." },
+            "explanation": "Moving formulas into an appendix is recommended."
+          }
+        },
+        {
+          "id": "L_M01_Q25",
+          "skill": "listening",
+          "type": "matching",
+          "instructions": "Match the student responsible to each project task (A: Liam, B: Chloe, C: Both students).",
+          "sectionIndex": 2,
+          "order": 25,
+          "prompt": "Satellite telemetry data cleaning: ____________",
+          "options": ["A", "B", "C"],
+          "markSlots": 1,
+          "skillTags": ["matching"],
+          "privateGradingData": {
+            "acceptedAnswers": ["A"],
+            "evidenceSpan": { "audioTimestampRange": [450, 460], "quote": "Liam has taken full charge of scrubbing the telemetry feeds." },
+            "explanation": "Liam is responsible."
+          }
+        },
+        {
+          "id": "L_M01_Q26",
+          "skill": "listening",
+          "type": "matching",
+          "instructions": "Match the student responsible (A: Liam, B: Chloe, C: Both students).",
+          "sectionIndex": 2,
+          "order": 26,
+          "prompt": "GIS cartographic mapping: ____________",
+          "options": ["A", "B", "C"],
+          "markSlots": 1,
+          "skillTags": ["matching"],
+          "privateGradingData": {
+            "acceptedAnswers": ["B"],
+            "evidenceSpan": { "audioTimestampRange": [465, 475], "quote": "Chloe will generate all GIS spatial layers." },
+            "explanation": "Chloe handles GIS mapping."
+          }
+        },
+        {
+          "id": "L_M01_Q27",
+          "skill": "listening",
+          "type": "matching",
+          "instructions": "Match the student responsible (A: Liam, B: Chloe, C: Both students).",
+          "sectionIndex": 2,
+          "order": 27,
+          "prompt": "Final oral symposium presentation: ____________",
+          "options": ["A", "B", "C"],
+          "markSlots": 1,
+          "skillTags": ["matching"],
+          "privateGradingData": {
+            "acceptedAnswers": ["C"],
+            "evidenceSpan": { "audioTimestampRange": [480, 490], "quote": "We will co-present the slide deck together at the conference." },
+            "explanation": "Both students will present together."
+          }
+        },
+        {
+          "id": "L_M01_Q28",
+          "skill": "listening",
+          "type": "sentence_completion",
+          "instructions": "Complete the sentence. Write NO MORE THAN TWO WORDS.",
+          "sectionIndex": 2,
+          "order": 28,
+          "prompt": "The revised research grant application must be submitted by ____________.",
+          "inputRules": { "maxWords": 2, "placeholder": "Day / date" },
+          "markSlots": 1,
+          "skillTags": ["dates"],
+          "privateGradingData": {
+            "acceptedAnswers": ["Friday afternoon", "Friday"],
+            "evidenceSpan": { "audioTimestampRange": [500, 510], "quote": "Ensure the grant submission portal receives your draft by Friday afternoon." },
+            "explanation": "Friday afternoon deadline."
+          }
+        },
+        {
+          "id": "L_M01_Q29",
+          "skill": "listening",
+          "type": "sentence_completion",
+          "instructions": "Complete the sentence. Write NO MORE THAN TWO WORDS.",
+          "sectionIndex": 2,
+          "order": 29,
+          "prompt": "The team will present preliminary findings at the European ____________ Congress.",
+          "inputRules": { "maxWords": 2, "placeholder": "Title" },
+          "markSlots": 1,
+          "skillTags": ["proper_nouns"],
+          "privateGradingData": {
+            "acceptedAnswers": ["Geosciences", "geosciences"],
+            "evidenceSpan": { "audioTimestampRange": [520, 530], "quote": "Our poster has been accepted for the European Geosciences Congress." },
+            "explanation": "European Geosciences Congress."
+          }
+        },
+        {
+          "id": "L_M01_Q30",
+          "skill": "listening",
+          "type": "single_choice",
+          "instructions": "Choose the correct letter, A, B, or C.",
+          "sectionIndex": 2,
+          "order": 30,
+          "prompt": "What software library will the students use for multivariate statistical modeling?",
+          "options": [
+            "A) Python NumPy",
+            "B) R Studio Bioconductor",
+            "C) MATLAB OceanToolbox"
+          ],
+          "markSlots": 1,
+          "skillTags": ["tools"],
+          "privateGradingData": {
+            "acceptedAnswers": ["A"],
+            "evidenceSpan": { "audioTimestampRange": [540, 550], "quote": "We decided to write our scripts utilizing Python NumPy." },
+            "explanation": "Python NumPy is chosen."
+          }
+        }
+      ]
+    },
+    {
+      "id": "sec_part4",
+      "title": "Part 4: Lecture on Avian Geomagnetic Magnetoreception",
+      "questions": [
+        {
+          "id": "L_M01_Q31",
+          "skill": "listening",
+          "type": "note_completion",
+          "instructions": "Complete the lecture notes. Write NO MORE THAN TWO WORDS for each answer.",
+          "sectionIndex": 3,
+          "order": 31,
+          "prompt": "Avian navigation relies on the Earth's ____________ field for orientation across continents.",
+          "inputRules": { "maxWords": 1, "placeholder": "Field type" },
+          "markSlots": 1,
+          "skillTags": ["scientific_concept"],
+          "privateGradingData": {
+            "acceptedAnswers": ["geomagnetic", "magnetic"],
+            "evidenceSpan": { "audioTimestampRange": [600, 610], "quote": "Migratory songbirds navigate utilizing minute gradients in the Earth's geomagnetic field." },
+            "explanation": "Geomagnetic field."
+          }
+        },
+        {
+          "id": "L_M01_Q32",
+          "skill": "listening",
+          "type": "note_completion",
+          "instructions": "Complete the lecture notes. Write NO MORE THAN TWO WORDS.",
+          "sectionIndex": 3,
+          "order": 32,
+          "prompt": "Light-dependent magnetoreception takes place within the ____________ protein family.",
+          "inputRules": { "maxWords": 1, "placeholder": "Protein" },
+          "markSlots": 1,
+          "skillTags": ["biochemistry"],
+          "privateGradingData": {
+            "acceptedAnswers": ["cryptochrome", "cryptochromes"],
+            "evidenceSpan": { "audioTimestampRange": [620, 630], "quote": "Photoreceptor cells express flavoproteins known as cryptochrome." },
+            "explanation": "Cryptochrome proteins."
+          }
+        },
+        {
+          "id": "L_M01_Q33",
+          "skill": "listening",
+          "type": "note_completion",
+          "instructions": "Complete the lecture notes. Write NO MORE THAN TWO WORDS.",
+          "sectionIndex": 3,
+          "order": 33,
+          "prompt": "Activation requires photons belonging to the ____________ spectrum.",
+          "inputRules": { "maxWords": 2, "placeholder": "Wavelength/color" },
+          "markSlots": 1,
+          "skillTags": ["light_spectrum"],
+          "privateGradingData": {
+            "acceptedAnswers": ["blue", "blue light"],
+            "evidenceSpan": { "audioTimestampRange": [640, 650], "quote": "The chemical cascade triggers exclusively upon excitation by blue light wavelengths." },
+            "explanation": "Blue light photons."
+          }
+        },
+        {
+          "id": "L_M01_Q34",
+          "skill": "listening",
+          "type": "note_completion",
+          "instructions": "Complete the lecture notes. Write NO MORE THAN TWO WORDS.",
+          "sectionIndex": 3,
+          "order": 34,
+          "prompt": "Light excitation generates a quantum entangled ____________ pair.",
+          "inputRules": { "maxWords": 2, "placeholder": "Quantum pair" },
+          "markSlots": 1,
+          "skillTags": ["quantum_biology"],
+          "privateGradingData": {
+            "acceptedAnswers": ["radical", "radical pair"],
+            "evidenceSpan": { "audioTimestampRange": [660, 670], "quote": "Electron transfer yields a transient, spin-correlated radical pair." },
+            "explanation": "Radical pair."
+          }
+        },
+        {
+          "id": "L_M01_Q35",
+          "skill": "listening",
+          "type": "note_completion",
+          "instructions": "Complete the lecture notes. Write NO MORE THAN TWO WORDS.",
+          "sectionIndex": 3,
+          "order": 35,
+          "prompt": "Birds perceive magnetic field alignment as visual patterns of ____________.",
+          "inputRules": { "maxWords": 1, "placeholder": "Sensory perception" },
+          "markSlots": 1,
+          "skillTags": ["sensory_perception"],
+          "privateGradingData": {
+            "acceptedAnswers": ["brightness", "light"],
+            "evidenceSpan": { "audioTimestampRange": [680, 690], "quote": "This quantum modulation is perceived as modulated patterns of brightness overlaying their visual field." },
+            "explanation": "Patterns of brightness."
+          }
+        },
+        {
+          "id": "L_M01_Q36",
+          "skill": "listening",
+          "type": "single_choice",
+          "instructions": "Choose the correct letter, A, B, or C.",
+          "sectionIndex": 3,
+          "order": 36,
+          "prompt": "What man-made phenomenon disrupts cryptochrome quantum spin coherence?",
+          "options": [
+            "A) High-voltage overhead power cables",
+            "B) Broadband anthropogenic radiofrequency electromagnetic noise",
+            "C) Urban sodium streetlamps"
+          ],
+          "markSlots": 1,
+          "skillTags": ["anthropogenic_disruption"],
+          "privateGradingData": {
+            "acceptedAnswers": ["B"],
+            "evidenceSpan": { "audioTimestampRange": [700, 715], "quote": "Weak broadband anthropogenic radiofrequency noise from urban electronics obliterates spin coherence." },
+            "explanation": "Broadband anthropogenic radiofrequency noise."
+          }
+        },
+        {
+          "id": "L_M01_Q37",
+          "skill": "listening",
+          "type": "note_completion",
+          "instructions": "Complete the lecture notes. Write NO MORE THAN TWO WORDS.",
+          "sectionIndex": 3,
+          "order": 37,
+          "prompt": "In addition to eyes, iron-mineral sensors called ____________ exist in the upper beak.",
+          "inputRules": { "maxWords": 1, "placeholder": "Mineral" },
+          "markSlots": 1,
+          "skillTags": ["anatomy"],
+          "privateGradingData": {
+            "acceptedAnswers": ["magnetite"],
+            "evidenceSpan": { "audioTimestampRange": [725, 735], "quote": "Sub-micron clusters of mineral magnetite embed within sensory trigeminal nerve endings in the beak." },
+            "explanation": "Magnetite minerals."
+          }
+        },
+        {
+          "id": "L_M01_Q38",
+          "skill": "listening",
+          "type": "note_completion",
+          "instructions": "Complete the lecture notes. Write NO MORE THAN TWO WORDS.",
+          "sectionIndex": 3,
+          "order": 38,
+          "prompt": "Beak receptors transmit intensity data via the ____________ nerve.",
+          "inputRules": { "maxWords": 1, "placeholder": "Nerve name" },
+          "markSlots": 1,
+          "skillTags": ["neuroanatomy"],
+          "privateGradingData": {
+            "acceptedAnswers": ["trigeminal"],
+            "evidenceSpan": { "audioTimestampRange": [740, 750], "quote": "Signals journey directly along the ophthalmic branch of the trigeminal nerve." },
+            "explanation": "Trigeminal nerve."
+          }
+        },
+        {
+          "id": "L_M01_Q39",
+          "skill": "listening",
+          "type": "single_choice",
+          "instructions": "Choose the correct letter, A, B, or C.",
+          "sectionIndex": 3,
+          "order": 39,
+          "prompt": "How do songbirds combine both magnetic sensory systems during migration?",
+          "options": [
+            "A) The eye provides a compass direction while the beak measures geographical intensity",
+            "B) The beak operates during the day and the eyes take over during nighttime flight",
+            "C) Receptors switch alternately every two hours"
+          ],
+          "markSlots": 1,
+          "skillTags": ["synthesis"],
+          "privateGradingData": {
+            "acceptedAnswers": ["A"],
+            "evidenceSpan": { "audioTimestampRange": [760, 775], "quote": "Cryptochromes provide an inclination compass for heading, while beak magnetite acts as a map odometer measuring local magnetic intensity." },
+            "explanation": "Eye provides compass direction while beak measures intensity map."
+          }
+        },
+        {
+          "id": "L_M01_Q40",
+          "skill": "listening",
+          "type": "note_completion",
+          "instructions": "Complete the lecture notes. Write NO MORE THAN TWO WORDS.",
+          "sectionIndex": 3,
+          "order": 40,
+          "prompt": "Future research aims to determine how birds recalibrate navigational maps using ____________ cues at dusk.",
+          "inputRules": { "maxWords": 2, "placeholder": "Cues" },
+          "markSlots": 1,
+          "skillTags": ["conclusion"],
+          "privateGradingData": {
+            "acceptedAnswers": ["polarized light", "sunset"],
+            "evidenceSpan": { "audioTimestampRange": [785, 795], "quote": "Scientists are investigating how polarized light cues around twilight recalibrate magnetic vectors." },
+            "explanation": "Polarized light cues."
+          }
+        }
+      ]
+    }
+  ]
+}
